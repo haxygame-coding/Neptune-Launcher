@@ -1,0 +1,50 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Neptune.Views.InstanceDialog"
+        Title="New instance"
+        Width="470" Height="420"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#1b1b1b">
+
+  <Grid RowDefinitions="*,Auto" Margin="16">
+
+    <StackPanel Grid.Row="0" Spacing="10">
+
+      <StackPanel Spacing="3">
+        <TextBlock Text="Name" Classes="label" />
+        <TextBox x:Name="NameBox" Watermark="Skyblock" />
+      </StackPanel>
+
+      <StackPanel Spacing="3">
+        <TextBlock Text="Template (optional)" Classes="label" />
+        <ComboBox x:Name="TemplateBox" HorizontalAlignment="Stretch" SelectionChanged="OnTemplateChanged" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,10,*">
+        <StackPanel Spacing="3">
+          <TextBlock Text="Minecraft version" Classes="label" />
+          <ComboBox x:Name="VersionBox" HorizontalAlignment="Stretch" SelectionChanged="OnVersionChanged" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="3">
+          <TextBlock Text="Loader" Classes="label" />
+          <ComboBox x:Name="LoaderBox" HorizontalAlignment="Stretch" SelectionChanged="OnVersionChanged" />
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Spacing="3" x:Name="FabricPanel" IsVisible="False">
+        <TextBlock Text="Fabric loader" Classes="label" />
+        <ComboBox x:Name="FabricBox" HorizontalAlignment="Stretch" />
+      </StackPanel>
+
+      <TextBlock x:Name="HintText" Classes="label" Text="Loading the version list..." TextWrapping="Wrap" />
+
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Click="OnCancelClick" />
+      <Button x:Name="CreateButton" Content="Create" Classes="primary" Click="OnCreateClick" IsEnabled="False" />
+    </StackPanel>
+
+  </Grid>
+</Window>

@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Neptune.Views.TemplatesView">
+
+  <Grid RowDefinitions="Auto,Auto,*">
+
+    <Border Grid.Row="0" Classes="panel" Margin="0,0,0,12">
+      <StackPanel Spacing="8">
+        <TextBlock Text="New template" FontWeight="SemiBold" />
+        <TextBlock Classes="label" TextWrapping="Wrap"
+                   Text="The template keeps the mods, resource packs and shaders already in the instance. Pick it when you create a new instance." />
+        <Grid ColumnDefinitions="180,8,150,8,*,8,Auto">
+          <ComboBox x:Name="InstanceBox" HorizontalAlignment="Stretch" />
+          <TextBox Grid.Column="2" x:Name="NameBox" Watermark="Template name" />
+          <TextBox Grid.Column="4" x:Name="DescriptionBox" Watermark="What is it for" />
+          <Button Grid.Column="6" Content="Save template" Classes="primary" Click="OnCreateClick" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <TextBlock Grid.Row="1" x:Name="HintText" Classes="label" Margin="0,0,0,8" />
+
+    <ScrollViewer Grid.Row="2">
+      <ItemsControl x:Name="List">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="row">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Summary}" Classes="label" />
+                  <TextBlock Text="{Binding Description}" Classes="label" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Delete" Classes="danger" VerticalAlignment="Center" Click="OnDeleteClick" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+  </Grid>
+</UserControl>

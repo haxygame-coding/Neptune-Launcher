@@ -1,0 +1,59 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Neptune.Views.AccountsView">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+    <Border Grid.Row="0" Classes="panel" Margin="0,0,0,10">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Offline account" FontWeight="SemiBold" />
+        <TextBlock Classes="label" TextWrapping="Wrap"
+                   Text="Works on servers that run in offline mode. The name is usually taken on public servers." />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBox x:Name="OfflineNameBox" Width="200" Watermark="Player name" />
+          <Button Content="Add offline account" Classes="primary" Click="OnAddOfflineClick" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Grid.Row="1" Classes="panel" Margin="0,0,0,10">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Microsoft account" FontWeight="SemiBold" />
+        <TextBlock Classes="label" TextWrapping="Wrap"
+                   Text="Needed for online play. Set a Microsoft client ID in Settings first; the README explains the Azure app." />
+        <StackPanel x:Name="DevicePanel" Spacing="6" IsVisible="False">
+          <TextBlock x:Name="DeviceText" Classes="label" TextWrapping="Wrap" />
+          <TextBlock x:Name="DeviceCodeText" Classes="mono" FontSize="18" FontWeight="Bold" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Open the page" Click="OnOpenDevicePageClick" />
+            <Button Content="Cancel" Click="OnCancelLoginClick" />
+          </StackPanel>
+        </StackPanel>
+        <Button x:Name="MicrosoftButton" Content="Sign in with Microsoft" Classes="primary"
+                HorizontalAlignment="Left" Click="OnMicrosoftClick" />
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="2">
+      <ItemsControl x:Name="List">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="row">
+              <Grid ColumnDefinitions="*,Auto,8,Auto">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Uuid}" Classes="label" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Use" Click="OnUseClick" VerticalAlignment="Center" />
+                <Button Grid.Column="3" Content="Remove" Classes="danger" Click="OnRemoveClick" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <TextBlock Grid.Row="3" x:Name="ActiveText" Classes="label" Margin="0,8,0,0" />
+
+  </Grid>
+</UserControl>

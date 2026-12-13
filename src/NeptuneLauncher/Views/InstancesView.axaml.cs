@@ -1,0 +1,82 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+
+namespace Neptune.Views;
+
+public partial class InstancesView : UserControl, IView
+{
+    private readonly MainWindow _shell;
+
+    public InstancesView(MainWindow shell)
+    {
+        InitializeComponent();
+        _shell = shell;
+    }
+
+    public void Activate()
+    {
+        var instances = _shell.State.InstanceList;
+        List.ItemsSource = instances;
+        CountText.Text = $"{instances.Count} instance(s)";
+        EmptyText.IsVisible = instances.Count == 0;
+    }
+
+    private void OnRefreshClick(object? sender, RoutedEventArgs e)
+    {
+        _shell.ReloadAll();
+    }
+
+    private async void OnCreateClick(object? sender, RoutedEventArgs e)
+    {
+        var dialog = new InstanceDialog(_shell.State);
+        var request = await dialog.ShowDialog<CreateInstanceRequest?>(_shell);
+        if (request is null) return;
+
+        _shell.SetStatus($"Creating {request.Name}");
+
+        try
+        {
+            var instance = await _shell.State.Instances.CreateAsync(
+                request.Name,
+                request.McVersion,
+                request.Loader,
+                request.FabricLoader,
+                request.TemplateId);
+            _shell.State.SelectedInstanceId = instance.Id;
+            _shell.ReloadAll();
+            _shell.SetStatus($"Created {instance.Name}");
+        }
+        catch (Exception error)
+        {
+            _shell.Report(error);
+        }
+    }
+
+    private void OnSelectClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not Instance instance) return;
+        _shell.State.SelectedInstanceId = instance.Id;
+        _shell.ReloadAll();
+    }
+
+    private void OnFolderClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not Instance instance) return;
+        MainWindow.OpenFolder(_shell.State.Paths.InstanceDir(instance.Id));
+    }
+
+    private void OnDeleteClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not Instance instance) return;
+        _shell.State.Instances.Remove(instance.Id, deleteFiles: true);
+        _shell.ReloadAll();
+        _shell.SetStatus($"Deleted {instance.Name}");
+    }
+}
+
+public sealed record CreateInstanceRequest(
+    string Name,
+    string McVersion,
+    Loader Loader,
+    string? FabricLoader,
+    string? TemplateId);

@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Neptune.Views.ModsView">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,6">
+      <ComboBox x:Name="SourceBox" Width="130" SelectionChanged="OnSourceChanged" />
+      <TextBox x:Name="QueryBox" Grid.Column="2" Margin="8,0" Watermark="Search mods" KeyDown="OnQueryKeyDown" />
+      <Button x:Name="SearchButton" Grid.Column="3" Content="Search" Classes="primary" Click="OnSearchClick" />
+    </Grid>
+
+    <TextBlock Grid.Row="1" x:Name="HintText" Classes="label" Text="" Margin="0,0,0,8" TextWrapping="Wrap" />
+
+    <ScrollViewer Grid.Row="2">
+      <ItemsControl x:Name="Results">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="row">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding MetaLine}" Classes="label" />
+                  <TextBlock Text="{Binding Summary}" Classes="label" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Install" VerticalAlignment="Center" Click="OnInstallClick" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="3" Margin="0,12,0,0" Spacing="4">
+      <TextBlock x:Name="InstalledTitle" Text="INSTALLED" Classes="label" />
+      <ScrollViewer MaxHeight="180">
+        <ItemsControl x:Name="Installed">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="row">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Text="{Binding FileName}" Classes="label" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="Remove" Classes="danger" VerticalAlignment="Center" Click="OnRemoveClick" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+
+  </Grid>
+</UserControl>

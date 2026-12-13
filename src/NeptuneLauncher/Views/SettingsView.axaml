@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Neptune.Views.SettingsView">
+
+  <ScrollViewer>
+    <StackPanel Spacing="10">
+
+      <Border Classes="panel">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Java" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="*,8,Auto">
+            <TextBox x:Name="JavaBox" Watermark="Empty: use the Java found on this computer" />
+            <Button Grid.Column="2" Content="Detect" Click="OnDetectClick" />
+          </Grid>
+          <TextBlock x:Name="JavaHint" Classes="label" />
+          <Grid ColumnDefinitions="Auto,10,120">
+            <TextBlock Text="Memory per instance (MB)" VerticalAlignment="Center" Classes="label" />
+            <TextBox Grid.Column="2" x:Name="MemoryBox" Width="120" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="panel">
+        <StackPanel Spacing="8">
+          <TextBlock Text="APIs" FontWeight="SemiBold" />
+          <StackPanel Spacing="3">
+            <TextBlock Text="CurseForge API key" Classes="label" />
+            <TextBox x:Name="CurseForgeBox" Watermark="Get one at console.curseforge.com" />
+          </StackPanel>
+          <StackPanel Spacing="3">
+            <TextBlock Text="Microsoft client ID" Classes="label" />
+            <TextBox x:Name="ClientIdBox" Watermark="Azure app client ID for Minecraft sign-in" />
+            <TextBlock Classes="label" TextWrapping="Wrap"
+                       Text="Modrinth needs no key. The README explains the Azure app for Microsoft sign-in." />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="panel">
+        <StackPanel Spacing="8">
+          <CheckBox x:Name="CloseOnLaunchBox" Content="Close the launcher when the game stops" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Save settings" Classes="primary" Click="OnSaveClick" />
+            <Button Content="Open data folder" Click="OnOpenDataClick" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

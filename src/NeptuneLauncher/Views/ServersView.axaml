@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Neptune.Views.ServersView">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+      <Button Content="Add server" Click="OnAddClick" />
+      <TextBlock x:Name="HintText" Grid.Column="1" Classes="label" Margin="10,0,0,0" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Content="Save list" Classes="primary" Click="OnSaveClick" />
+    </Grid>
+
+    <ScrollViewer Grid.Row="1">
+      <ItemsControl x:Name="List">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="row">
+              <Grid ColumnDefinitions="180,10,*,8,Auto">
+                <TextBox Text="{Binding Name, Mode=TwoWay}" Watermark="Name" />
+                <TextBox Grid.Column="2" Text="{Binding Ip, Mode=TwoWay}" Watermark="play.example.net" />
+                <Button Grid.Column="4" Content="Remove" Classes="danger" VerticalAlignment="Center" Click="OnRemoveClick" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <TextBlock Grid.Row="2" x:Name="FootText" Classes="label" Margin="0,8,0,0"
+               Text="Saved to servers.dat in the instance folder. Restart the game to see the list." />
+
+  </Grid>
+</UserControl>

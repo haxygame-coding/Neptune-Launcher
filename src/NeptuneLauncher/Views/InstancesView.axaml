@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Neptune.Views.InstancesView">
+
+  <Grid RowDefinitions="Auto,*">
+
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+      <Button Content="New instance" Classes="primary" Click="OnCreateClick" />
+      <TextBlock x:Name="CountText" Grid.Column="1" Classes="label" Margin="10,0,0,0" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Content="Refresh" Click="OnRefreshClick" />
+    </Grid>
+
+    <ScrollViewer Grid.Row="1">
+      <Grid RowDefinitions="Auto,Auto">
+        <TextBlock x:Name="EmptyText" Text="No instance yet." Classes="label" Margin="2,12" IsVisible="False" />
+        <ItemsControl Grid.Row="1" x:Name="List">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="row">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <TextBlock Text="{Binding VersionLine}" Classes="label" />
+                      <TextBlock Text="{Binding ModsLine}" Classes="label" />
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <Button Content="Select" Click="OnSelectClick" />
+                    <Button Content="Folder" Click="OnFolderClick" />
+                    <Button Content="Delete" Classes="danger" Click="OnDeleteClick" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+    </ScrollViewer>
+
+  </Grid>
+</UserControl>
