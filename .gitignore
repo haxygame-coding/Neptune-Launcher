@@ -1,0 +1,12 @@
+# .NET build output
+bin/
+obj/
+*.user
+
+# local runs and logs
+.smoke-data/
+errors.log
+
+# OS files
+.DS_Store
+Thumbs.db
