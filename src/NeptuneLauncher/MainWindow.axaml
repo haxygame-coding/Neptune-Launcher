@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Neptune.MainWindow"
+        Title="Neptune Launcher"
+        Width="1180" Height="740"
+        MinWidth="960" MinHeight="560">
+
+  <Grid ColumnDefinitions="196,*">
+
+    <Border Grid.Column="0" Background="#151515" BorderBrush="#303030" BorderThickness="0,0,1,0">
+      <Grid RowDefinitions="Auto,*,Auto" Margin="10,12">
+
+        <StackPanel Spacing="2">
+          <TextBlock Text="NEPTUNE" FontSize="13" FontWeight="Bold" Foreground="#e6e6e6" />
+          <TextBlock Text="minecraft launcher" Classes="label" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" x:Name="NavPanel" Margin="0,18,0,0" Spacing="1" />
+
+        <StackPanel Grid.Row="2" Spacing="2">
+          <TextBlock x:Name="AccountText" Text="no account" FontSize="12" TextTrimming="CharacterEllipsis" />
+          <TextBlock x:Name="AccountKind" Text="offline" Classes="label" />
+        </StackPanel>
+
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto">
+
+      <Border Grid.Row="0" BorderBrush="#303030" BorderThickness="0,0,0,1" Padding="14,10">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock x:Name="ViewTitle" Text="Instances" Classes="title" />
+            <TextBlock x:Name="ViewHint" Text="" Classes="label" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <ComboBox x:Name="InstancePicker" Width="240" PlaceholderText="No instance" SelectionChanged="OnInstancePicked" />
+            <Button x:Name="PlayButton" Content="Play" Classes="primary" Click="OnPlayClick" />
+            <Button x:Name="StopButton" Content="Stop" Click="OnStopClick" />
+            <Button Content="Folder" Click="OnOpenFolderClick" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ContentControl Grid.Row="1" x:Name="ContentHost" Margin="14" />
+
+      <Border Grid.Row="2" x:Name="LogPanel" IsVisible="False" Height="176"
+              Background="#141414" BorderBrush="#303030" BorderThickness="0,1,0,0">
+        <DockPanel Margin="10,6">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <TextBlock Text="LAUNCH LOG" Classes="label" VerticalAlignment="Center" />
+            <Button Content="Clear" HorizontalAlignment="Right" Click="OnClearLogClick" />
+          </DockPanel>
+          <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                   FontFamily="Consolas,DejaVu Sans Mono,monospace" FontSize="11"
+                   Background="#141414" BorderThickness="0" />
+        </DockPanel>
+      </Border>
+
+      <Border Grid.Row="3" BorderBrush="#303030" BorderThickness="0,1,0,0" Padding="12,6">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="4" VerticalAlignment="Center">
+            <ProgressBar x:Name="LaunchProgress" Minimum="0" Maximum="1" Value="0" IsVisible="False" />
+            <TextBlock x:Name="StatusText" Text="Ready" FontSize="11" Foreground="#9a9a9a"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button Grid.Column="1" Content="Log" Click="OnToggleLogClick" Margin="8,0,0,0" />
+        </Grid>
+      </Border>
+
+    </Grid>
+  </Grid>
+</Window>

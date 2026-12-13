@@ -1,0 +1,257 @@
+using System.Diagnostics;
+using System.Text;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Neptune.Views;
+
+namespace Neptune;
+
+public interface IView
+{
+    /// <summary>Called when the view becomes visible or the state changed.</summary>
+    void Activate();
+}
+
+public partial class MainWindow : Window
+{
+    private readonly AppState _state = new();
+    private readonly Dictionary<string, Control> _views = new();
+    private readonly Dictionary<string, Button> _navButtons = new();
+    private readonly StringBuilder _log = new();
+    private string _viewKey = "instances";
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        _state.Reload();
+        BuildNav();
+        WireLauncher();
+        RefreshShell();
+        Show("instances");
+    }
+
+    public AppState State => _state;
+
+    private static readonly (string Key, string Label)[] Navigation =
+    {
+        ("instances", "Instances"),
+        ("mods", "Mods"),
+        ("servers", "Servers"),
+        ("templates", "Templates"),
+        ("accounts", "Accounts"),
+        ("settings", "Settings")
+    };
+
+    private static readonly Dictionary<string, (string Title, string Hint)> Headers = new()
+    {
+        ["instances"] = ("Instances", "One folder per instance, with its own mods and worlds."),
+        ["mods"] = ("Mods", "Search Modrinth or CurseForge and install into the selected instance."),
+        ["servers"] = ("Servers", "The list is written to servers.dat before the game starts."),
+        ["templates"] = ("Templates", "Save the mods, packs and shaders of an instance and reuse them."),
+        ["accounts"] = ("Accounts", "Offline accounts for local testing, Microsoft accounts for online play."),
+        ["settings"] = ("Settings", "Java, memory and API keys.")
+    };
+
+    private void BuildNav()
+    {
+        foreach (var (key, label) in Navigation)
+        {
+            var button = new Button { Content = label };
+            button.Classes.Add("nav");
+            button.Click += (_, _) => Show(key);
+            _navButtons[key] = button;
+            NavPanel.Children.Add(button);
+        }
+    }
+
+    private void WireLauncher()
+    {
+        _state.Launcher.LogLine += (line, isError) => Dispatcher.UIThread.Post(() => AppendLog(line, isError));
+        _state.Launcher.Progress += (label, done, total) => Dispatcher.UIThread.Post(() =>
+        {
+            LaunchProgress.IsVisible = true;
+            LaunchProgress.Maximum = Math.Max(1, total);
+            LaunchProgress.Value = Math.Min(done, LaunchProgress.Maximum);
+            SetStatus($"{label} {done}/{total}");
+        });
+        _state.Launcher.Exited += _ => Dispatcher.UIThread.Post(() =>
+        {
+            LaunchProgress.IsVisible = false;
+            ReloadAll();
+            SetStatus("Game closed");
+        });
+    }
+
+    public void Show(string key)
+    {
+        _viewKey = key;
+
+        foreach (var (navKey, button) in _navButtons)
+        {
+            button.Classes.Set("active", navKey == key);
+        }
+
+        var (title, hint) = Headers[key];
+        ViewTitle.Text = title;
+        ViewHint.Text = hint;
+
+        if (!_views.TryGetValue(key, out var view))
+        {
+            view = key switch
+            {
+                "mods" => new ModsView(this),
+                "servers" => new ServersView(this),
+                "templates" => new TemplatesView(this),
+                "accounts" => new AccountsView(this),
+                "settings" => new SettingsView(this),
+                _ => new InstancesView(this)
+            };
+            _views[key] = view;
+        }
+
+        ContentHost.Content = view;
+        if (view is IView reloadable) reloadable.Activate();
+    }
+
+    /// <summary>Shows the message and keeps the full stack in the log and in errors.log.</summary>
+    public void Report(Exception error)
+    {
+        SetStatus(error.Message, true);
+        AppendLog(error.ToString(), true);
+
+        try
+        {
+            File.AppendAllText(
+                Path.Combine(_state.Paths.Root, "errors.log"),
+                $"[{DateTimeOffset.Now:u}] {error}\n");
+        }
+        catch (IOException)
+        {
+            // The log file is optional.
+        }
+    }
+
+    public void SetStatus(string text, bool error = false)
+    {
+        StatusText.Text = text;
+        StatusText.Foreground = error
+            ? Avalonia.Media.Brushes.IndianRed
+            : new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#9a9a9a"));
+    }
+
+    /// <summary>Reloads every store, then refreshes the shell and the visible view.</summary>
+    public void ReloadAll()
+    {
+        _state.Reload();
+        RefreshShell();
+        if (ContentHost.Content is IView view) view.Activate();
+    }
+
+    private void RefreshShell()
+    {
+        var instances = _state.InstanceList;
+        var selected = _state.SelectedInstance;
+
+        InstancePicker.ItemsSource = instances;
+        InstancePicker.SelectedIndex = selected is null ? -1 : instances.IndexOf(selected);
+
+        var account = _state.ActiveAccount;
+        AccountText.Text = account?.Name ?? "no account";
+        AccountKind.Text = account is null ? "add one in Accounts" : account.Type == AccountType.Microsoft ? "microsoft" : "offline";
+
+        PlayButton.IsEnabled = selected is not null && !_state.Launcher.IsRunning;
+        StopButton.IsEnabled = _state.Launcher.IsRunning;
+    }
+
+    private void OnInstancePicked(object? sender, SelectionChangedEventArgs e)
+    {
+        if (InstancePicker.SelectedItem is Instance instance)
+        {
+            _state.SelectedInstanceId = instance.Id;
+        }
+
+        if (ContentHost.Content is IView view) view.Activate();
+        RefreshShell();
+    }
+
+    private async void OnPlayClick(object? sender, RoutedEventArgs e)
+    {
+        var instance = _state.SelectedInstance;
+        if (instance is null)
+        {
+            SetStatus("Create an instance first", true);
+            return;
+        }
+
+        PlayButton.IsEnabled = false;
+        SetStatus($"Launching {instance.Name}");
+
+        try
+        {
+            await _state.Launcher.LaunchAsync(instance);
+            RefreshShell();
+            SetStatus($"Running {instance.Name}");
+        }
+        catch (Exception error)
+        {
+            Report(error);
+            LaunchProgress.IsVisible = false;
+            RefreshShell();
+        }
+    }
+
+    private void OnStopClick(object? sender, RoutedEventArgs e)
+    {
+        _state.Launcher.Stop();
+        SetStatus("Stopping the game");
+    }
+
+    private void OnOpenFolderClick(object? sender, RoutedEventArgs e)
+    {
+        var instance = _state.SelectedInstance;
+        if (instance is null) return;
+
+        var dir = _state.Paths.InstanceDir(instance.Id);
+        OpenFolder(dir);
+    }
+
+    public static void OpenFolder(string dir)
+    {
+        try
+        {
+            if (OperatingSystem.IsWindows()) Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+            else if (OperatingSystem.IsMacOS()) Process.Start("open", dir);
+            else Process.Start("xdg-open", dir);
+        }
+        catch (Exception)
+        {
+            // Opening a folder is best effort.
+        }
+    }
+
+    private void OnToggleLogClick(object? sender, RoutedEventArgs e)
+    {
+        LogPanel.IsVisible = !LogPanel.IsVisible;
+    }
+
+    private void OnClearLogClick(object? sender, RoutedEventArgs e)
+    {
+        _log.Clear();
+        LogBox.Text = "";
+    }
+
+    private void AppendLog(string line, bool error)
+    {
+        _log.AppendLine((error ? "! " : "> ") + line);
+
+        if (_log.Length > 200_000)
+        {
+            _log.Remove(0, _log.Length - 150_000);
+        }
+
+        LogBox.Text = _log.ToString();
+        LogBox.CaretIndex = LogBox.Text?.Length ?? 0;
+    }
+}
