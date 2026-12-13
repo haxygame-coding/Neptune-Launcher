@@ -13,6 +13,13 @@ internal static class Program
             return;
         }
 
+        var prepareIndex = Array.IndexOf(args, "--prepare");
+        if (prepareIndex >= 0 && prepareIndex + 1 < args.Length)
+        {
+            Environment.Exit(PrepareCommand.RunAsync(args[prepareIndex + 1]).GetAwaiter().GetResult());
+            return;
+        }
+
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

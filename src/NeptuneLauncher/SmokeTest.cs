@@ -50,6 +50,14 @@ public static class SmokeTest
         var assets = Directory.Exists(Path.Combine(paths.Assets, "objects")) ? Directory.GetDirectories(Path.Combine(paths.Assets, "objects")).Length : 0;
         Check("assets downloaded", assets > 100, $"{assets} buckets, index {prepared.AssetIndexId}");
 
+        var concurrentDest = Path.Combine(paths.Cache, "concurrent-check.json");
+        if (File.Exists(concurrentDest)) File.Delete(concurrentDest);
+        var manifestUrl = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+        await Task.WhenAll(
+            Downloader.DownloadAsync(manifestUrl, concurrentDest),
+            Downloader.DownloadAsync(manifestUrl, concurrentDest));
+        Check("two downloads of one file", File.Exists(concurrentDest) && new FileInfo(concurrentDest).Length > 1000);
+
         var hits = await mods.SearchAsync(ModSource.Modrinth, "sodium", mc, Loader.Fabric);
         Check("modrinth search", hits.Count > 0, hits.FirstOrDefault()?.Name ?? "");
         var files = hits.Count > 0

@@ -273,9 +273,14 @@ public sealed class MojangClient
             downloads.Add((json.Downloads.Client.Url, clientJar, json.Downloads.Client.Size));
         }
 
+        var pending = downloads
+            .GroupBy(item => item.Dest, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToList();
+
         var done = 0;
-        var total = downloads.Count;
-        await Downloader.ForEachLimitAsync(downloads, 8, async item =>
+        var total = pending.Count;
+        await Downloader.ForEachLimitAsync(pending, 8, async item =>
         {
             await Downloader.DownloadAsync(item.Url, item.Dest, item.Size, ct);
             var current = Interlocked.Increment(ref done);
@@ -431,12 +436,14 @@ public sealed class MojangClient
     {
         using var document = JsonDocument.Parse(await File.ReadAllTextAsync(indexFile, ct));
         var pending = new List<(string Hash, long Size)>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
 
+        // Several names can point to the same object; download each hash once.
         foreach (var objectEntry in document.RootElement.GetProperty("objects").EnumerateObject())
         {
             var hash = objectEntry.Value.GetProperty("hash").GetString() ?? "";
             var size = objectEntry.Value.GetProperty("size").GetInt64();
-            if (hash.Length < 2) continue;
+            if (hash.Length < 2 || !seen.Add(hash)) continue;
 
             var dest = Path.Combine(_paths.Assets, "objects", hash[..2], hash);
             if (!File.Exists(dest)) pending.Add((hash, size));

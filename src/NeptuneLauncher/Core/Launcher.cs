@@ -16,6 +16,7 @@ public sealed class LauncherService
     private readonly FabricClient _fabric;
 
     private Process? _process;
+    private bool _launching;
 
     public LauncherService(
         Paths paths,
@@ -43,6 +44,8 @@ public sealed class LauncherService
 
     public bool IsRunning => _process is { HasExited: false };
 
+    public bool IsLaunching => _launching;
+
     public void Stop()
     {
         if (!IsRunning) return;
@@ -58,8 +61,33 @@ public sealed class LauncherService
 
     public async Task LaunchAsync(Instance instance, CancellationToken ct = default)
     {
-        if (IsRunning) throw new InvalidOperationException("An instance is already running.");
+        if (IsRunning || _launching) throw new InvalidOperationException("An instance is already running.");
 
+        _launching = true;
+        Process process;
+
+        try
+        {
+            process = await StartAsync(instance, ct);
+        }
+        finally
+        {
+            _launching = false;
+        }
+
+        var code = await Task.Run(() =>
+        {
+            process.WaitForExit();
+            return (int?)process.ExitCode;
+        }, CancellationToken.None);
+
+        Log($"Minecraft exited with code {code}", code is not 0);
+        RunningInstanceId = null;
+        Exited?.Invoke(code);
+    }
+
+    private async Task<Process> StartAsync(Instance instance, CancellationToken ct)
+    {
         var account = _accounts.Active ?? throw new InvalidOperationException("Add an account before you launch the game.");
         var settings = _settings.Current;
 
@@ -126,15 +154,7 @@ public sealed class LauncherService
         instance.LastPlayed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         _instances.Save(instance);
 
-        var code = await Task.Run(() =>
-        {
-            process.WaitForExit();
-            return (int?)process.ExitCode;
-        }, CancellationToken.None);
-
-        Log($"Minecraft exited with code {code}", code is not 0);
-        RunningInstanceId = null;
-        Exited?.Invoke(code);
+        return process;
     }
 
     /// <summary>Mirrors the vanilla argument layout: memory, JVM arguments, main class, then game arguments.</summary>

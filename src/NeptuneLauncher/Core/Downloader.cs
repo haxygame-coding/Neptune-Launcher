@@ -49,16 +49,25 @@ public static class Downloader
         var dir = Path.GetDirectoryName(dest);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
 
-        var temp = dest + ".part";
-        using (var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
+        // A unique temporary name keeps two downloads of the same file from sharing a handle.
+        var temp = $"{dest}.{Guid.NewGuid():N}.part";
+        try
         {
-            response.EnsureSuccessStatusCode();
-            await using var source = await response.Content.ReadAsStreamAsync(ct);
-            await using var target = File.Create(temp);
-            await source.CopyToAsync(target, ct);
-        }
+            using (var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
+            {
+                response.EnsureSuccessStatusCode();
+                await using var source = await response.Content.ReadAsStreamAsync(ct);
+                await using var target = File.Create(temp);
+                await source.CopyToAsync(target, ct);
+            }
 
-        File.Move(temp, dest, overwrite: true);
+            File.Move(temp, dest, overwrite: true);
+        }
+        catch
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+            throw;
+        }
     }
 
     public static async Task ForEachLimitAsync<T>(IReadOnlyList<T> items, int limit, Func<T, Task> work)

@@ -186,7 +186,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_state.Launcher.IsRunning)
+        if (_state.Launcher.IsRunning || _state.Launcher.IsLaunching)
         {
             SetStatus("An instance is already running", true);
             return;
