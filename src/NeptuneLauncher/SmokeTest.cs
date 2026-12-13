@@ -1,0 +1,89 @@
+namespace Neptune;
+
+/// <summary>Runs the game pipeline against the live APIs without the interface.</summary>
+public static class SmokeTest
+{
+    private static int _failures;
+
+    public static async Task<int> RunAsync()
+    {
+        var paths = new Paths();
+        paths.Ensure();
+
+        Console.WriteLine($"Data folder: {paths.Root}");
+
+        var mojang = new MojangClient(paths);
+        var fabric = new FabricClient(paths);
+        var settings = new SettingsStore(paths);
+        settings.Load();
+        var instances = new InstanceStore(paths, fabric);
+        var servers = new ServerStore(paths, instances);
+        var mods = new ModsClient(settings, instances);
+
+        const string mc = "1.21.1";
+
+        var versions = await mojang.ListVersionsAsync();
+        Check("version manifest", versions.Count > 100, $"{versions.Count} versions");
+
+        var vanilla = await mojang.GetMergedVersionAsync(mc);
+        Check("vanilla version json", vanilla.MainClass is { Length: > 0 }, vanilla.MainClass ?? "");
+
+        var fabricId = await fabric.EnsureProfileAsync(mc, null);
+        var merged = await mojang.GetMergedVersionAsync(fabricId);
+        Check("fabric merge", (merged.MainClass ?? "").Contains("fabric", StringComparison.OrdinalIgnoreCase), merged.MainClass ?? "");
+        Check("fabric keeps vanilla libraries", merged.Libraries.Count > vanilla.Libraries.Count,
+            $"{merged.Libraries.Count} libraries");
+
+        var lastLabel = "";
+        var prepared = await mojang.PrepareAsync(mc, (label, done, total) =>
+        {
+            if (label == lastLabel && done % 400 != 0 && done != total) return;
+            lastLabel = label;
+            Console.WriteLine($"  {label} {done}/{total}");
+        });
+
+        var clientJar = prepared.Classpath.LastOrDefault() ?? "";
+        Check("client jar", File.Exists(clientJar), clientJar);
+        Check("classpath", prepared.Classpath.Count > 5, $"{prepared.Classpath.Count} entries");
+        var natives = Directory.Exists(prepared.NativesDirectory) ? Directory.GetFiles(prepared.NativesDirectory).Length : 0;
+        Check("natives extracted", natives > 0, $"{natives} files");
+        var assets = Directory.Exists(Path.Combine(paths.Assets, "objects")) ? Directory.GetDirectories(Path.Combine(paths.Assets, "objects")).Length : 0;
+        Check("assets downloaded", assets > 100, $"{assets} buckets, index {prepared.AssetIndexId}");
+
+        var hits = await mods.SearchAsync(ModSource.Modrinth, "sodium", mc, Loader.Fabric);
+        Check("modrinth search", hits.Count > 0, hits.FirstOrDefault()?.Name ?? "");
+        var files = hits.Count > 0
+            ? await mods.FilesAsync(ModSource.Modrinth, hits[0].ProjectId, mc, Loader.Fabric)
+            : new List<ModFile>();
+        Check("modrinth files", files.Count > 0, files.FirstOrDefault()?.FileName ?? "");
+
+        var instanceId = "smoke-instance";
+        Directory.CreateDirectory(paths.InstanceDir(instanceId));
+        servers.Save(instanceId, new List<ServerEntry> { new() { Name = "Test", Ip = "play.example.net" } });
+        var saved = servers.Load(instanceId);
+        var dat = paths.InstanceDir(instanceId) is var dir && File.Exists(Path.Combine(dir, "servers.dat"))
+            ? File.ReadAllBytes(Path.Combine(dir, "servers.dat"))
+            : Array.Empty<byte>();
+        Check("servers round trip", saved.Count == 1 && saved[0].Ip == "play.example.net");
+        Check("servers.dat written", dat.Length > 0 && dat[0] == 0x0A, $"{dat.Length} bytes");
+
+        var account = new Account { Type = AccountType.Offline, Name = "Tester", Uuid = new string('0', 32) };
+        var instance = new Instance { Id = instanceId, Name = "Smoke", McVersion = mc, Loader = Loader.Vanilla };
+        var args = LauncherService.BuildArguments(prepared, instance, account, settings.Current, 2048,
+            paths.InstanceDir(instanceId), paths.Assets, prepared.LoggingFile);
+        var line = string.Join(' ', args);
+        Check("launch classpath", line.Contains("-cp") && line.Contains("client"));
+        Check("launch username", line.Contains("--username Tester"));
+        Check("launch game dir", line.Contains("--gameDir"));
+        Check("java found", File.Exists(settings.DetectJava()) || settings.DetectJava() == "java", settings.DetectJava());
+
+        Console.WriteLine(_failures == 0 ? "ALL CHECKS PASSED" : $"{_failures} CHECK(S) FAILED");
+        return _failures == 0 ? 0 : 1;
+    }
+
+    private static void Check(string label, bool condition, string detail = "")
+    {
+        Console.WriteLine($"{(condition ? "PASS" : "FAIL")} {label}{(detail.Length > 0 ? ": " + detail : "")}");
+        if (!condition) _failures++;
+    }
+}
