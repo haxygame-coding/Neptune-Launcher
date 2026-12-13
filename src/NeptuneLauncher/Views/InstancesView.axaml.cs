@@ -18,7 +18,7 @@ public partial class InstancesView : UserControl, IView
         var instances = _shell.State.InstanceList;
         List.ItemsSource = instances;
         CountText.Text = $"{instances.Count} instance(s)";
-        EmptyText.IsVisible = instances.Count == 0;
+        EmptyBox.IsVisible = instances.Count == 0;
     }
 
     private void OnRefreshClick(object? sender, RoutedEventArgs e)
@@ -50,6 +50,15 @@ public partial class InstancesView : UserControl, IView
         {
             _shell.Report(error);
         }
+    }
+
+    private async void OnPlayClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not Instance instance) return;
+
+        _shell.State.SelectedInstanceId = instance.Id;
+        _shell.ReloadAll();
+        await _shell.LaunchSelectedAsync();
     }
 
     private void OnSelectClick(object? sender, RoutedEventArgs e)

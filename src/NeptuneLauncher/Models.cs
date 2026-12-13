@@ -55,6 +55,8 @@ public sealed class InstalledMod
     public string Url { get; set; } = "";
     public string? IconUrl { get; set; }
     public string? LocalPath { get; set; }
+
+    public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
 }
 
 public sealed class Instance
@@ -75,6 +77,10 @@ public sealed class Instance
         Loader == Loader.Fabric ? $"{McVersion} · fabric {FabricLoader ?? "?"}" : $"{McVersion} · vanilla";
 
     public string ModsLine => $"{Mods.Count} mod(s)";
+
+    public string LoaderLine => Loader == Loader.Fabric ? "Fabric" : "Vanilla";
+
+    public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
 
     public override string ToString() => Name;
 }
@@ -146,6 +152,10 @@ public sealed class ModSearchResult
     public string Author { get; set; } = "";
 
     public string MetaLine => $"{Author} · {Downloads:N0} downloads";
+
+    public string DownloadsLine => $"{Downloads:N0} downloads";
+
+    public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
 }
 
 public sealed class ModFile

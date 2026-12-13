@@ -176,12 +176,19 @@ public partial class MainWindow : Window
         RefreshShell();
     }
 
-    private async void OnPlayClick(object? sender, RoutedEventArgs e)
+    /// <summary>Starts the selected instance. The header button and the instance cards both use it.</summary>
+    public async Task LaunchSelectedAsync()
     {
         var instance = _state.SelectedInstance;
         if (instance is null)
         {
             SetStatus("Create an instance first", true);
+            return;
+        }
+
+        if (_state.Launcher.IsRunning)
+        {
+            SetStatus("An instance is already running", true);
             return;
         }
 
@@ -201,6 +208,8 @@ public partial class MainWindow : Window
             RefreshShell();
         }
     }
+
+    private async void OnPlayClick(object? sender, RoutedEventArgs e) => await LaunchSelectedAsync();
 
     private void OnStopClick(object? sender, RoutedEventArgs e)
     {

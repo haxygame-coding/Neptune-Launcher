@@ -5,7 +5,7 @@
         Width="470" Height="420"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="#1b1b1b">
+        Background="#14161a">
 
   <Grid RowDefinitions="*,Auto" Margin="16">
 

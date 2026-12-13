@@ -7,19 +7,22 @@ namespace Neptune.Views;
 public partial class ModsView : UserControl, IView
 {
     private readonly MainWindow _shell;
-    private List<ModSearchResult> _results = new();
+    private ModSource _source = ModSource.Modrinth;
 
     public ModsView(MainWindow shell)
     {
         InitializeComponent();
         _shell = shell;
-
-        SourceBox.ItemsSource = new List<string> { "Modrinth", "CurseForge" };
-        SourceBox.SelectedIndex = 0;
-        SourceBox.Width = 130;
+        UpdateSegments();
     }
 
     private Instance? Instance => _shell.State.SelectedInstance;
+
+    private void UpdateSegments()
+    {
+        SegModrinth.Classes.Set("active", _source == ModSource.Modrinth);
+        SegCurse.Classes.Set("active", _source == ModSource.CurseForge);
+    }
 
     public void Activate()
     {
@@ -35,16 +38,16 @@ public partial class ModsView : UserControl, IView
         }
 
         SearchButton.IsEnabled = true;
-        HintText.Text = $"Results are filtered for {instance.McVersion} and {instance.Loader.ToString().ToLowerInvariant()}. CurseForge needs an API key in Settings.";
+        var loader = instance.Loader == Loader.Fabric ? "Fabric" : "vanilla";
+        HintText.Text = $"Results match {instance.McVersion} and {loader}. CurseForge needs an API key in Settings.";
         InstalledTitle.Text = $"INSTALLED IN {instance.Name.ToUpperInvariant()}";
         Installed.ItemsSource = instance.Mods;
     }
 
-    private ModSource Source => SourceBox.SelectedIndex == 1 ? ModSource.CurseForge : ModSource.Modrinth;
-
-    private void OnSourceChanged(object? sender, SelectionChangedEventArgs e)
+    private void OnSourceClick(object? sender, RoutedEventArgs e)
     {
-        // Selection only affects the next search.
+        _source = ReferenceEquals(sender, SegCurse) ? ModSource.CurseForge : ModSource.Modrinth;
+        UpdateSegments();
     }
 
     private void OnQueryKeyDown(object? sender, KeyEventArgs e)
@@ -62,15 +65,17 @@ public partial class ModsView : UserControl, IView
 
         try
         {
-            _results = await _shell.State.Mods.SearchAsync(
-                Source,
+            var results = await _shell.State.Mods.SearchAsync(
+                _source,
                 QueryBox.Text?.Trim() ?? "",
                 instance.McVersion,
                 instance.Loader);
 
-            Results.ItemsSource = _results;
-            _shell.SetStatus($"{_results.Count} result(s)");
-            HintText.Text = _results.Count == 0 ? "No result. Check the name, the version or the loader." : HintText.Text;
+            Results.ItemsSource = results;
+            _shell.SetStatus($"{results.Count} result(s)");
+            HintText.Text = results.Count == 0
+                ? "No result. Check the name, the version or the loader."
+                : $"{results.Count} result(s) for {instance.McVersion} ({instance.Loader.ToString().ToLowerInvariant()}).";
         }
         catch (Exception error)
         {
