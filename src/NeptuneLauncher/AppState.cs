@@ -1,0 +1,53 @@
+namespace Neptune;
+
+/// <summary>Owns the stores and the current selection. Views read from it and ask the shell to reload.</summary>
+public sealed class AppState
+{
+    public AppState()
+    {
+        Paths = new Paths();
+        Settings = new SettingsStore(Paths);
+        Accounts = new AccountStore(Paths);
+        Fabric = new FabricClient(Paths);
+        Instances = new InstanceStore(Paths, Fabric);
+        Templates = new TemplateStore(Paths, Instances);
+        Servers = new ServerStore(Paths, Instances);
+        Mods = new ModsClient(Settings, Instances);
+        Mojang = new MojangClient(Paths);
+        Launcher = new LauncherService(Paths, Settings, Accounts, Servers, Instances, Mojang, Fabric);
+    }
+
+    public Paths Paths { get; }
+    public SettingsStore Settings { get; }
+    public AccountStore Accounts { get; }
+    public InstanceStore Instances { get; }
+    public TemplateStore Templates { get; }
+    public ServerStore Servers { get; }
+    public ModsClient Mods { get; }
+    public MojangClient Mojang { get; }
+    public FabricClient Fabric { get; }
+    public LauncherService Launcher { get; }
+
+    public List<Instance> InstanceList { get; private set; } = new();
+    public List<Template> TemplateList { get; private set; } = new();
+    public string? SelectedInstanceId { get; set; }
+
+    public Instance? SelectedInstance =>
+        InstanceList.FirstOrDefault(instance => instance.Id == SelectedInstanceId) ?? InstanceList.FirstOrDefault();
+
+    public Account? ActiveAccount => Accounts.Active;
+
+    public void Reload()
+    {
+        Paths.Ensure();
+        Settings.Load();
+        Accounts.Load();
+        InstanceList = Instances.LoadAll();
+        TemplateList = Templates.LoadAll();
+
+        if (SelectedInstanceId is null || InstanceList.All(instance => instance.Id != SelectedInstanceId))
+        {
+            SelectedInstanceId = InstanceList.FirstOrDefault()?.Id;
+        }
+    }
+}
