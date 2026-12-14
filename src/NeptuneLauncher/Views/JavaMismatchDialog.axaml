@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Neptune.Views.JavaMismatchDialog"
+        Title="Java does not match this instance"
+        Width="560" Height="280"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#14161a">
+
+  <Grid RowDefinitions="*,Auto" Margin="16">
+
+    <StackPanel Spacing="10">
+      <TextBlock x:Name="TitleText" Text="Java does not match this instance" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock x:Name="DetailText" Classes="label" TextWrapping="Wrap" />
+      <TextBlock Classes="label" TextWrapping="Wrap"
+                 Text="Pick another Java with the Java button on the instance card, or in Settings. You can still start the game and see what happens." />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Click="OnCancelClick" />
+      <Button Content="Open Settings" Click="OnSettingsClick" />
+      <Button Content="Launch anyway" Classes="primary" Click="OnLaunchClick" />
+    </StackPanel>
+
+  </Grid>
+</Window>

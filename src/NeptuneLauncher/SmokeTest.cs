@@ -101,6 +101,13 @@ public static class SmokeTest
         var forGame = settings.DetectJava(LauncherService.RequiredJava(mc, null));
         Check("java for the game version", SettingsStore.MajorVersion(forGame) is >= 21, forGame);
 
+        Check("java warning on a lower release",
+            LauncherService.JavaWarning(mc, new JavaChoice { Path = "/java17", Major = 17, Required = 21 }) is { } low && low.Contains("needs Java 21"));
+        Check("java warning on a newer release",
+            LauncherService.JavaWarning(mc, new JavaChoice { Path = "/java27", Major = 27, Required = 21 }) is not null);
+        Check("no java warning on the right release",
+            LauncherService.JavaWarning(mc, new JavaChoice { Path = "/java21", Major = 21, Required = 21 }) is null);
+
         Console.WriteLine(_failures == 0 ? "ALL CHECKS PASSED" : $"{_failures} CHECK(S) FAILED");
         return _failures == 0 ? 0 : 1;
     }

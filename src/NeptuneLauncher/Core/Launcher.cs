@@ -5,6 +5,14 @@ using System.Text.RegularExpressions;
 
 namespace Neptune;
 
+/// <summary>The Java an instance would start with, and the release its game version targets.</summary>
+public sealed class JavaChoice
+{
+    public string Path { get; init; } = "";
+    public int? Major { get; init; }
+    public int? Required { get; init; }
+}
+
 public sealed class LauncherService
 {
     private readonly Paths _paths;
@@ -108,10 +116,10 @@ public sealed class LauncherService
 
         var required = RequiredJava(instance.McVersion, prepared.JavaMajor);
         var java = ResolveJava(instance, settings, required);
-        var major = SettingsStore.MajorVersion(java);
-        if (major is not null && required is not null && major < required)
+        var choice = new JavaChoice { Path = java, Major = SettingsStore.MajorVersion(java), Required = required };
+        if (JavaWarning(instance.McVersion, choice) is { } warning)
         {
-            Log($"Minecraft {instance.McVersion} needs Java {required}, found Java {major}. Set the Java path for this instance or in Settings.", true);
+            Log($"{warning} Set another Java for this instance if the game fails to start.", true);
         }
 
         _servers.Save(instance.Id, _servers.Load(instance.Id));
@@ -156,6 +164,25 @@ public sealed class LauncherService
         _instances.Save(instance);
 
         return process;
+    }
+
+    /// <summary>The Java the instance starts with, judged from its version number rather than the downloaded JSON.</summary>
+    public JavaChoice ChooseJava(Instance instance)
+    {
+        var required = RequiredJava(instance.McVersion, null);
+        var java = ResolveJava(instance, _settings.Current, required);
+        return new JavaChoice { Path = java, Major = SettingsStore.MajorVersion(java), Required = required };
+    }
+
+    /// <summary>A message when the Java that would start the game is not the release the version targets.</summary>
+    public static string? JavaWarning(string mcVersion, JavaChoice choice)
+    {
+        if (choice.Required is null || choice.Major == choice.Required) return null;
+        if (choice.Major is null)
+            return $"Could not read the Java version of {choice.Path}. Minecraft {mcVersion} needs Java {choice.Required}.";
+        if (choice.Major < choice.Required)
+            return $"Minecraft {mcVersion} needs Java {choice.Required}, but {choice.Path} is Java {choice.Major}.";
+        return $"Minecraft {mcVersion} is built for Java {choice.Required}, but {choice.Path} is Java {choice.Major}.";
     }
 
     /// <summary>An instance can point to its own Java; otherwise the release the version targets comes first.</summary>

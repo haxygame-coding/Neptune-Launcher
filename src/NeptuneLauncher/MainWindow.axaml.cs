@@ -192,6 +192,32 @@ public partial class MainWindow : Window
             return;
         }
 
+        try
+        {
+            var choice = await Task.Run(() => _state.Launcher.ChooseJava(instance));
+            if (LauncherService.JavaWarning(instance.McVersion, choice) is { } warning)
+            {
+                var answer = await new JavaMismatchDialog(instance, choice, warning).ShowDialog<string>(this);
+                if (answer == "settings")
+                {
+                    Show("settings");
+                    SetStatus("Set a Java for this version, then launch again", true);
+                    return;
+                }
+
+                if (answer != "launch")
+                {
+                    SetStatus("Launch cancelled");
+                    return;
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            Report(error);
+            return;
+        }
+
         PlayButton.IsEnabled = false;
         SetStatus($"Launching {instance.Name}");
 
