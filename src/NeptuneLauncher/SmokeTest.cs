@@ -93,6 +93,27 @@ public static class SmokeTest
             new ServerEntry { Name = "Test", Ip = "play.example.net:25566" });
         Check("launch straight into a server", string.Join(' ', serverArgs).Contains("--server play.example.net --port 25566"));
         Check("java found", File.Exists(settings.DetectJava()) || settings.DetectJava() == "java", settings.DetectJava());
+        Check("microsoft client id falls back to the built-in one",
+            MicrosoftAuth.ClientIdOf(new Settings()) == MicrosoftAuth.DefaultClientId);
+        Check("built-in microsoft client id looks like a GUID",
+            Guid.TryParse(MicrosoftAuth.DefaultClientId, out _), MicrosoftAuth.DefaultClientId);
+
+        var version = typeof(SmokeTest).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
+        var parts = version.Split('.');
+        Check("version has three numeric parts",
+            parts.Length == 3 && parts.All(part => int.TryParse(part, out _)), version);
+        Check("microsoft client id from settings wins",
+            MicrosoftAuth.ClientIdOf(new Settings { MicrosoftClientId = " test-id " }) == "test-id");
+        var noClientId = "";
+        try
+        {
+            await MicrosoftAuth.RequestDeviceCodeAsync("");
+        }
+        catch (InvalidOperationException error)
+        {
+            noClientId = error.Message;
+        }
+        Check("microsoft sign-in says when no client id is built in", noClientId.Contains("client ID", StringComparison.Ordinal), noClientId);
 
         var runtimes = new List<JavaRuntime>
         {

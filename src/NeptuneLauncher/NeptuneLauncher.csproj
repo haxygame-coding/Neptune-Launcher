@@ -11,6 +11,13 @@
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon />
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- One source for the version: the About panel reads it. Releases follow SemVer, tags are vX.Y.Z. -->
+    <Version>0.9.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Neptune Launcher</Product>
+    <Description>Unofficial launcher for Minecraft: Java Edition.</Description>
+    <Company>Neptune Launcher contributors</Company>
+    <Copyright>MIT. Not affiliated with, endorsed by or sponsored by Mojang Studios or Microsoft.</Copyright>
     <!-- Views are created in code with the shell, never through the runtime XAML loader. -->
     <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>

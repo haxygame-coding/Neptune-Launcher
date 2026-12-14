@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -22,6 +23,10 @@ public partial class SettingsView : UserControl, IView
         ClientIdBox.Text = settings.MicrosoftClientId;
         CloseOnLaunchBox.IsChecked = settings.CloseOnLaunch;
         JavaHint.Text = $"Detected: {_shell.State.Settings.DetectJava()}";
+
+        var version = typeof(SettingsView).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+        VersionText.Text = $"Neptune Launcher {version.Split('+')[0]}";
     }
 
     private void OnDetectClick(object? sender, RoutedEventArgs e)

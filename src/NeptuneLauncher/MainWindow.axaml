@@ -12,7 +12,7 @@
 
         <StackPanel Spacing="2">
           <TextBlock Text="NEPTUNE" FontSize="13" FontWeight="Bold" Foreground="#e6e6e6" />
-          <TextBlock Text="minecraft launcher" Classes="label" />
+          <TextBlock Text="unofficial launcher" Classes="label" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" x:Name="NavPanel" Margin="0,18,0,0" Spacing="1" />

@@ -46,6 +46,15 @@
         </StackPanel>
       </Border>
 
+      <Border Classes="panel">
+        <StackPanel Spacing="4">
+          <TextBlock Text="About" FontWeight="SemiBold" />
+          <TextBlock x:Name="VersionText" Classes="label" />
+          <TextBlock Classes="label" TextWrapping="Wrap"
+                     Text="Unofficial launcher for Minecraft: Java Edition. Not affiliated with, endorsed by or sponsored by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB. The launcher ships no game files: it downloads them from Mojang with the account you sign in with." />
+        </StackPanel>
+      </Border>
+
     </StackPanel>
   </ScrollViewer>
 </UserControl>

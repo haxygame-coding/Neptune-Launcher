@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -255,7 +256,9 @@ public sealed class LauncherService
             ["assets_index_name"] = prepared.AssetIndexId,
             ["natives_directory"] = prepared.NativesDirectory,
             ["launcher_name"] = "neptune-launcher",
-            ["launcher_version"] = "0.2.0",
+            ["launcher_version"] = typeof(LauncherService).Assembly
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                ?.Split('+')[0] ?? "0.0.0",
             ["classpath"] = classpath,
             ["library_directory"] = librariesRoot,
             ["classpath_separator"] = Path.PathSeparator.ToString(),

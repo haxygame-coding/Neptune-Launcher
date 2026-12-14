@@ -5,6 +5,9 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 An open Modding launcher written in C# with Avalonia. One app for Windows, Arch and Ubuntu. Each instance keeps its
 own folder, Modrinth and CurseForge are built in, and your usual setup can be saved as a template.
 
+> Neptune Launcher is an unofficial, independent project. It is not affiliated with, endorsed by, sponsored by or
+> approved by Mojang Studios or Microsoft, and it is not an official Minecraft product.
+
 ## Features
 
 - **Instances** — one folder per instance, with its own mods, resource packs, shaders and worlds.
@@ -17,8 +20,8 @@ own folder, Modrinth and CurseForge are built in, and your usual setup can be sa
 ## Requirements
 
 - .NET 9 SDK to build and run from source.
-- Java 21 for Minecraft 1.20.5 and newer, Java 17 for older versions. The launcher picks the newest Java it finds, and
-  Settings lets you set a path by hand.
+- Java 21 for Minecraft 1.20.5 and newer, Java 17 for older versions. The launcher picks the release the version
+  needs, warns before starting when it only finds another one, and Settings lets you set a path by hand.
 
 ## Run from source
 
@@ -108,6 +111,34 @@ dotnet run --project src/NeptuneLauncher -- --smoke
 
 The smoke run downloads a real Minecraft version, then checks the classpath, the natives, the assets, Modrinth search,
 `servers.dat` and the launch arguments. It writes to `.smoke-data/`, which git ignores.
+
+Add `NEPTUNE_SMOKE_FORGE=1` to also run the Forge installer and check the resulting classpath and JVM arguments.
+
+## Legal
+
+Minecraft is a trademark of Mojang Synergies AB. The name appears here only to say what the launcher runs, and the
+launcher is not an official Minecraft product. The launcher ships no Mojang code, art, sound or data: like any launcher,
+it downloads the game files from Mojang's servers with the account the player signs in with.
+
+Microsoft sign-in uses the OAuth device code flow. The launcher never sees a password and keeps the tokens Microsoft
+returns on the player's own machine, in `accounts.json`. The client ID in `Core/MicrosoftAuth.cs` names the app on the
+Microsoft consent page; it is public, not a secret, and it belongs to whoever publishes the build. Minecraft refuses
+unapproved client IDs, so each published ID needs the Mojang allow-list described above.
+
+The name `Neptune Launcher` and the code in this repository are the only things distributed here. Nothing suggests that
+Mojang, Microsoft or the Minecraft brand endorses this project.
+
+## Versioning
+
+Releases follow SemVer: `MAJOR.MINOR.PATCH`, tagged `vX.Y.Z`, with no build counter and no date in the version.
+
+- **PATCH** for fixes, documentation and small interface corrections.
+- **MINOR** for new features: a loader, a screen, an integration.
+- **MAJOR** for a change players must act on, such as a data layout that needs migrating, or the 1.0.0 release.
+
+The single source is `<Version>` in `src/NeptuneLauncher/NeptuneLauncher.csproj`. Settings → About reads it, so no code
+hardcodes a number, and a tag has to match it exactly. The project stays at `0.9.0` until Mojang approves the built-in
+client ID and a real launch has been tested; that release is `1.0.0`.
 
 ## License
 
