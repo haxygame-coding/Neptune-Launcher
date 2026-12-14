@@ -31,7 +31,7 @@
             <TextBlock Text="Microsoft client ID" Classes="label" />
             <TextBox x:Name="ClientIdBox" Watermark="Azure app client ID for Minecraft sign-in" />
             <TextBlock Classes="label" TextWrapping="Wrap"
-                       Text="Modrinth needs no key. The README explains the Azure app for Microsoft sign-in." />
+                       Text="Leave empty to use the client ID built into the launcher. The README explains the Azure app and the Mojang approval." />
           </StackPanel>
         </StackPanel>
       </Border>

@@ -106,7 +106,7 @@ public sealed class LauncherService
             account.ExpiresAt < DateTimeOffset.UtcNow.AddMinutes(1).ToUnixTimeMilliseconds())
         {
             Log("Refreshing the Microsoft session", false);
-            account = await MicrosoftAuth.RefreshAsync(settings.MicrosoftClientId, account, ct);
+            account = await MicrosoftAuth.RefreshAsync(MicrosoftAuth.ClientIdOf(settings), account, ct);
             _accounts.UpsertMicrosoft(account);
         }
 
@@ -245,7 +245,7 @@ public sealed class LauncherService
             ["auth_access_token"] = string.IsNullOrEmpty(account.AccessToken) ? "0" : account.AccessToken,
             ["auth_session"] = string.IsNullOrEmpty(account.AccessToken) ? "0" : account.AccessToken,
             ["auth_xuid"] = account.Xuid ?? "",
-            ["clientid"] = settings.MicrosoftClientId,
+            ["clientid"] = MicrosoftAuth.ClientIdOf(settings),
             ["user_type"] = account.Type == AccountType.Microsoft ? "msa" : "legacy",
             ["user_properties"] = "{}",
             ["version_name"] = version.Id,

@@ -56,16 +56,26 @@ Set `NEPTUNE_DATA_DIR` to use another folder, for example for a test run.
 
 ## Microsoft sign-in
 
-Offline accounts work without setup. For online play you need an Azure app that allows public clients:
+Offline accounts work without setup. Online play needs a Microsoft sign-in, which runs through the device code flow: the
+launcher shows a short code, you type it on the Microsoft page, and no password reaches the app.
+
+**Players.** Once the build carries a client ID, Accounts → **Sign in with Microsoft** is all it takes; nobody has to
+create an Azure app. The refresh token is stored in `accounts.json` in plain text, so keep the data folder private.
+
+**Publishing a build.** A client ID identifies the app on the Microsoft consent page. It is public, not a secret, and it
+belongs to whoever ships the launcher. One registration serves every player, and it never changes per release:
 
 1. Open the [Azure portal](https://portal.azure.com) and go to **App registrations** → **New registration**.
-2. Name it anything. Under **Supported account types** pick **Personal Microsoft accounts only**.
-3. Open **Authentication** → **Advanced settings** → set **Allow public client flows** to **Yes**.
-4. Copy the **Application (client) ID** and paste it in Settings → Microsoft client ID.
+2. Name it after the launcher. Under **Supported account types** pick **Personal Microsoft accounts only**.
+3. Open **Authentication** → **Advanced settings** → set **Allow public client flows** to **Yes**. No secret and no
+   redirect URI are needed for the device code flow.
+4. Copy the **Application (client) ID** into `MicrosoftAuth.DefaultClientId` in `Core/MicrosoftAuth.cs`.
+5. Since 2022 Minecraft refuses unapproved apps with HTTP 403 `Invalid app registration`. Submit the client ID once at
+   [aka.ms/mce-reviewappid](https://aka.ms/mce-reviewappid) so Mojang allow-lists it; approval usually takes days. Every
+   build already carrying that ID works after approval, with nothing to rebuild.
 
-Then open Accounts → **Sign in with Microsoft**. The launcher shows a code, you enter it on the Microsoft page, and the
-account appears in the list. The refresh token is stored in `accounts.json` in plain text, so keep the data folder
-private.
+Until the ID is approved the sign-in fails with a message saying so. Settings → Microsoft client ID overrides the
+built-in ID, which is what forks and local tests should use rather than borrowing another launcher's ID.
 
 ## CurseForge search
 

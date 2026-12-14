@@ -19,8 +19,8 @@
     <Border Grid.Row="1" Classes="panel" Margin="0,0,0,10">
       <StackPanel Spacing="8">
         <TextBlock Text="Microsoft account" FontWeight="SemiBold" />
-        <TextBlock Classes="label" TextWrapping="Wrap"
-                   Text="Needed for online play. Set a Microsoft client ID in Settings first; the README explains the Azure app." />
+        <TextBlock x:Name="MicrosoftHint" Classes="label" TextWrapping="Wrap"
+                   Text="Needed for online play. Signing in opens a Microsoft page and copies the code for you." />
         <StackPanel x:Name="DevicePanel" Spacing="6" IsVisible="False">
           <TextBlock x:Name="DeviceText" Classes="label" TextWrapping="Wrap" />
           <TextBlock x:Name="DeviceCodeText" Classes="mono" FontSize="18" FontWeight="Bold" />

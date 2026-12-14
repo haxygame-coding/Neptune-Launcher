@@ -28,6 +28,9 @@ public partial class AccountsView : UserControl, IView
 
         var active = _shell.State.ActiveAccount;
         ActiveText.Text = active is null ? "No account selected." : $"Active: {active.Name}";
+        MicrosoftHint.Text = MicrosoftAuth.ClientIdOf(_shell.State.Settings.Current).Length > 0
+            ? "Needed for online play. Signing in opens a Microsoft page and copies the code for you."
+            : "Needed for online play. Set a Microsoft client ID in Settings first; the README explains the Azure app and the Mojang approval.";
     }
 
     private void OnAddOfflineClick(object? sender, RoutedEventArgs e)
@@ -75,7 +78,7 @@ public partial class AccountsView : UserControl, IView
 
         try
         {
-            var clientId = _shell.State.Settings.Current.MicrosoftClientId;
+            var clientId = MicrosoftAuth.ClientIdOf(_shell.State.Settings.Current);
             _device = await MicrosoftAuth.RequestDeviceCodeAsync(clientId);
 
             DevicePanel.IsVisible = true;

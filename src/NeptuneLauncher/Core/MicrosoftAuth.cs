@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -7,15 +8,30 @@ namespace Neptune;
 /// <summary>Microsoft device code flow: the user enters a short code on a web page, no password touches the app.</summary>
 public static class MicrosoftAuth
 {
+    /// <summary>
+    /// Client ID of this launcher's own Azure app. A client ID is public, not a secret: it only names the app
+    /// on the Microsoft consent page. Paste the ID of the registered app here so players never set one.
+    /// Empty until that app exists; Settings can still override it, which keeps forks working.
+    /// </summary>
+    public const string DefaultClientId = "60c9588d-3a8a-463a-a0f6-78cf8a037b79";
+
     private const string Scope = "XboxLive.signin offline_access";
     private const string TokenUrl = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
     private const string DeviceCodeUrl = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode";
+
+    /// <summary>The built-in client ID, unless Settings overrides it for a fork or a test app.</summary>
+    public static string ClientIdOf(Settings settings)
+    {
+        var configured = settings.MicrosoftClientId.Trim();
+        return configured.Length > 0 ? configured : DefaultClientId;
+    }
 
     public static async Task<DeviceCodeInfo> RequestDeviceCodeAsync(string clientId, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(clientId))
         {
-            throw new InvalidOperationException("Set a Microsoft client ID in Settings first. The README explains the Azure steps.");
+            throw new InvalidOperationException(
+                "This build has no Microsoft client ID. Put one in Settings; the README explains the Azure app and the Mojang approval.");
         }
 
         using var content = new FormUrlEncodedContent(new Dictionary<string, string>
@@ -32,6 +48,11 @@ public static class MicrosoftAuth
         if (!root.TryGetProperty("device_code", out var deviceCode))
         {
             var message = root.TryGetProperty("error_description", out var description) ? description.GetString() : body;
+            if (message?.Contains("AADSTS700016", StringComparison.Ordinal) == true)
+            {
+                message = "Microsoft does not know this client ID. Check that the Azure app exists and allows public client flows.";
+            }
+
             throw new InvalidOperationException(message ?? "Could not start the Microsoft login.");
         }
 
@@ -212,6 +233,14 @@ public static class MicrosoftAuth
 
         if (!response.IsSuccessStatusCode)
         {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            if (response.StatusCode == HttpStatusCode.Forbidden &&
+                body.Contains("Invalid app registration", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "Mojang has not approved this launcher's client ID yet (HTTP 403). The app must be allow-listed at aka.ms/mce-reviewappid.");
+            }
+
             throw new InvalidOperationException($"Minecraft authentication failed ({(int)response.StatusCode}). Does this account own the game?");
         }
 
