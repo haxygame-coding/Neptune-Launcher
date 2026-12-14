@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, Button> _navButtons = new();
     private readonly StringBuilder _log = new();
     private string _viewKey = "instances";
+    private bool _syncingPicker;
 
     public MainWindow()
     {
@@ -154,8 +155,17 @@ public partial class MainWindow : Window
         var instances = _state.InstanceList;
         var selected = _state.SelectedInstance;
 
-        InstancePicker.ItemsSource = instances;
-        InstancePicker.SelectedIndex = selected is null ? -1 : instances.IndexOf(selected);
+        // Replacing the list resets the selection, and that event must not activate a view in the middle of it.
+        _syncingPicker = true;
+        try
+        {
+            InstancePicker.ItemsSource = instances;
+            InstancePicker.SelectedIndex = selected is null ? -1 : instances.IndexOf(selected);
+        }
+        finally
+        {
+            _syncingPicker = false;
+        }
 
         var account = _state.ActiveAccount;
         AccountText.Text = account?.Name ?? "no account";
@@ -167,6 +177,8 @@ public partial class MainWindow : Window
 
     private void OnInstancePicked(object? sender, SelectionChangedEventArgs e)
     {
+        if (_syncingPicker) return;
+
         if (InstancePicker.SelectedItem is Instance instance)
         {
             _state.SelectedInstanceId = instance.Id;

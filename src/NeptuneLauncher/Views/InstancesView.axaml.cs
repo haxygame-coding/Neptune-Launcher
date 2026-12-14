@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 
@@ -6,17 +7,23 @@ namespace Neptune.Views;
 public partial class InstancesView : UserControl, IView
 {
     private readonly MainWindow _shell;
+    private readonly ObservableCollection<Instance> _instances = new();
 
     public InstancesView(MainWindow shell)
     {
         InitializeComponent();
         _shell = shell;
+        List.ItemsSource = _instances;
     }
 
     public void Activate()
     {
         var instances = _shell.State.InstanceList;
-        List.ItemsSource = instances;
+
+        // The list keeps one collection: replacing ItemsSource drops rows Avalonia still tracks.
+        _instances.Clear();
+        foreach (var instance in instances) _instances.Add(instance);
+
         CountText.Text = $"{instances.Count} instance(s)";
         EmptyBox.IsVisible = instances.Count == 0;
     }

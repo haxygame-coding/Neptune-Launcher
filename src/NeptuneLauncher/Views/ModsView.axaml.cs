@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -7,12 +8,16 @@ namespace Neptune.Views;
 public partial class ModsView : UserControl, IView
 {
     private readonly MainWindow _shell;
+    private readonly ObservableCollection<InstalledMod> _installed = new();
+    private readonly ObservableCollection<ModSearchResult> _results = new();
     private ModSource _source = ModSource.Modrinth;
 
     public ModsView(MainWindow shell)
     {
         InitializeComponent();
         _shell = shell;
+        Installed.ItemsSource = _installed;
+        Results.ItemsSource = _results;
         UpdateSegments();
     }
 
@@ -31,17 +36,17 @@ public partial class ModsView : UserControl, IView
         {
             HintText.Text = "Create an instance first, then search for mods.";
             InstalledTitle.Text = "INSTALLED";
-            Installed.ItemsSource = null;
-            Results.ItemsSource = null;
+            _installed.Clear();
+            _results.Clear();
             SearchButton.IsEnabled = false;
             return;
         }
 
         SearchButton.IsEnabled = true;
-        var loader = instance.Loader == Loader.Fabric ? "Fabric" : "vanilla";
-        HintText.Text = $"Results match {instance.McVersion} and {loader}. CurseForge needs an API key in Settings.";
+        HintText.Text = $"Results match {instance.McVersion} and {instance.LoaderLine}. CurseForge needs an API key in Settings.";
         InstalledTitle.Text = $"INSTALLED IN {instance.Name.ToUpperInvariant()}";
-        Installed.ItemsSource = instance.Mods;
+        _installed.Clear();
+        foreach (var mod in instance.Mods) _installed.Add(mod);
     }
 
     private void OnSourceClick(object? sender, RoutedEventArgs e)
@@ -71,7 +76,8 @@ public partial class ModsView : UserControl, IView
                 instance.McVersion,
                 instance.Loader);
 
-            Results.ItemsSource = results;
+            _results.Clear();
+            foreach (var result in results) _results.Add(result);
             _shell.SetStatus($"{results.Count} result(s)");
             HintText.Text = results.Count == 0
                 ? "No result. Check the name, the version or the loader."

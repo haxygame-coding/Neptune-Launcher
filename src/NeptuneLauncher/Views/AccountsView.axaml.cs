@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -8,6 +9,7 @@ namespace Neptune.Views;
 public partial class AccountsView : UserControl, IView
 {
     private readonly MainWindow _shell;
+    private readonly ObservableCollection<Account> _accounts = new();
     private DeviceCodeInfo? _device;
     private bool _cancelLogin;
 
@@ -15,11 +17,15 @@ public partial class AccountsView : UserControl, IView
     {
         InitializeComponent();
         _shell = shell;
+        List.ItemsSource = _accounts;
     }
 
     public void Activate()
     {
-        List.ItemsSource = _shell.State.Accounts.Accounts;
+        // The list keeps one collection: replacing ItemsSource drops rows Avalonia still tracks.
+        _accounts.Clear();
+        foreach (var account in _shell.State.Accounts.Accounts) _accounts.Add(account);
+
         var active = _shell.State.ActiveAccount;
         ActiveText.Text = active is null ? "No account selected." : $"Active: {active.Name}";
     }
