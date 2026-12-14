@@ -47,9 +47,16 @@ public partial class AccountsView : UserControl, IView
         _shell.SetStatus($"{account.Name} is active");
     }
 
-    private void OnRemoveClick(object? sender, RoutedEventArgs e)
+    private async void OnRemoveClick(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not Account account) return;
+
+        var confirm = new ConfirmDialog(
+            "Remove account",
+            $"Remove {account.Name}? It is deleted from accounts.json and its token is lost.",
+            "Remove account");
+        if (!await confirm.ShowDialog<bool>(_shell)) return;
+
         _shell.State.Accounts.Remove(account.Id);
         _shell.ReloadAll();
         _shell.SetStatus($"{account.Name} removed");

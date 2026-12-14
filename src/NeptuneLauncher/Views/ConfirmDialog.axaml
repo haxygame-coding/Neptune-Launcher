@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Neptune.Views.ConfirmDialog"
+        Title="Confirm"
+        Width="460" Height="210"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#14161a">
+
+  <Grid RowDefinitions="*,Auto" Margin="16">
+
+    <StackPanel Spacing="10">
+      <TextBlock x:Name="TitleText" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock x:Name="MessageText" Classes="label" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Click="OnCancelClick" />
+      <Button x:Name="ConfirmButton" Classes="danger" Click="OnConfirmClick" />
+    </StackPanel>
+
+  </Grid>
+</Window>

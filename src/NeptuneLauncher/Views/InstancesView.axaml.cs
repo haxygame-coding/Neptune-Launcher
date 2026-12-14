@@ -107,9 +107,16 @@ public partial class InstancesView : UserControl, IView
         MainWindow.OpenFolder(_shell.State.Paths.InstanceDir(instance.Id));
     }
 
-    private void OnDeleteClick(object? sender, RoutedEventArgs e)
+    private async void OnDeleteClick(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not Instance instance) return;
+
+        var confirm = new ConfirmDialog(
+            "Delete instance",
+            $"Delete {instance.Name} and its folder? Mods, worlds, packs and screenshots in it are removed.",
+            "Delete instance");
+        if (!await confirm.ShowDialog<bool>(_shell)) return;
+
         _shell.State.Instances.Remove(instance.Id, deleteFiles: true);
         _shell.ReloadAll();
         _shell.SetStatus($"Deleted {instance.Name}");
