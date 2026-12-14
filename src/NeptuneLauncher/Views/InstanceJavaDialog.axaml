@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Neptune.Views.InstanceJavaDialog"
+        Title="Java for this instance"
+        Width="520" Height="250"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#14161a">
+
+  <Grid RowDefinitions="*,Auto" Margin="16">
+
+    <StackPanel Spacing="10">
+      <TextBlock x:Name="TitleText" Text="Java for this instance" FontWeight="SemiBold" />
+      <TextBlock Classes="label" TextWrapping="Wrap"
+                 Text="Empty means the Java path from Settings. Old versions need Java 8, 1.17 to 1.20.4 need Java 17, newer versions need Java 21." />
+      <TextBox x:Name="PathBox" Watermark="C:\Program Files\Java\jdk-8\bin\java.exe" />
+      <TextBlock x:Name="DetectedText" Classes="label" TextWrapping="Wrap" />
+      <Button Content="Use the detected Java" HorizontalAlignment="Left" Click="OnDetectClick" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Clear" Click="OnClearClick" />
+      <Button Content="Cancel" Click="OnCancelClick" />
+      <Button Content="Save" Classes="primary" Click="OnSaveClick" />
+    </StackPanel>
+
+  </Grid>
+</Window>

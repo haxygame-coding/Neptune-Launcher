@@ -106,11 +106,12 @@ public sealed class LauncherService
 
         var prepared = await _mojang.PrepareAsync(versionId, (label, done, total) => Progress?.Invoke(label, done, total), ct);
 
-        var java = string.IsNullOrWhiteSpace(settings.JavaPath) ? _settings.DetectJava() : settings.JavaPath;
+        var java = ResolveJava(instance, settings);
         var major = SettingsStore.MajorVersion(java);
-        if (major is not null && prepared.JavaMajor is not null && major < prepared.JavaMajor)
+        var required = RequiredJava(instance.McVersion, prepared.JavaMajor);
+        if (major is not null && required is not null && major < required)
         {
-            Log($"Java {prepared.JavaMajor} is needed, found Java {major}. Set the Java path in Settings.", true);
+            Log($"Minecraft {instance.McVersion} needs Java {required}, found Java {major}. Set the Java path for this instance or in Settings.", true);
         }
 
         _servers.Save(instance.Id, _servers.Load(instance.Id));
@@ -155,6 +156,28 @@ public sealed class LauncherService
         _instances.Save(instance);
 
         return process;
+    }
+
+    /// <summary>An instance can point to its own Java, which the game version needs.</summary>
+    private string ResolveJava(Instance instance, Settings settings)
+    {
+        if (!string.IsNullOrWhiteSpace(instance.JavaPath) && File.Exists(instance.JavaPath)) return instance.JavaPath;
+        if (!string.IsNullOrWhiteSpace(settings.JavaPath) && File.Exists(settings.JavaPath)) return settings.JavaPath;
+        return _settings.DetectJava();
+    }
+
+    /// <summary>Old versions have no javaVersion field, so the version number gives the Java release.</summary>
+    public static int? RequiredJava(string mcVersion, int? fromJson)
+    {
+        if (fromJson is not null) return fromJson;
+
+        var parts = mcVersion.Split('.');
+        if (parts.Length < 2 || parts[0] != "1" || !int.TryParse(parts[1], out var minor)) return null;
+
+        var patch = parts.Length > 2 && int.TryParse(parts[2], out var value) ? value : 0;
+        if (minor < 17) return 8;
+        if (minor < 20 || (minor == 20 && patch < 5)) return 17;
+        return 21;
     }
 
     /// <summary>Mirrors the vanilla argument layout: memory, JVM arguments, main class, then game arguments.</summary>

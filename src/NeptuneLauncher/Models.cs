@@ -70,6 +70,7 @@ public sealed class Instance
     public long? LastPlayed { get; set; }
     public int? MemoryMb { get; set; }
     public string? JvmArgs { get; set; }
+    public string? JavaPath { get; set; }
     public List<InstalledMod> Mods { get; set; } = new();
     public string? TemplateId { get; set; }
 

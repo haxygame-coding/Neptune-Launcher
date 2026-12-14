@@ -28,8 +28,17 @@ public partial class InstancesView : UserControl, IView
 
     private async void OnCreateClick(object? sender, RoutedEventArgs e)
     {
-        var dialog = new InstanceDialog(_shell.State);
-        var request = await dialog.ShowDialog<CreateInstanceRequest?>(_shell);
+        CreateInstanceRequest? request;
+        try
+        {
+            request = await new InstanceDialog(_shell.State).ShowDialog<CreateInstanceRequest?>(_shell);
+        }
+        catch (Exception error)
+        {
+            _shell.Report(error);
+            return;
+        }
+
         if (request is null) return;
 
         _shell.SetStatus($"Creating {request.Name}");
@@ -66,6 +75,30 @@ public partial class InstancesView : UserControl, IView
         if ((sender as Control)?.DataContext is not Instance instance) return;
         _shell.State.SelectedInstanceId = instance.Id;
         _shell.ReloadAll();
+    }
+
+    private async void OnJavaClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not Instance instance) return;
+
+        string? javaPath;
+        try
+        {
+            var dialog = new InstanceJavaDialog(instance, _shell.State.Settings);
+            javaPath = await dialog.ShowDialog<string?>(_shell);
+        }
+        catch (Exception error)
+        {
+            _shell.Report(error);
+            return;
+        }
+
+        if (javaPath is null) return;
+
+        instance.JavaPath = javaPath.Length == 0 ? null : javaPath;
+        _shell.State.Instances.Save(instance);
+        _shell.ReloadAll();
+        _shell.SetStatus(javaPath.Length == 0 ? "This instance uses the Java from Settings" : $"Java set to {javaPath}");
     }
 
     private void OnFolderClick(object? sender, RoutedEventArgs e)
