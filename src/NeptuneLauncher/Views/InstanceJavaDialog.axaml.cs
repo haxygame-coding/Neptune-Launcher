@@ -16,15 +16,18 @@ public partial class InstanceJavaDialog : Window
     public InstanceJavaDialog(Instance instance, SettingsStore settings)
     {
         InitializeComponent();
-        _detected = settings.DetectJava();
+
+        var required = LauncherService.RequiredJava(instance.McVersion, null);
+        _detected = settings.DetectJava(required);
 
         TitleText.Text = $"Java for {instance.Name}";
         PathBox.Text = instance.JavaPath ?? "";
 
         var detectedMajor = SettingsStore.MajorVersion(_detected);
-        DetectedText.Text = detectedMajor is null
-            ? $"Detected: {_detected}"
-            : $"Detected: {_detected} (Java {detectedMajor})";
+        var label = required is null
+            ? $"Detected for {instance.McVersion}: {_detected}"
+            : $"Detected for {instance.McVersion} (needs Java {required}): {_detected}";
+        DetectedText.Text = detectedMajor is null ? label : $"{label} (Java {detectedMajor})";
     }
 
     private void OnDetectClick(object? sender, RoutedEventArgs e) => PathBox.Text = _detected;

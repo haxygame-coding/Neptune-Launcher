@@ -85,6 +85,22 @@ public static class SmokeTest
         Check("launch game dir", line.Contains("--gameDir"));
         Check("java found", File.Exists(settings.DetectJava()) || settings.DetectJava() == "java", settings.DetectJava());
 
+        var runtimes = new List<JavaRuntime>
+        {
+            new() { Path = "/java8", Major = 8 },
+            new() { Path = "/java17", Major = 17 },
+            new() { Path = "/java21", Major = 21 },
+            new() { Path = "/java27", Major = 27 }
+        };
+        Check("java matches the version", SettingsStore.Pick(runtimes, 17).Path == "/java17", SettingsStore.Pick(runtimes, 17).Path);
+        Check("java falls back above the minimum", SettingsStore.Pick(runtimes, 19).Path == "/java21", SettingsStore.Pick(runtimes, 19).Path);
+        Check("java newest when nothing is required", SettingsStore.Pick(runtimes, null).Path == "/java27", SettingsStore.Pick(runtimes, null).Path);
+        Check("java for 1.21.1", SettingsStore.Pick(runtimes, LauncherService.RequiredJava("1.21.1", null)).Path == "/java21");
+        Check("java for 1.16.5", SettingsStore.Pick(runtimes, LauncherService.RequiredJava("1.16.5", null)).Path == "/java8");
+
+        var forGame = settings.DetectJava(LauncherService.RequiredJava(mc, null));
+        Check("java for the game version", SettingsStore.MajorVersion(forGame) is >= 21, forGame);
+
         Console.WriteLine(_failures == 0 ? "ALL CHECKS PASSED" : $"{_failures} CHECK(S) FAILED");
         return _failures == 0 ? 0 : 1;
     }

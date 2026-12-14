@@ -2,10 +2,17 @@ using System.Diagnostics;
 
 namespace Neptune;
 
+/// <summary>A Java runtime found on the machine.</summary>
+public sealed class JavaRuntime
+{
+    public string Path { get; init; } = "";
+    public int? Major { get; init; }
+}
+
 public sealed class SettingsStore
 {
     private readonly Paths _paths;
-    private string? _cachedJava;
+    private List<JavaRuntime>? _runtimes;
 
     public SettingsStore(Paths paths) => _paths = paths;
 
@@ -20,11 +27,32 @@ public sealed class SettingsStore
         return Current;
     }
 
-    public string DetectJava()
+    /// <summary>Returns a Java that can run the game, preferring the release the version targets.</summary>
+    public string DetectJava(int? requiredMajor = null)
     {
         if (!string.IsNullOrWhiteSpace(Current.JavaPath) && File.Exists(Current.JavaPath)) return Current.JavaPath;
-        if (_cachedJava is { Length: > 0 } cached && File.Exists(cached)) return cached;
 
+        _runtimes ??= ScanJavaRuntimes();
+        if (_runtimes.Count == 0) return OperatingSystem.IsWindows() ? "java.exe" : "java";
+
+        return Pick(_runtimes, requiredMajor).Path;
+    }
+
+    /// <summary>The exact release wins. Otherwise the oldest release above the minimum, which still runs the game.</summary>
+    public static JavaRuntime Pick(IReadOnlyList<JavaRuntime> runtimes, int? requiredMajor)
+    {
+        var ordered = runtimes.OrderBy(runtime => runtime.Major ?? 0).ToList();
+        if (requiredMajor is null) return ordered[^1];
+
+        var exact = ordered.FirstOrDefault(runtime => runtime.Major == requiredMajor);
+        if (exact is not null) return exact;
+
+        var above = ordered.FirstOrDefault(runtime => (runtime.Major ?? 0) > requiredMajor);
+        return above ?? ordered[^1];
+    }
+
+    private List<JavaRuntime> ScanJavaRuntimes()
+    {
         var candidates = new List<string>();
         var exe = OperatingSystem.IsWindows() ? "java.exe" : "java";
 
@@ -69,15 +97,12 @@ public sealed class SettingsStore
         var fromPath = FindOnPath(exe);
         if (fromPath is not null) candidates.Add(fromPath);
 
-        candidates = candidates.Where(File.Exists).Distinct().Take(12).ToList();
-        if (candidates.Count == 0) return exe;
-
-        // The newest Java on the machine runs the most game versions.
         return candidates
-            .Select(path => (path, major: MajorVersion(path) ?? -1))
-            .OrderByDescending(item => item.major)
-            .First().path
-            .Also(value => _cachedJava = value);
+            .Where(File.Exists)
+            .Distinct()
+            .Take(12)
+            .Select(path => new JavaRuntime { Path = path, Major = MajorVersion(path) })
+            .ToList();
     }
 
     public static int? MajorVersion(string javaPath)
@@ -131,14 +156,5 @@ public sealed class SettingsStore
         }
 
         return null;
-    }
-}
-
-internal static class ExtensionHelpers
-{
-    public static T Also<T>(this T value, Action<T> action)
-    {
-        action(value);
-        return value;
     }
 }

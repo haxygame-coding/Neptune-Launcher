@@ -106,9 +106,9 @@ public sealed class LauncherService
 
         var prepared = await _mojang.PrepareAsync(versionId, (label, done, total) => Progress?.Invoke(label, done, total), ct);
 
-        var java = ResolveJava(instance, settings);
-        var major = SettingsStore.MajorVersion(java);
         var required = RequiredJava(instance.McVersion, prepared.JavaMajor);
+        var java = ResolveJava(instance, settings, required);
+        var major = SettingsStore.MajorVersion(java);
         if (major is not null && required is not null && major < required)
         {
             Log($"Minecraft {instance.McVersion} needs Java {required}, found Java {major}. Set the Java path for this instance or in Settings.", true);
@@ -158,12 +158,12 @@ public sealed class LauncherService
         return process;
     }
 
-    /// <summary>An instance can point to its own Java, which the game version needs.</summary>
-    private string ResolveJava(Instance instance, Settings settings)
+    /// <summary>An instance can point to its own Java; otherwise the release the version targets comes first.</summary>
+    private string ResolveJava(Instance instance, Settings settings, int? requiredMajor)
     {
         if (!string.IsNullOrWhiteSpace(instance.JavaPath) && File.Exists(instance.JavaPath)) return instance.JavaPath;
         if (!string.IsNullOrWhiteSpace(settings.JavaPath) && File.Exists(settings.JavaPath)) return settings.JavaPath;
-        return _settings.DetectJava();
+        return _settings.DetectJava(requiredMajor);
     }
 
     /// <summary>Old versions have no javaVersion field, so the version number gives the Java release.</summary>
