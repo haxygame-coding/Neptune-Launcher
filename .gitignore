@@ -10,3 +10,13 @@ errors.log
 # OS files
 .DS_Store
 Thumbs.db
+
+# desktop folder view
+.directory
+
+# local notes, kept on disk but out of the repository
+AGENT.md
+STATUS.md
+
+# exported chat logs
+freebuff-chat-*.md
