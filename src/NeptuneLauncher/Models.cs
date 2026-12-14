@@ -44,6 +44,9 @@ public sealed class Settings
     public string CurseForgeApiKey { get; set; } = "";
     public string MicrosoftClientId { get; set; } = "";
     public bool CloseOnLaunch { get; set; }
+
+    /// <summary>The version whose release notes were dismissed on the Home screen.</summary>
+    public string NotesSeenVersion { get; set; } = "";
 }
 
 public sealed class InstalledMod

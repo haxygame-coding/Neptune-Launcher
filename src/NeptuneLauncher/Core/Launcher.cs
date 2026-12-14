@@ -24,6 +24,7 @@ public sealed class LauncherService
     private readonly MojangClient _mojang;
     private readonly FabricClient _fabric;
     private readonly ForgeClient _forge;
+    private readonly RecentStore _recents;
 
     private Process? _process;
     private bool _launching;
@@ -36,7 +37,8 @@ public sealed class LauncherService
         InstanceStore instances,
         MojangClient mojang,
         FabricClient fabric,
-        ForgeClient forge)
+        ForgeClient forge,
+        RecentStore recents)
     {
         _paths = paths;
         _settings = settings;
@@ -46,6 +48,7 @@ public sealed class LauncherService
         _mojang = mojang;
         _fabric = fabric;
         _forge = forge;
+        _recents = recents;
     }
 
     public event Action<string, bool>? LogLine;
@@ -169,6 +172,18 @@ public sealed class LauncherService
         RunningInstanceId = instance.Id;
         instance.LastPlayed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         _instances.Save(instance);
+
+        if (server is not null)
+        {
+            try
+            {
+                _recents.Record(instance.Id, server.Name, server.Ip);
+            }
+            catch (IOException)
+            {
+                // A recent list that cannot be written must not stop the game.
+            }
+        }
 
         return process;
     }

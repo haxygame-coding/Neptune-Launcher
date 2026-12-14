@@ -19,7 +19,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, Control> _views = new();
     private readonly Dictionary<string, Button> _navButtons = new();
     private readonly StringBuilder _log = new();
-    private string _viewKey = "instances";
+    private string _viewKey = "home";
     private bool _syncingPicker;
 
     public MainWindow()
@@ -30,13 +30,14 @@ public partial class MainWindow : Window
         BuildNav();
         WireLauncher();
         RefreshShell();
-        Show("instances");
+        Show("home");
     }
 
     public AppState State => _state;
 
     private static readonly (string Key, string Label)[] Navigation =
     {
+        ("home", "Home"),
         ("instances", "Instances"),
         ("mods", "Mods"),
         ("servers", "Servers"),
@@ -47,6 +48,7 @@ public partial class MainWindow : Window
 
     private static readonly Dictionary<string, (string Title, string Hint)> Headers = new()
     {
+        ["home"] = ("Home", "Pick up where you left off, and see what changed in this version."),
         ["instances"] = ("Instances", "One folder per instance, with its own mods and worlds."),
         ["mods"] = ("Mods", "Search Modrinth or CurseForge and install into the selected instance."),
         ["servers"] = ("Servers", "The list is written to servers.dat before the game starts."),
@@ -102,6 +104,7 @@ public partial class MainWindow : Window
         {
             view = key switch
             {
+                "home" => new HomeView(this),
                 "mods" => new ModsView(this),
                 "servers" => new ServersView(this),
                 "templates" => new TemplatesView(this),

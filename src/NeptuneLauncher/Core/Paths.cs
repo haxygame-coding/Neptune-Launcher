@@ -18,6 +18,7 @@ public sealed class Paths
         Cache = System.IO.Path.Combine(Root, "cache");
         AccountsFile = System.IO.Path.Combine(Root, "accounts.json");
         SettingsFile = System.IO.Path.Combine(Root, "settings.json");
+        RecentsFile = System.IO.Path.Combine(Root, "recent-servers.json");
     }
 
     public string Root { get; }
@@ -30,6 +31,7 @@ public sealed class Paths
     public string Cache { get; }
     public string AccountsFile { get; }
     public string SettingsFile { get; }
+    public string RecentsFile { get; }
 
     public string InstanceDir(string id) => System.IO.Path.Combine(Instances, id);
     public string TemplateFile(string id) => System.IO.Path.Combine(Templates, $"{id}.json");

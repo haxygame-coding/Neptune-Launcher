@@ -78,6 +78,15 @@ public static class SmokeTest
         Check("servers round trip", saved.Count == 1 && saved[0].Ip == "play.example.net");
         Check("servers.dat written", dat.Length > 0 && dat[0] == 0x0A, $"{dat.Length} bytes");
 
+        var recents = new RecentStore(paths);
+        recents.Record(instanceId, "Test", "play.example.net");
+        recents.Record("other-instance", "Other", "other.example.net");
+        var recent = recents.Record(instanceId, "Test", "play.example.net");
+        Check("recent servers keep the newest first", recent.Count == 2 && recent[0].Ip == "play.example.net",
+            string.Join(", ", recent.Select(entry => entry.Ip)));
+        Check("recent server time text",
+            RecentStore.Ago(DateTimeOffset.UtcNow.AddHours(-3).ToUnixTimeMilliseconds()) == "3 h ago");
+
         var account = new Account { Type = AccountType.Offline, Name = "Tester", Uuid = new string('0', 32) };
         var instance = new Instance { Id = instanceId, Name = "Smoke", McVersion = mc, Loader = Loader.Vanilla };
         var args = LauncherService.BuildArguments(prepared, instance, account, settings.Current, 2048,
@@ -102,6 +111,7 @@ public static class SmokeTest
         var parts = version.Split('.');
         Check("version has three numeric parts",
             parts.Length == 3 && parts.All(part => int.TryParse(part, out _)), version);
+        Check("release notes for this version", ReleaseNotes.For(version.Split('+')[0]) is { Items.Length: > 0 }, version);
         Check("microsoft client id from settings wins",
             MicrosoftAuth.ClientIdOf(new Settings { MicrosoftClientId = " test-id " }) == "test-id");
         var noClientId = "";

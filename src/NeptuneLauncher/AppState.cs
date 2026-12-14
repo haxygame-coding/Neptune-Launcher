@@ -13,9 +13,10 @@ public sealed class AppState
         Instances = new InstanceStore(Paths, Fabric, Forge);
         Templates = new TemplateStore(Paths, Instances);
         Servers = new ServerStore(Paths, Instances);
+        Recents = new RecentStore(Paths);
         Mods = new ModsClient(Settings, Instances);
         Mojang = new MojangClient(Paths);
-        Launcher = new LauncherService(Paths, Settings, Accounts, Servers, Instances, Mojang, Fabric, Forge);
+        Launcher = new LauncherService(Paths, Settings, Accounts, Servers, Instances, Mojang, Fabric, Forge, Recents);
     }
 
     public Paths Paths { get; }
@@ -24,6 +25,7 @@ public sealed class AppState
     public InstanceStore Instances { get; }
     public TemplateStore Templates { get; }
     public ServerStore Servers { get; }
+    public RecentStore Recents { get; }
     public ModsClient Mods { get; }
     public MojangClient Mojang { get; }
     public FabricClient Fabric { get; }

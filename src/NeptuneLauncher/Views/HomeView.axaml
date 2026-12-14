@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Neptune.Views.HomeView">
+
+  <ScrollViewer>
+    <StackPanel Spacing="12">
+
+      <Border x:Name="NotesBanner" Classes="card" Background="#221a14" BorderBrush="#5c3a25" IsVisible="False">
+        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="2">
+            <TextBlock x:Name="NotesTitle" FontWeight="SemiBold" FontSize="14" Foreground="#f2a06a" />
+            <TextBlock x:Name="NotesHeadline" Classes="label" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1" Content="Dismiss" Click="OnDismissNotes" VerticalAlignment="Top" />
+          <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" x:Name="NotesList" Margin="0,10,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" Classes="label" TextWrapping="Wrap" Margin="0,0,0,3" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </Border>
+
+      <TextBlock Text="RECENTLY PLAYED INSTANCES" Classes="section" Margin="0,2,0,0" />
+
+      <Border x:Name="NoInstances" Classes="card" IsVisible="False" Padding="14">
+        <StackPanel Spacing="3">
+          <TextBlock Text="Nothing played yet" FontWeight="SemiBold" />
+          <TextBlock Text="Start an instance from the Instances screen and it shows up here." Classes="label" />
+        </StackPanel>
+      </Border>
+
+      <ItemsControl x:Name="InstanceList">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel ItemWidth="352" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="card" Width="342" Margin="0,0,10,10" Padding="12">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="avatar">
+                  <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="16"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="10,0" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding VersionLine}" Classes="label" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Ago}" Classes="label" Foreground="#6f7887" />
+                </StackPanel>
+                <Button Grid.Column="2" Content="Play" Classes="primary" Click="OnPlayInstanceClick"
+                        IsEnabled="{Binding CanPlay}" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="RECENT SERVERS" Classes="section" Margin="0,4,0,0" />
+
+      <Border x:Name="NoServers" Classes="card" IsVisible="False" Padding="14">
+        <StackPanel Spacing="3">
+          <TextBlock Text="No server joined yet" FontWeight="SemiBold" />
+          <TextBlock Text="Use Play on a server in the Servers screen; the address is kept here." Classes="label" />
+        </StackPanel>
+      </Border>
+
+      <ItemsControl x:Name="ServerList">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Classes="row">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Detail}" Classes="label" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Play" Classes="primary" Click="OnPlayServerClick"
+                        IsEnabled="{Binding CanPlay}" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
