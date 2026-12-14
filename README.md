@@ -1,6 +1,8 @@
 # Neptune Launcher
 
-An open Minecraft launcher written in C# with Avalonia. One app for Windows, Arch and Ubuntu. Each instance keeps its
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT
+
+An open Modding launcher written in C# with Avalonia. One app for Windows, Arch and Ubuntu. Each instance keeps its
 own folder, Modrinth and CurseForge are built in, and your usual setup can be saved as a template.
 
 ## Features
