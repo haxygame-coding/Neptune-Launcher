@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace Neptune;
 
 /// <summary>Runs the game pipeline against the live APIs without the interface.</summary>
@@ -14,9 +16,10 @@ public static class SmokeTest
 
         var mojang = new MojangClient(paths);
         var fabric = new FabricClient(paths);
+        var forge = new ForgeClient(paths);
         var settings = new SettingsStore(paths);
         settings.Load();
-        var instances = new InstanceStore(paths, fabric);
+        var instances = new InstanceStore(paths, fabric, forge);
         var servers = new ServerStore(paths, instances);
         var mods = new ModsClient(settings, instances);
 
@@ -78,7 +81,7 @@ public static class SmokeTest
         var account = new Account { Type = AccountType.Offline, Name = "Tester", Uuid = new string('0', 32) };
         var instance = new Instance { Id = instanceId, Name = "Smoke", McVersion = mc, Loader = Loader.Vanilla };
         var args = LauncherService.BuildArguments(prepared, instance, account, settings.Current, 2048,
-            paths.InstanceDir(instanceId), paths.Assets, prepared.LoggingFile);
+            paths.InstanceDir(instanceId), paths.Assets, paths.Libraries, prepared.LoggingFile);
         var line = string.Join(' ', args);
         Check("launch classpath", line.Contains("-cp") && line.Contains("client"));
         Check("launch username", line.Contains("--username Tester"));
@@ -107,6 +110,57 @@ public static class SmokeTest
             LauncherService.JavaWarning(mc, new JavaChoice { Path = "/java27", Major = 27, Required = 21 }) is not null);
         Check("no java warning on the right release",
             LauncherService.JavaWarning(mc, new JavaChoice { Path = "/java21", Major = 21, Required = 21 }) is null);
+
+        var forgeBuilds = await forge.ListLoadersAsync(Loader.Forge, mc);
+        Check("forge builds", forgeBuilds.Count > 0, forgeBuilds.FirstOrDefault() ?? "");
+        var neoBuilds = await forge.ListLoadersAsync(Loader.NeoForge, mc);
+        Check("neoforge builds", neoBuilds.Count > 0, neoBuilds.FirstOrDefault() ?? "");
+        Check("neoforge builds keep the game version",
+            neoBuilds.FirstOrDefault(build => build.StartsWith("21.1.", StringComparison.Ordinal)) is not null);
+        var neoTwoPart = await forge.ListLoadersAsync(Loader.NeoForge, "26.4");
+        Check("neoforge builds for a two part version", neoTwoPart.Count > 0, neoTwoPart.FirstOrDefault() ?? "");
+        var neoBetaOnly = await forge.ListLoadersAsync(Loader.NeoForge, "1.21.9");
+        Check("neoforge keeps betas when nothing is stable", neoBetaOnly.Count > 0, neoBetaOnly.FirstOrDefault() ?? "");
+        var neoLegacy = await forge.ListLoadersAsync(Loader.NeoForge, "1.20.1");
+        Check("neoforge 1.20.1 builds", neoLegacy.Count > 0, neoLegacy.FirstOrDefault() ?? "");
+        Check("forge version id", ForgeClient.VersionId(Loader.Forge, "1.20.1", "47.2.0") == "1.20.1-forge-47.2.0");
+        Check("neoforge version id", ForgeClient.VersionId(Loader.NeoForge, "1.21.1", "21.1.80") == "neoforge-21.1.80");
+        Check("neoforge 1.20.1 version id", ForgeClient.VersionId(Loader.NeoForge, "1.20.1", "47.1.106") == "1.20.1-neoforge-47.1.106");
+
+        // The installers download a full loader, so they only run when asked for.
+        if (Environment.GetEnvironmentVariable("NEPTUNE_SMOKE_FORGE") is { Length: > 0 })
+        {
+            var java = settings.DetectJava(LauncherService.RequiredJava(mc, null));
+            var forgeId = await forge.EnsureProfileAsync(Loader.Forge, mc, null, java, line => Console.WriteLine($"  {line}"));
+            Check("forge profile installed", File.Exists(Path.Combine(paths.Versions, forgeId, $"{forgeId}.json")), forgeId);
+
+            var forgeMerged = await mojang.GetMergedVersionAsync(forgeId);
+            Check("forge main class", (forgeMerged.MainClass ?? "").Contains("forge", StringComparison.OrdinalIgnoreCase), forgeMerged.MainClass ?? "");
+            Check("forge keeps vanilla libraries", forgeMerged.Libraries.Count > vanilla.Libraries.Count, $"{forgeMerged.Libraries.Count} libraries");
+
+            var forgePrepared = await mojang.PrepareAsync(forgeId);
+            var forgeArgs = LauncherService.BuildArguments(forgePrepared, instance, account, settings.Current, 2048,
+                paths.InstanceDir(instanceId), paths.Assets, paths.Libraries, forgePrepared.LoggingFile);
+            var forgeLine = string.Join(' ', forgeArgs);
+            Check("forge classpath", forgePrepared.Classpath.Count > prepared.Classpath.Count, $"{forgePrepared.Classpath.Count} entries");
+            Check("forge library directory", forgeLine.Contains(paths.Libraries), paths.Libraries);
+            Check("forge resolves every variable", !forgeLine.Contains("${"), forgeLine.Length > 4000 ? "long command" : forgeLine);
+
+            var neoId = await forge.EnsureProfileAsync(Loader.NeoForge, mc, null, java);
+            var neoMerged = await mojang.GetMergedVersionAsync(neoId);
+            Check("neoforge profile installed", File.Exists(Path.Combine(paths.Versions, neoId, $"{neoId}.json")), neoId);
+            var neoMain = neoMerged.MainClass ?? "";
+            Check("neoforge main class",
+                neoMain.Contains("neoforge", StringComparison.OrdinalIgnoreCase) ||
+                neoMain.Contains("bootstraplauncher", StringComparison.OrdinalIgnoreCase), neoMain);
+
+            var neoPrepared = await mojang.PrepareAsync(neoId);
+            var neoArgs = LauncherService.BuildArguments(neoPrepared, instance, account, settings.Current, 2048,
+                paths.InstanceDir(instanceId), paths.Assets, paths.Libraries, neoPrepared.LoggingFile);
+            var neoLine = string.Join(' ', neoArgs);
+            Check("neoforge classpath", neoPrepared.Classpath.Count > prepared.Classpath.Count, $"{neoPrepared.Classpath.Count} entries");
+            Check("neoforge resolves every variable", !neoLine.Contains("${"));
+        }
 
         Console.WriteLine(_failures == 0 ? "ALL CHECKS PASSED" : $"{_failures} CHECK(S) FAILED");
         return _failures == 0 ? 0 : 1;

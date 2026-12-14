@@ -96,6 +96,7 @@ public sealed class TemplateStore
             McVersion = instance.McVersion,
             Loader = instance.Loader,
             FabricLoader = instance.FabricLoader,
+            LoaderVersion = instance.LoaderVersion,
             MemoryMb = instance.MemoryMb,
             JvmArgs = instance.JvmArgs,
             Mods = mods,

@@ -6,9 +6,12 @@ namespace Neptune.Views;
 
 public partial class InstanceDialog : Window
 {
+    private static readonly Loader[] Loaders = { Loader.Vanilla, Loader.Fabric, Loader.Forge, Loader.NeoForge };
+
     private readonly AppState _state;
     private List<McVersion> _versions = new();
     private List<string> _loaders = new();
+    private string? _templateLoaderVersion;
     private bool _loading;
 
     public InstanceDialog()
@@ -27,7 +30,7 @@ public partial class InstanceDialog : Window
             .ToList();
         TemplateBox.SelectedIndex = 0;
 
-        LoaderBox.ItemsSource = new List<string> { "vanilla", "fabric" };
+        LoaderBox.ItemsSource = Loaders.Select(loader => loader.ToString().ToLowerInvariant()).ToList();
         LoaderBox.SelectedIndex = 0;
 
         Opened += async (_, _) => await LoadVersionsAsync();
@@ -53,27 +56,43 @@ public partial class InstanceDialog : Window
         }
     }
 
+    private Loader SelectedLoader => LoaderBox.SelectedIndex >= 0 && LoaderBox.SelectedIndex < Loaders.Length
+        ? Loaders[LoaderBox.SelectedIndex]
+        : Loader.Vanilla;
+
     private async void OnVersionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_loading || !this.IsLoaded) return;
 
-        var fabric = LoaderBox.SelectedIndex == 1;
-        FabricPanel.IsVisible = fabric;
-        if (!fabric) return;
+        var loader = SelectedLoader;
+        LoaderVersionPanel.IsVisible = loader != Loader.Vanilla;
+        if (loader == Loader.Vanilla) return;
+
+        var version = (VersionBox.SelectedItem as McVersion)?.Id ?? "";
+        var name = loader == Loader.Fabric ? "Fabric" : ForgeClient.Name(loader);
 
         _loading = true;
         try
         {
-            HintText.Text = "Loading Fabric loaders...";
-            var version = (VersionBox.SelectedItem as McVersion)?.Id ?? "";
-            _loaders = await _state.Fabric.ListLoadersAsync(version);
-            FabricBox.ItemsSource = _loaders;
-            FabricBox.SelectedIndex = 0;
-            HintText.Text = $"{_loaders.Count} Fabric loader(s)";
+            HintText.Text = $"Loading {name} builds...";
+            _loaders = loader == Loader.Fabric
+                ? await _state.Fabric.ListLoadersAsync(version)
+                : await _state.Forge.ListLoadersAsync(loader, version);
+
+            LoaderVersionBox.ItemsSource = _loaders;
+            LoaderVersionBox.SelectedIndex = _loaders.Count > 0 ? 0 : -1;
+            if (_templateLoaderVersion is { Length: > 0 } preferred && _loaders.Contains(preferred))
+            {
+                LoaderVersionBox.SelectedItem = preferred;
+            }
+
+            HintText.Text = _loaders.Count == 0
+                ? $"{name} has no build for {version}."
+                : $"{_loaders.Count} {name} build(s) for {version}.";
         }
         catch (Exception error)
         {
-            HintText.Text = $"Could not load Fabric loaders: {error.Message}";
+            HintText.Text = $"Could not load {name} builds: {error.Message}";
         }
         finally
         {
@@ -91,7 +110,8 @@ public partial class InstanceDialog : Window
             if (match is not null) VersionBox.SelectedItem = match;
         }
 
-        LoaderBox.SelectedIndex = template.Loader == Loader.Fabric ? 1 : 0;
+        _templateLoaderVersion = template.LoaderVersionOf;
+        LoaderBox.SelectedIndex = Array.IndexOf(Loaders, template.Loader);
     }
 
     private void OnCreateClick(object? sender, RoutedEventArgs e)
@@ -110,15 +130,22 @@ public partial class InstanceDialog : Window
             return;
         }
 
-        var loader = LoaderBox.SelectedIndex == 1 ? Loader.Fabric : Loader.Vanilla;
-        var fabricLoader = loader == Loader.Fabric ? FabricBox.SelectedItem as string : null;
+        var loader = SelectedLoader;
+        var loaderVersion = loader == Loader.Vanilla ? null : LoaderVersionBox.SelectedItem as string;
+        if (loader != Loader.Vanilla && string.IsNullOrEmpty(loaderVersion))
+        {
+            HintText.Text = (loader == Loader.Fabric ? "Fabric" : ForgeClient.Name(loader)) +
+                            $" has no build for {version}. Pick another version.";
+            return;
+        }
+
         var templateId = (TemplateBox.SelectedItem as Template)?.Id;
 
         Dispatcher.UIThread.Post(() => Close(new CreateInstanceRequest(
             name,
             version,
             loader,
-            fabricLoader,
+            loaderVersion,
             string.IsNullOrEmpty(templateId) ? null : templateId)));
     }
 

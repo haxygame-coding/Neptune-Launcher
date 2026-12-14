@@ -32,9 +32,9 @@
         </StackPanel>
       </Grid>
 
-      <StackPanel Spacing="3" x:Name="FabricPanel" IsVisible="False">
-        <TextBlock Text="Fabric loader" Classes="label" />
-        <ComboBox x:Name="FabricBox" HorizontalAlignment="Stretch" />
+      <StackPanel Spacing="3" x:Name="LoaderVersionPanel" IsVisible="False">
+        <TextBlock Text="Loader version" Classes="label" />
+        <ComboBox x:Name="LoaderVersionBox" HorizontalAlignment="Stretch" />
       </StackPanel>
 
       <TextBlock x:Name="HintText" Classes="label" Text="Loading the version list..." TextWrapping="Wrap" />

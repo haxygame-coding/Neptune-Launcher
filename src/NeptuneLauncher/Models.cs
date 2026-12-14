@@ -6,7 +6,9 @@ namespace Neptune;
 public enum Loader
 {
     [JsonStringEnumMemberName("vanilla")] Vanilla,
-    [JsonStringEnumMemberName("fabric")] Fabric
+    [JsonStringEnumMemberName("fabric")] Fabric,
+    [JsonStringEnumMemberName("forge")] Forge,
+    [JsonStringEnumMemberName("neoforge")] NeoForge
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<AccountType>))]
@@ -66,6 +68,7 @@ public sealed class Instance
     public string McVersion { get; set; } = "";
     public Loader Loader { get; set; }
     public string? FabricLoader { get; set; }
+    public string? LoaderVersion { get; set; }
     public long Created { get; set; }
     public long? LastPlayed { get; set; }
     public int? MemoryMb { get; set; }
@@ -74,12 +77,26 @@ public sealed class Instance
     public List<InstalledMod> Mods { get; set; } = new();
     public string? TemplateId { get; set; }
 
-    public string VersionLine =>
-        Loader == Loader.Fabric ? $"{McVersion} · fabric {FabricLoader ?? "?"}" : $"{McVersion} · vanilla";
+    /// <summary>Fabric keeps its own field; Forge and NeoForge share the loader version.</summary>
+    public string? LoaderVersionOf => Loader == Loader.Fabric ? FabricLoader : LoaderVersion;
+
+    public string VersionLine => Loader switch
+    {
+        Loader.Fabric => $"{McVersion} · fabric {FabricLoader ?? "?"}",
+        Loader.Forge => $"{McVersion} · forge {LoaderVersion ?? "?"}",
+        Loader.NeoForge => $"{McVersion} · neoforge {LoaderVersion ?? "?"}",
+        _ => $"{McVersion} · vanilla"
+    };
 
     public string ModsLine => $"{Mods.Count} mod(s)";
 
-    public string LoaderLine => Loader == Loader.Fabric ? "Fabric" : "Vanilla";
+    public string LoaderLine => Loader switch
+    {
+        Loader.Fabric => "Fabric",
+        Loader.Forge => "Forge",
+        Loader.NeoForge => "NeoForge",
+        _ => "Vanilla"
+    };
 
     public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
 
@@ -115,10 +132,13 @@ public sealed class Template
     public string McVersion { get; set; } = "";
     public Loader Loader { get; set; }
     public string? FabricLoader { get; set; }
+    public string? LoaderVersion { get; set; }
     public int? MemoryMb { get; set; }
     public string? JvmArgs { get; set; }
     public List<TemplateFile> Mods { get; set; } = new();
     public List<TemplateAsset> Assets { get; set; } = new();
+
+    public string? LoaderVersionOf => Loader == Loader.Fabric ? FabricLoader : LoaderVersion;
 
     public string Summary =>
         $"{McVersion} · {Loader.ToString().ToLowerInvariant()} · {Mods.Count} mod(s) · {Assets.Count} pack(s)";

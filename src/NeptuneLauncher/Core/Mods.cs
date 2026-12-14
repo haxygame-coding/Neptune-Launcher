@@ -18,9 +18,22 @@ public sealed class ModsClient
         _instances = instances;
     }
 
-    private static string LoaderTag(Loader loader) => loader == Loader.Fabric ? "fabric" : "forge";
+    private static string LoaderTag(Loader loader) => loader switch
+    {
+        Loader.Fabric => "fabric",
+        Loader.Forge => "forge",
+        Loader.NeoForge => "neoforge",
+        _ => ""
+    };
 
-    private static int CurseForgeLoaderId(Loader loader) => loader == Loader.Fabric ? 4 : 1;
+    /// <summary>CurseForge numbers: 1 Forge, 4 Fabric, 6 NeoForge.</summary>
+    private static int CurseForgeLoaderId(Loader loader) => loader switch
+    {
+        Loader.Forge => 1,
+        Loader.Fabric => 4,
+        Loader.NeoForge => 6,
+        _ => 0
+    };
 
     public async Task<List<ModSearchResult>> SearchAsync(
         ModSource source,
@@ -36,14 +49,13 @@ public sealed class ModsClient
 
     private async Task<List<ModSearchResult>> SearchModrinthAsync(string query, string mcVersion, Loader loader, CancellationToken ct)
     {
-        var facets = JsonSerializer.Serialize(new List<List<string>>
-        {
-            new() { "project_type:mod" },
-            new() { $"categories:{LoaderTag(loader)}" },
-            string.IsNullOrEmpty(mcVersion) ? new() : new() { $"versions:{mcVersion}" }
-        });
+        var facets = new List<List<string>> { new() { "project_type:mod" } };
+        var tag = LoaderTag(loader);
+        if (tag.Length > 0) facets.Add(new List<string> { $"categories:{tag}" });
+        if (!string.IsNullOrEmpty(mcVersion)) facets.Add(new List<string> { $"versions:{mcVersion}" });
 
-        var url = $"{ModrinthApi}/search?query={Uri.EscapeDataString(query)}&limit=20&index=relevance&facets={Uri.EscapeDataString(facets)}";
+        var url = $"{ModrinthApi}/search?query={Uri.EscapeDataString(query)}&limit=20&index=relevance" +
+                  $"&facets={Uri.EscapeDataString(JsonSerializer.Serialize(facets))}";
         var json = await Downloader.GetStringAsync(url, ct);
         using var document = JsonDocument.Parse(json);
 
@@ -69,9 +81,10 @@ public sealed class ModsClient
     {
         var key = RequireCurseForgeKey();
 
+        var loaderId = CurseForgeLoaderId(loader);
         var url = $"{CurseForgeApi}/mods/search?gameId=432&classId={CurseForgeModClass}" +
                   $"&searchFilter={Uri.EscapeDataString(query)}&sortField=2&sortOrder=desc&pageSize=20" +
-                  $"&modLoaderType={CurseForgeLoaderId(loader)}" +
+                  (loaderId == 0 ? "" : $"&modLoaderType={loaderId}") +
                   (string.IsNullOrEmpty(mcVersion) ? "" : $"&gameVersion={Uri.EscapeDataString(mcVersion)}");
 
         var json = await GetCurseForgeAsync(url, key, ct);
@@ -148,7 +161,9 @@ public sealed class ModsClient
     private async Task<List<ModFile>> CurseForgeFilesAsync(string projectId, string mcVersion, Loader loader, CancellationToken ct)
     {
         var key = RequireCurseForgeKey();
-        var url = $"{CurseForgeApi}/mods/{projectId}/files?pageSize=50&modLoaderType={CurseForgeLoaderId(loader)}" +
+        var loaderId = CurseForgeLoaderId(loader);
+        var url = $"{CurseForgeApi}/mods/{projectId}/files?pageSize=50" +
+                  (loaderId == 0 ? "" : $"&modLoaderType={loaderId}") +
                   (string.IsNullOrEmpty(mcVersion) ? "" : $"&gameVersion={Uri.EscapeDataString(mcVersion)}");
 
         var json = await GetCurseForgeAsync(url, key, ct);

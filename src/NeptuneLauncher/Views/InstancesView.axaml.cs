@@ -49,7 +49,7 @@ public partial class InstancesView : UserControl, IView
                 request.Name,
                 request.McVersion,
                 request.Loader,
-                request.FabricLoader,
+                request.LoaderVersion,
                 request.TemplateId);
             _shell.State.SelectedInstanceId = instance.Id;
             _shell.ReloadAll();
@@ -120,5 +120,5 @@ public sealed record CreateInstanceRequest(
     string Name,
     string McVersion,
     Loader Loader,
-    string? FabricLoader,
+    string? LoaderVersion,
     string? TemplateId);

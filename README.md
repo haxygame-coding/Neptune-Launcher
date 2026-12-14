@@ -12,7 +12,7 @@ own folder, Modrinth and CurseForge are built in, and your usual setup can be sa
 - **Mods** — search Modrinth (no key needed) or CurseForge (API key needed) and install a matching file in one click.
 - **Servers** — keep a server list and write it to `servers.dat` before the game starts.
 - **Templates** — save the mods, packs and shaders of an instance; a new instance from that template gets them all.
-- **Loaders** — vanilla and Fabric.
+- **Loaders** — vanilla, Fabric, Forge and NeoForge.
 
 ## Requirements
 
@@ -76,9 +76,16 @@ Modrinth works out of the box. CurseForge needs a free API key:
 
 CurseForge blocks automatic downloads for some authors. When a file has no download link, the launcher hides it.
 
+## Loaders
+
+Fabric profiles come from the Fabric meta API and are ready in a second. Forge and NeoForge have no such profile:
+the first launch of an instance runs their official installer with the chosen Java, which downloads the loader into
+`libraries/` and `versions/`. That first launch takes longer, and the loader build is picked when the instance is
+created.
+
 ## Limitations
 
-- Forge and NeoForge are not supported yet. Use vanilla or Fabric.
+- A Forge or NeoForge instance needs Java and an internet connection on its first launch to run the installer.
 - Instances do not install modpacks. Install mods one by one, or save a template and reuse it.
 - The launcher does not check for mod updates after install.
 

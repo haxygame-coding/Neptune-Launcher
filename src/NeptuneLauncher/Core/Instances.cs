@@ -9,12 +9,14 @@ public sealed class InstanceStore
 
     private readonly Paths _paths;
     private readonly FabricClient _fabric;
+    private readonly ForgeClient _forge;
     private readonly TemplateStore? _templates;
 
-    public InstanceStore(Paths paths, FabricClient fabric, TemplateStore? templates = null)
+    public InstanceStore(Paths paths, FabricClient fabric, ForgeClient forge, TemplateStore? templates = null)
     {
         _paths = paths;
         _fabric = fabric;
+        _forge = forge;
         _templates = templates;
     }
 
@@ -54,7 +56,7 @@ public sealed class InstanceStore
         string name,
         string mcVersion,
         Loader loader,
-        string? fabricLoader,
+        string? loaderVersion,
         string? templateId,
         CancellationToken ct = default)
     {
@@ -66,11 +68,22 @@ public sealed class InstanceStore
         var version = string.IsNullOrWhiteSpace(mcVersion) ? template?.McVersion ?? "" : mcVersion;
         var effectiveLoader = template is not null ? template.Loader : loader;
 
+        var requested = string.IsNullOrWhiteSpace(loaderVersion)
+            ? template?.LoaderVersionOf
+            : loaderVersion;
+
         string? resolvedLoader = null;
         if (effectiveLoader == Loader.Fabric)
         {
-            var profileId = await _fabric.EnsureProfileAsync(version, fabricLoader ?? template?.FabricLoader, ct);
+            var profileId = await _fabric.EnsureProfileAsync(version, requested, ct);
             resolvedLoader = profileId.Replace("fabric-loader-", "").Replace($"-{version}", "");
+        }
+        else if (effectiveLoader is Loader.Forge or Loader.NeoForge)
+        {
+            // The installer runs at launch; creating the instance only records the build to use.
+            resolvedLoader = string.IsNullOrWhiteSpace(requested)
+                ? await _forge.LatestAsync(effectiveLoader, version, ct)
+                : requested;
         }
 
         var instance = new Instance
@@ -79,7 +92,8 @@ public sealed class InstanceStore
             Name = trimmed,
             McVersion = version,
             Loader = effectiveLoader,
-            FabricLoader = resolvedLoader,
+            FabricLoader = effectiveLoader == Loader.Fabric ? resolvedLoader : null,
+            LoaderVersion = effectiveLoader == Loader.Fabric ? null : resolvedLoader,
             Created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             MemoryMb = template?.MemoryMb,
             JvmArgs = template?.JvmArgs,

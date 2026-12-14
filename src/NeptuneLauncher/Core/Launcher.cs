@@ -22,6 +22,7 @@ public sealed class LauncherService
     private readonly InstanceStore _instances;
     private readonly MojangClient _mojang;
     private readonly FabricClient _fabric;
+    private readonly ForgeClient _forge;
 
     private Process? _process;
     private bool _launching;
@@ -33,7 +34,8 @@ public sealed class LauncherService
         ServerStore servers,
         InstanceStore instances,
         MojangClient mojang,
-        FabricClient fabric)
+        FabricClient fabric,
+        ForgeClient forge)
     {
         _paths = paths;
         _settings = settings;
@@ -42,6 +44,7 @@ public sealed class LauncherService
         _instances = instances;
         _mojang = mojang;
         _fabric = fabric;
+        _forge = forge;
     }
 
     public event Action<string, bool>? LogLine;
@@ -108,14 +111,15 @@ public sealed class LauncherService
         }
 
         Progress?.Invoke("Preparing files", 0, 1);
-        var versionId = instance.Loader == Loader.Fabric
-            ? await _fabric.EnsureProfileAsync(instance.McVersion, instance.FabricLoader, ct)
-            : instance.McVersion;
+        var required = RequiredJava(instance.McVersion, null);
+        var java = ResolveJava(instance, settings, required);
+
+        // Forge and NeoForge run their installer with this Java before the files can be prepared.
+        var versionId = await ResolveVersionIdAsync(instance, java, ct);
 
         var prepared = await _mojang.PrepareAsync(versionId, (label, done, total) => Progress?.Invoke(label, done, total), ct);
 
-        var required = RequiredJava(instance.McVersion, prepared.JavaMajor);
-        var java = ResolveJava(instance, settings, required);
+        required = RequiredJava(instance.McVersion, prepared.JavaMajor);
         var choice = new JavaChoice { Path = java, Major = SettingsStore.MajorVersion(java), Required = required };
         if (JavaWarning(instance.McVersion, choice) is { } warning)
         {
@@ -133,6 +137,7 @@ public sealed class LauncherService
             instance.MemoryMb ?? settings.MemoryMb,
             instanceDir,
             _paths.Assets,
+            _paths.Libraries,
             prepared.LoggingFile);
 
         Progress?.Invoke("Starting Minecraft", 1, 1);
@@ -185,6 +190,15 @@ public sealed class LauncherService
         return $"Minecraft {mcVersion} is built for Java {choice.Required}, but {choice.Path} is Java {choice.Major}.";
     }
 
+    /// <summary>The version the game starts from: vanilla, a Fabric profile or an installed Forge profile.</summary>
+    private Task<string> ResolveVersionIdAsync(Instance instance, string java, CancellationToken ct) => instance.Loader switch
+    {
+        Loader.Fabric => _fabric.EnsureProfileAsync(instance.McVersion, instance.FabricLoader, ct),
+        Loader.Forge or Loader.NeoForge => _forge.EnsureProfileAsync(
+            instance.Loader, instance.McVersion, instance.LoaderVersion, java, line => Log(line, false), ct),
+        _ => Task.FromResult(instance.McVersion)
+    };
+
     /// <summary>An instance can point to its own Java; otherwise the release the version targets comes first.</summary>
     private string ResolveJava(Instance instance, Settings settings, int? requiredMajor)
     {
@@ -216,7 +230,9 @@ public sealed class LauncherService
         int memoryMb,
         string instanceDir,
         string assetsRoot,
-        string? loggingFile)
+        string librariesRoot,
+        string? loggingFile,
+        ServerEntry? server = null)
     {
         var version = prepared.Json;
         var classpath = string.Join(Path.PathSeparator, prepared.Classpath);
@@ -240,7 +256,7 @@ public sealed class LauncherService
             ["launcher_name"] = "neptune-launcher",
             ["launcher_version"] = "0.2.0",
             ["classpath"] = classpath,
-            ["library_directory"] = "",
+            ["library_directory"] = librariesRoot,
             ["classpath_separator"] = Path.PathSeparator.ToString(),
             ["resolution_width"] = "854",
             ["resolution_height"] = "480"
