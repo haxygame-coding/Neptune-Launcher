@@ -5,9 +5,6 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 An open Modding launcher written in C# with Avalonia. One app for Windows, Arch and Ubuntu. Each instance keeps its
 own folder, Modrinth and CurseForge are built in, and your usual setup can be saved as a template.
 
-> Neptune Launcher is an unofficial, independent project. It is not affiliated with, endorsed by, sponsored by or
-> approved by Mojang Studios or Microsoft, and it is not an official Minecraft product.
-
 ## Features
 
 - **Instances** — one folder per instance, with its own mods, resource packs, shaders and worlds.
