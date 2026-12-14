@@ -23,9 +23,14 @@
                    Text="Needed for online play. Signing in opens a Microsoft page and copies the code for you." />
         <StackPanel x:Name="DevicePanel" Spacing="6" IsVisible="False">
           <TextBlock x:Name="DeviceText" Classes="label" TextWrapping="Wrap" />
-          <TextBlock x:Name="DeviceCodeText" Classes="mono" FontSize="18" FontWeight="Bold" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="Open the page" Click="OnOpenDevicePageClick" />
+            <TextBlock x:Name="DeviceCodeText" Classes="mono" FontSize="18" FontWeight="Bold"
+                       VerticalAlignment="Center" />
+            <Button Content="Copy code" Click="OnCopyCodeClick" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock x:Name="DeviceHint" Classes="label" TextWrapping="Wrap" IsVisible="False" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Open the page again" Click="OnOpenDevicePageClick" />
             <Button Content="Cancel" Click="OnCancelLoginClick" />
           </StackPanel>
         </StackPanel>

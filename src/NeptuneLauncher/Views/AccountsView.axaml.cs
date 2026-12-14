@@ -75,6 +75,7 @@ public partial class AccountsView : UserControl, IView
     {
         MicrosoftButton.IsEnabled = false;
         _cancelLogin = false;
+        DeviceHint.IsVisible = false;
 
         try
         {
@@ -82,9 +83,18 @@ public partial class AccountsView : UserControl, IView
             _device = await MicrosoftAuth.RequestDeviceCodeAsync(clientId);
 
             DevicePanel.IsVisible = true;
-            DeviceText.Text = $"Open {_device.VerificationUri} and enter this code:";
+            DeviceText.Text = "Your browser opens the Microsoft page. Sign in and paste the code:";
             DeviceCodeText.Text = _device.UserCode;
-            _shell.SetStatus("Waiting for the Microsoft sign-in");
+
+            var copied = await CopyCodeAsync(_device.UserCode);
+            var note = copied
+                ? "Code copied to the clipboard."
+                : "The code could not be copied. Type it on the page by hand.";
+            if (!OpenDevicePage()) note += $" Open {_device.VerificationUri} yourself.";
+            DeviceHint.Text = note;
+            DeviceHint.IsVisible = true;
+
+            _shell.SetStatus(copied ? "Code copied, waiting for the Microsoft sign-in" : "Waiting for the Microsoft sign-in");
 
             var account = await MicrosoftAuth.WaitForAccountAsync(clientId, _device, () => _cancelLogin);
 
@@ -100,22 +110,57 @@ public partial class AccountsView : UserControl, IView
         {
             _device = null;
             DevicePanel.IsVisible = false;
+            DeviceHint.IsVisible = false;
             MicrosoftButton.IsEnabled = true;
         }
     }
 
     private void OnOpenDevicePageClick(object? sender, RoutedEventArgs e)
     {
+        OpenDevicePage();
+    }
+
+    private async void OnCopyCodeClick(object? sender, RoutedEventArgs e)
+    {
+        if (_device is null) return;
+
+        DeviceHint.Text = await CopyCodeAsync(_device.UserCode)
+            ? "Code copied to the clipboard."
+            : "The code could not be copied. Type it on the page by hand.";
+        DeviceHint.IsVisible = true;
+    }
+
+    /// <summary>The code goes to the clipboard before the page opens, so a paste is all the player does.</summary>
+    private async Task<bool> CopyCodeAsync(string code)
+    {
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is null) return false;
+
+        try
+        {
+            await clipboard.SetTextAsync(code);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private bool OpenDevicePage()
+    {
         var url = _device?.VerificationUri;
-        if (string.IsNullOrEmpty(url)) return;
+        if (string.IsNullOrEmpty(url)) return false;
 
         try
         {
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            return true;
         }
         catch (Exception)
         {
             Dispatcher.UIThread.Post(() => _shell.SetStatus("Open the page by hand: " + url, true));
+            return false;
         }
     }
 
