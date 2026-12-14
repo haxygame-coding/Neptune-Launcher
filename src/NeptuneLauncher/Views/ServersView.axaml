@@ -4,10 +4,11 @@
 
   <Grid RowDefinitions="Auto,*,Auto">
 
-    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
-      <Button Content="Add server" Click="OnAddClick" />
-      <TextBlock x:Name="HintText" Grid.Column="1" Classes="label" Margin="10,0,0,0" VerticalAlignment="Center" />
-      <Button Grid.Column="2" Content="Save list" Classes="primary" Click="OnSaveClick" />
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,10,Auto,*,Auto" Margin="0,0,0,8">
+      <ComboBox x:Name="InstanceBox" Width="200" SelectionChanged="OnInstanceChanged" />
+      <Button Grid.Column="2" x:Name="AddButton" Content="Add server" Click="OnAddClick" />
+      <TextBlock x:Name="HintText" Grid.Column="3" Classes="label" Margin="10,0,0,0" VerticalAlignment="Center" />
+      <Button Grid.Column="4" x:Name="SaveButton" Content="Save list" Classes="primary" Click="OnSaveClick" />
     </Grid>
 
     <ScrollViewer Grid.Row="1">
@@ -15,10 +16,11 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate>
             <Border Classes="row">
-              <Grid ColumnDefinitions="180,10,*,8,Auto">
+              <Grid ColumnDefinitions="180,10,*,8,Auto,8,Auto">
                 <TextBox Text="{Binding Name, Mode=TwoWay}" Watermark="Name" />
                 <TextBox Grid.Column="2" Text="{Binding Ip, Mode=TwoWay}" Watermark="play.example.net" />
-                <Button Grid.Column="4" Content="Remove" Classes="danger" VerticalAlignment="Center" Click="OnRemoveClick" />
+                <Button Grid.Column="4" Content="Play" Classes="primary" VerticalAlignment="Center" Click="OnPlayClick" />
+                <Button Grid.Column="6" Content="Remove" Classes="danger" VerticalAlignment="Center" Click="OnRemoveClick" />
               </Grid>
             </Border>
           </DataTemplate>

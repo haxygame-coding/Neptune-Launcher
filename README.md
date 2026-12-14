@@ -10,7 +10,7 @@ own folder, Modrinth and CurseForge are built in, and your usual setup can be sa
 - **Instances** — one folder per instance, with its own mods, resource packs, shaders and worlds.
 - **Accounts** — offline accounts for testing and Microsoft accounts for online play.
 - **Mods** — search Modrinth (no key needed) or CurseForge (API key needed) and install a matching file in one click.
-- **Servers** — keep a server list and write it to `servers.dat` before the game starts.
+- **Servers** — keep a server list for the instance you pick, write it to `servers.dat` before the game starts, and join one straight from its **Play** button.
 - **Templates** — save the mods, packs and shaders of an instance; a new instance from that template gets them all.
 - **Loaders** — vanilla, Fabric, Forge and NeoForge.
 

@@ -70,7 +70,7 @@ public sealed class LauncherService
         }
     }
 
-    public async Task LaunchAsync(Instance instance, CancellationToken ct = default)
+    public async Task LaunchAsync(Instance instance, ServerEntry? server = null, CancellationToken ct = default)
     {
         if (IsRunning || _launching) throw new InvalidOperationException("An instance is already running.");
 
@@ -79,7 +79,7 @@ public sealed class LauncherService
 
         try
         {
-            process = await StartAsync(instance, ct);
+            process = await StartAsync(instance, server, ct);
         }
         finally
         {
@@ -97,7 +97,7 @@ public sealed class LauncherService
         Exited?.Invoke(code);
     }
 
-    private async Task<Process> StartAsync(Instance instance, CancellationToken ct)
+    private async Task<Process> StartAsync(Instance instance, ServerEntry? server, CancellationToken ct)
     {
         var account = _accounts.Active ?? throw new InvalidOperationException("Add an account before you launch the game.");
         var settings = _settings.Current;
@@ -138,7 +138,8 @@ public sealed class LauncherService
             instanceDir,
             _paths.Assets,
             _paths.Libraries,
-            prepared.LoggingFile);
+            prepared.LoggingFile,
+            server);
 
         Progress?.Invoke("Starting Minecraft", 1, 1);
         Log($"Java: {java}", false);
@@ -304,7 +305,30 @@ public sealed class LauncherService
                 .Select(Substitute));
         }
 
+        // Joining a server from the list: the game dials it as soon as the title screen would show.
+        if (server is not null && server.Ip.Trim() is { Length: > 0 } address)
+        {
+            var (host, port) = ServerAddress(address);
+            arguments.Add("--server");
+            arguments.Add(host);
+            arguments.Add("--port");
+            arguments.Add(port.ToString());
+        }
+
         return arguments;
+    }
+
+    /// <summary>Reads "host" or "host:port" the way the vanilla server list accepts it.</summary>
+    public static (string Host, int Port) ServerAddress(string address)
+    {
+        var trimmed = address.Trim();
+        var colon = trimmed.LastIndexOf(':');
+        if (colon > 0 && int.TryParse(trimmed[(colon + 1)..], out var port) && port is > 0 and <= 65535)
+        {
+            return (trimmed[..colon], port);
+        }
+
+        return (trimmed, 25565);
     }
 
     private static IEnumerable<string> Collect(List<JsonElement> entries)

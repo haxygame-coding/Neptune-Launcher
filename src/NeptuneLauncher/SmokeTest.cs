@@ -86,6 +86,12 @@ public static class SmokeTest
         Check("launch classpath", line.Contains("-cp") && line.Contains("client"));
         Check("launch username", line.Contains("--username Tester"));
         Check("launch game dir", line.Contains("--gameDir"));
+        Check("server address with a port", LauncherService.ServerAddress("play.example.net:25566") == ("play.example.net", 25566));
+        Check("server address default port", LauncherService.ServerAddress(" play.example.net ") == ("play.example.net", 25565));
+        var serverArgs = LauncherService.BuildArguments(prepared, instance, account, settings.Current, 2048,
+            paths.InstanceDir(instanceId), paths.Assets, paths.Libraries, prepared.LoggingFile,
+            new ServerEntry { Name = "Test", Ip = "play.example.net:25566" });
+        Check("launch straight into a server", string.Join(' ', serverArgs).Contains("--server play.example.net --port 25566"));
         Check("java found", File.Exists(settings.DetectJava()) || settings.DetectJava() == "java", settings.DetectJava());
 
         var runtimes = new List<JavaRuntime>

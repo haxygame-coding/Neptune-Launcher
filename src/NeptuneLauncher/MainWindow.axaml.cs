@@ -176,8 +176,8 @@ public partial class MainWindow : Window
         RefreshShell();
     }
 
-    /// <summary>Starts the selected instance. The header button and the instance cards both use it.</summary>
-    public async Task LaunchSelectedAsync()
+    /// <summary>Starts the selected instance, optionally straight into a server. The header button and the cards use it.</summary>
+    public async Task LaunchSelectedAsync(ServerEntry? server = null)
     {
         var instance = _state.SelectedInstance;
         if (instance is null)
@@ -223,7 +223,7 @@ public partial class MainWindow : Window
 
         try
         {
-            await _state.Launcher.LaunchAsync(instance);
+            await _state.Launcher.LaunchAsync(instance, server);
             RefreshShell();
             SetStatus($"Running {instance.Name}");
         }
