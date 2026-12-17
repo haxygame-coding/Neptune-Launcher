@@ -49,25 +49,43 @@ public static class Downloader
         var dir = Path.GetDirectoryName(dest);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
 
-        // A unique temporary name keeps two downloads of the same file from sharing a handle.
-        var temp = $"{dest}.{Guid.NewGuid():N}.part";
-        try
+        // A stable .part name lets an interrupted download continue from where it stopped.
+        var part = dest + ".part";
+        for (var attempt = 0; attempt < 2; attempt++)
         {
-            using (var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
+            var offset = File.Exists(part) ? new FileInfo(part).Length : 0;
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            if (offset > 0)
             {
-                response.EnsureSuccessStatusCode();
-                await using var source = await response.Content.ReadAsStreamAsync(ct);
-                await using var target = File.Create(temp);
-                await source.CopyToAsync(target, ct);
+                request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(offset, null);
             }
 
-            File.Move(temp, dest, overwrite: true);
+            using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (offset > 0 && response.StatusCode == System.Net.HttpStatusCode.RequestedRangeNotSatisfiable)
+            {
+                // The partial file does not fit what the server has; start over once.
+                File.Delete(part);
+                continue;
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException($"HTTP {(int)response.StatusCode} for {url}");
+            }
+
+            var append = offset > 0 && response.StatusCode == System.Net.HttpStatusCode.PartialContent;
+            await using (var source = await response.Content.ReadAsStreamAsync(ct))
+            await using (var target = new FileStream(part, append ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                await source.CopyToAsync(target, ct);
+                await target.FlushAsync(ct);
+            }
+
+            File.Move(part, dest, overwrite: true);
+            return;
         }
-        catch
-        {
-            if (File.Exists(temp)) File.Delete(temp);
-            throw;
-        }
+
+        throw new InvalidOperationException($"The download of {url} could not be resumed.");
     }
 
     public static async Task ForEachLimitAsync<T>(IReadOnlyList<T> items, int limit, Func<T, Task> work)

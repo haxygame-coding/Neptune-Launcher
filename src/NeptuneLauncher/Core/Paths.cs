@@ -16,6 +16,7 @@ public sealed class Paths
         Assets = System.IO.Path.Combine(Root, "assets");
         Natives = System.IO.Path.Combine(Root, "natives");
         Cache = System.IO.Path.Combine(Root, "cache");
+        JavaDir = System.IO.Path.Combine(Root, "java");
         AccountsFile = System.IO.Path.Combine(Root, "accounts.json");
         SettingsFile = System.IO.Path.Combine(Root, "settings.json");
         RecentsFile = System.IO.Path.Combine(Root, "recent-servers.json");
@@ -29,6 +30,7 @@ public sealed class Paths
     public string Assets { get; }
     public string Natives { get; }
     public string Cache { get; }
+    public string JavaDir { get; }
     public string AccountsFile { get; }
     public string SettingsFile { get; }
     public string RecentsFile { get; }
@@ -38,7 +40,7 @@ public sealed class Paths
 
     public void Ensure()
     {
-        foreach (var dir in new[] { Root, Instances, Templates, Versions, Libraries, Assets, Natives, Cache })
+        foreach (var dir in new[] { Root, Instances, Templates, Versions, Libraries, Assets, Natives, Cache, JavaDir })
         {
             Directory.CreateDirectory(dir);
         }

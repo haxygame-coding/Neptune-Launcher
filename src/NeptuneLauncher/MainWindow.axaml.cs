@@ -1,7 +1,10 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Text;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Neptune.Views;
 
@@ -25,6 +28,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://NeptuneLauncher/Assets/neptune-launcher-icon.png")));
+        BuildLabel.Text = $"DEV Pre-Version {AppVersion()}";
 
         _state.Reload();
         BuildNav();
@@ -42,7 +47,6 @@ public partial class MainWindow : Window
         ("mods", "Mods"),
         ("servers", "Servers"),
         ("templates", "Templates"),
-        ("accounts", "Accounts"),
         ("settings", "Settings")
     };
 
@@ -53,8 +57,7 @@ public partial class MainWindow : Window
         ["mods"] = ("Mods", "Search Modrinth or CurseForge and install into the selected instance."),
         ["servers"] = ("Servers", "The list is written to servers.dat before the game starts."),
         ["templates"] = ("Templates", "Save the mods, packs and shaders of an instance and reuse them."),
-        ["accounts"] = ("Accounts", "Offline accounts for local testing, Microsoft accounts for online play."),
-        ["settings"] = ("Settings", "Java, memory and API keys.")
+        ["settings"] = ("Settings", "Accounts, Java, portable Java, memory and API keys.")
     };
 
     private void BuildNav()
@@ -69,6 +72,10 @@ public partial class MainWindow : Window
         }
     }
 
+    private static string AppVersion() =>
+        (typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0")
+        .Split('+')[0];
+
     private void WireLauncher()
     {
         _state.Launcher.LogLine += (line, isError) => Dispatcher.UIThread.Post(() => AppendLog(line, isError));
@@ -79,11 +86,18 @@ public partial class MainWindow : Window
             LaunchProgress.Value = Math.Min(done, LaunchProgress.Maximum);
             SetStatus($"{label} {done}/{total}");
         });
-        _state.Launcher.Exited += _ => Dispatcher.UIThread.Post(() =>
+        _state.Launcher.Started += () => Dispatcher.UIThread.Post(() =>
+        {
+            var running = _state.SelectedInstance;
+            SetStatus(running is null ? "Running" : $"Running {running.Name}");
+            RefreshShell();
+            if (ContentHost.Content is IView view) view.Activate();
+        });
+        _state.Launcher.Exited += code => Dispatcher.UIThread.Post(() =>
         {
             LaunchProgress.IsVisible = false;
             ReloadAll();
-            SetStatus("Game closed");
+            SetStatus(code is 0 ? "Game closed" : $"Game closed with code {code}. Open Log for details.", code is not 0);
         });
     }
 
@@ -108,7 +122,6 @@ public partial class MainWindow : Window
                 "mods" => new ModsView(this),
                 "servers" => new ServersView(this),
                 "templates" => new TemplatesView(this),
-                "accounts" => new AccountsView(this),
                 "settings" => new SettingsView(this),
                 _ => new InstancesView(this)
             };
@@ -141,9 +154,11 @@ public partial class MainWindow : Window
     {
         StatusText.Text = text;
         StatusText.Foreground = error
-            ? Avalonia.Media.Brushes.IndianRed
-            : new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#9a9a9a"));
+            ? new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#FF5252"))
+            : new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#8FA8B8"));
     }
+
+    private void OnAccountClick(object? sender, RoutedEventArgs e) => Show("settings");
 
     /// <summary>Reloads every store, then refreshes the shell and the visible view.</summary>
     public void ReloadAll()
@@ -172,10 +187,11 @@ public partial class MainWindow : Window
 
         var account = _state.ActiveAccount;
         AccountText.Text = account?.Name ?? "no account";
-        AccountKind.Text = account is null ? "add one in Accounts" : account.Type == AccountType.Microsoft ? "microsoft" : "offline";
+        AccountKind.Text = account is null ? "add one in Settings" : account.TypeLine;
 
-        PlayButton.IsEnabled = selected is not null && !_state.Launcher.IsRunning;
-        StopButton.IsEnabled = _state.Launcher.IsRunning;
+        var running = _state.Launcher.IsRunning;
+        PlayButton.IsEnabled = selected is not null && !running && !_state.Launcher.IsLaunching;
+        StopButton.IsEnabled = running;
     }
 
     private void OnInstancePicked(object? sender, SelectionChangedEventArgs e)
@@ -210,7 +226,24 @@ public partial class MainWindow : Window
         try
         {
             var choice = await Task.Run(() => _state.Launcher.ChooseJava(instance));
-            if (LauncherService.JavaWarning(instance.McVersion, choice) is { } warning)
+            var warning = LauncherService.JavaWarning(instance.McVersion, choice);
+
+            // When no Java on the machine fits the version, download the portable one for this instance first.
+            if (warning is not null && choice.Required is { } required && JavaStore.PortablePath(_state.Paths, required) is null)
+            {
+                try
+                {
+                    await JavaStore.EnsureAsync(_state.Paths, required, line => Dispatcher.UIThread.Post(() => SetStatus(line)));
+                    choice = await Task.Run(() => _state.Launcher.ChooseJava(instance));
+                    warning = LauncherService.JavaWarning(instance.McVersion, choice);
+                }
+                catch (Exception error)
+                {
+                    AppendLog($"Portable Java {required} could not be installed: {error.Message}", true);
+                }
+            }
+
+            if (warning is not null)
             {
                 var answer = await new JavaMismatchDialog(instance, choice, warning).ShowDialog<string>(this);
                 if (answer == "settings")
@@ -240,7 +273,6 @@ public partial class MainWindow : Window
         {
             await _state.Launcher.LaunchAsync(instance, server);
             RefreshShell();
-            SetStatus($"Running {instance.Name}");
         }
         catch (Exception error)
         {
@@ -283,7 +315,32 @@ public partial class MainWindow : Window
 
     private void OnToggleLogClick(object? sender, RoutedEventArgs e)
     {
-        LogPanel.IsVisible = !LogPanel.IsVisible;
+        var open = !LogPanel.IsVisible;
+        LogPanel.IsVisible = open;
+        LogSplitter.IsVisible = open;
+        ShellGrid.RowDefinitions[2].Height = open ? new GridLength(6) : new GridLength(0);
+        ShellGrid.RowDefinitions[3].Height = open ? new GridLength(200) : new GridLength(0);
+        ShellGrid.RowDefinitions[3].MinHeight = open ? 80 : 0;
+    }
+
+    private async void OnCopyLogClick(object? sender, RoutedEventArgs e)
+    {
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is null)
+        {
+            SetStatus("The clipboard is not available", true);
+            return;
+        }
+
+        try
+        {
+            await clipboard.SetTextAsync(_log.ToString());
+            SetStatus("Launch log copied");
+        }
+        catch (Exception error)
+        {
+            Report(error);
+        }
     }
 
     private void OnClearLogClick(object? sender, RoutedEventArgs e)

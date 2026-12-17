@@ -23,8 +23,14 @@ public partial class AccountsView : UserControl, IView
     public void Activate()
     {
         // The list keeps one collection: replacing ItemsSource drops rows Avalonia still tracks.
+        // Microsoft accounts always come before offline ones.
         _accounts.Clear();
-        foreach (var account in _shell.State.Accounts.Accounts) _accounts.Add(account);
+        foreach (var account in _shell.State.Accounts.Accounts
+                     .OrderByDescending(account => account.Type == AccountType.Microsoft)
+                     .ThenBy(account => account.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            _accounts.Add(account);
+        }
 
         var active = _shell.State.ActiveAccount;
         ActiveText.Text = active is null ? "No account selected." : $"Active: {active.Name}";

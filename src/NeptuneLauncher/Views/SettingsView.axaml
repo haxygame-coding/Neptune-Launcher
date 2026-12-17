@@ -5,6 +5,13 @@
   <ScrollViewer>
     <StackPanel Spacing="10">
 
+      <StackPanel Spacing="2">
+        <TextBlock Text="Accounts" FontWeight="SemiBold" />
+        <TextBlock Classes="label" TextWrapping="Wrap"
+                   Text="Offline accounts for local testing, Microsoft accounts for online play." />
+      </StackPanel>
+      <ContentControl x:Name="AccountsHost" />
+
       <Border Classes="panel">
         <StackPanel Spacing="8">
           <TextBlock Text="Java" FontWeight="SemiBold" />
@@ -17,6 +24,31 @@
             <TextBlock Text="Memory per instance (MB)" VerticalAlignment="Center" Classes="label" />
             <TextBox Grid.Column="2" x:Name="MemoryBox" Width="120" />
           </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="panel">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Portable Java" FontWeight="SemiBold" />
+          <TextBlock Classes="label" TextWrapping="Wrap"
+                     Text="Neptune can download a private Java into its data folder and use it for instances that need that release. A matching portable Java is picked before the one from Settings." />
+          <Grid ColumnDefinitions="Auto,12,*,8,Auto" RowDefinitions="Auto,6,Auto,6,Auto">
+            <TextBlock Text="Java 8" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" x:Name="Portable8Text" Classes="label" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="4" x:Name="Portable8Button" Content="Install Java 8" Click="OnInstallJava8Click" />
+
+            <TextBlock Grid.Row="2" Text="Java 17" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="2" Grid.Column="2" x:Name="Portable17Text" Classes="label" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <Button Grid.Row="2" Grid.Column="4" x:Name="Portable17Button" Content="Install Java 17" Click="OnInstallJava17Click" />
+
+            <TextBlock Grid.Row="4" Text="Java 21" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="4" Grid.Column="2" x:Name="Portable21Text" Classes="label" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <Button Grid.Row="4" Grid.Column="4" x:Name="Portable21Button" Content="Install Java 21" Click="OnInstallJava21Click" />
+          </Grid>
+          <TextBlock x:Name="PortableHint" Classes="label" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
 
