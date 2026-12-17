@@ -8,8 +8,9 @@ own folder, Modrinth and CurseForge are built in, and your usual setup can be sa
 ## Features
 
 - **Instances** — one folder per instance, with its own mods, resource packs, shaders and worlds.
-- **Accounts** — offline accounts for testing and Microsoft accounts for online play.
+- **Settings** — accounts (offline for testing, Microsoft for online play), Java, memory and API keys.
 - **Mods** — search Modrinth (no key needed) or CurseForge (API key needed) and install a matching file in one click.
+  The instance detail page checks for newer compatible files, updates a mod, and disables, enables or removes it.
 - **Servers** — keep a server list for the instance you pick, write it to `servers.dat` before the game starts, and join one straight from its **Play** button.
 - **Templates** — save the mods, packs and shaders of an instance; a new instance from that template gets them all.
 - **Loaders** — vanilla, Fabric, Forge and NeoForge.
@@ -59,7 +60,7 @@ Set `NEPTUNE_DATA_DIR` to use another folder, for example for a test run.
 Offline accounts work without setup. Online play needs a Microsoft sign-in, which runs through the device code flow: the
 launcher shows a short code, you type it on the Microsoft page, and no password reaches the app.
 
-**Players.** Once the build carries a client ID, Accounts → **Sign in with Microsoft** is all it takes; nobody has to
+**Players.** Once the build carries a client ID, Settings → Accounts → **Sign in with Microsoft** is all it takes; nobody has to
 create an Azure app. The refresh token is stored in `accounts.json` in plain text, so keep the data folder private.
 
 **Publishing a build.** A client ID identifies the app on the Microsoft consent page. It is public, not a secret, and it
@@ -96,8 +97,8 @@ created.
 ## Limitations
 
 - A Forge or NeoForge instance needs Java and an internet connection on its first launch to run the installer.
-- Instances do not install modpacks. Install mods one by one, or save a template and reuse it.
-- The launcher does not check for mod updates after install.
+- Modpacks install into a new instance that matches the pack (Minecraft version and loader). Modrinth packs (.mrpack) and CurseForge packs (zip, API key needed) are supported; Quilt packs are not.
+- Updates are checked manually from the instance detail page; they are not installed in the background.
 
 ## Checks
 
