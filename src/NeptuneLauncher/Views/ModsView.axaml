@@ -2,75 +2,144 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Neptune.Views.ModsView">
 
-  <Grid RowDefinitions="Auto,Auto,*,Auto">
+  <Grid>
 
-    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
-      <Border Background="#1b1e24" BorderBrush="#2b3038" BorderThickness="1" CornerRadius="8" Padding="2">
+    <Grid x:Name="SearchPage" RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+        <Border Background="#0E1B26" BorderBrush="#1A2E3D" BorderThickness="1" CornerRadius="8" Padding="3">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button x:Name="SegModrinth" Content="Modrinth" Classes="seg" Click="OnSourceClick" />
+            <Button x:Name="SegCurse" Content="CurseForge" Classes="seg" Click="OnSourceClick" />
+          </StackPanel>
+        </Border>
+        <TextBox x:Name="QueryBox" Grid.Column="1" Margin="10,0" CornerRadius="8"
+                 Watermark="Search mods, modpacks, shaders..." KeyDown="OnQueryKeyDown" />
+        <Button x:Name="SearchButton" Grid.Column="2" Content="Search" Classes="primary" Click="OnSearchClick" />
+      </Grid>
+
+      <Border Grid.Row="1" HorizontalAlignment="Left" Margin="0,10,0,0"
+              Background="#0E1B26" BorderBrush="#1A2E3D" BorderThickness="1" CornerRadius="8" Padding="3">
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button x:Name="SegModrinth" Content="Modrinth" Classes="seg" Click="OnSourceClick" />
-          <Button x:Name="SegCurse" Content="CurseForge" Classes="seg" Click="OnSourceClick" />
+          <Button x:Name="SegKindMod" Content="Mods" Classes="seg" Click="OnKindClick" />
+          <Button x:Name="SegKindModpack" Content="Modpacks" Classes="seg" Click="OnKindClick" />
+          <Button x:Name="SegKindShader" Content="Shaders" Classes="seg" Click="OnKindClick" />
+          <Button x:Name="SegKindPack" Content="Resource packs" Classes="seg" Click="OnKindClick" />
         </StackPanel>
       </Border>
-      <TextBox x:Name="QueryBox" Grid.Column="1" Margin="8,0" CornerRadius="8"
-               Watermark="Search mods" KeyDown="OnQueryKeyDown" />
-      <Button x:Name="SearchButton" Grid.Column="2" Content="Search" Classes="primary" Click="OnSearchClick" />
-    </Grid>
 
-    <TextBlock Grid.Row="1" x:Name="HintText" Classes="label" Text="" Margin="0,0,0,8" TextWrapping="Wrap" />
+      <TextBlock Grid.Row="2" x:Name="HintText" Classes="label" Text="" Margin="0,10,0,10" TextWrapping="Wrap" />
 
-    <ScrollViewer Grid.Row="2">
-      <ItemsControl x:Name="Results">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <Border Classes="row" Padding="12">
-              <Grid ColumnDefinitions="Auto,*,Auto">
-                <Border Classes="avatar">
-                  <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="16"
-                             HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Border>
-                <StackPanel Grid.Column="1" Margin="10,0" Spacing="3">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <Border Classes="chip">
-                      <TextBlock Text="{Binding DownloadsLine}" FontSize="11" Foreground="#b6c0cf" />
-                    </Border>
-                  </StackPanel>
-                  <TextBlock Text="{Binding Summary}" Classes="label" TextWrapping="Wrap" MaxLines="2" />
-                </StackPanel>
-                <Button Grid.Column="2" Content="Install" Classes="primary" VerticalAlignment="Center"
-                        Click="OnInstallClick" />
-              </Grid>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
-
-    <StackPanel Grid.Row="3" Margin="0,10,0,0" Spacing="6">
-      <TextBlock x:Name="InstalledTitle" Text="INSTALLED" Classes="section" />
-      <ScrollViewer MaxHeight="190">
-        <ItemsControl x:Name="Installed">
+      <ScrollViewer Grid.Row="3">
+        <ItemsControl x:Name="Results">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Classes="row" Padding="10">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                  <Border Classes="avatar" Width="34" Height="34">
-                    <TextBlock Text="{Binding Initial}" FontWeight="Bold"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                  </Border>
-                  <StackPanel Grid.Column="1" Margin="10,0" Spacing="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" />
-                    <TextBlock Text="{Binding FileName}" Classes="label" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                  <Button Grid.Column="2" Content="Remove" Classes="danger" VerticalAlignment="Center"
-                          Click="OnRemoveClick" />
+              <Border Classes="row" Padding="14">
+                <Grid ColumnDefinitions="*,Auto">
+                  <Button Classes="link" Click="OnOpenDetailClick" ToolTip.Tip="Open the mod details">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Classes="avatar" Width="48" Height="48">
+                        <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="18"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="12,0,12,0" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          <Border Classes="chip">
+                            <TextBlock Text="{Binding DownloadsLine}" FontSize="12" Foreground="#b6c0cc" />
+                          </Border>
+                          <Border Classes="chip" IsVisible="{Binding HasSide}">
+                            <TextBlock Text="{Binding SideLine}" FontSize="12" Foreground="#8fd8e6" />
+                          </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Summary}" Classes="label" TextWrapping="Wrap" MaxLines="2" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                  <Button Grid.Column="1" Content="Install" Classes="primary" Click="OnInstallClick"
+                          VerticalAlignment="Center" Padding="18,8" FontSize="14" />
                 </Grid>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-    </StackPanel>
+
+      <StackPanel Grid.Row="4" Margin="0,12,0,0" Spacing="8">
+        <TextBlock x:Name="InstalledTitle" Text="INSTALLED" Classes="section" />
+        <ScrollViewer MaxHeight="220">
+          <ItemsControl x:Name="Installed">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="row" Padding="12">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="avatar" Width="38" Height="38">
+                      <TextBlock Text="{Binding Initial}" FontWeight="Bold"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Detail}" Classes="label" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="Remove" Classes="danger" VerticalAlignment="Center"
+                            Click="OnRemoveClick" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+
+    </Grid>
+
+    <Grid x:Name="DetailPage" IsVisible="False" RowDefinitions="Auto,*">
+
+      <StackPanel Grid.Row="0" Spacing="12" Margin="0,0,0,12">
+        <Button Content="← Back" HorizontalAlignment="Left" Click="OnDetailBackClick" />
+
+        <Grid ColumnDefinitions="Auto,16,*">
+          <Border Classes="avatar" Width="76" Height="76" CornerRadius="14">
+            <TextBlock x:Name="DetailInitial" FontWeight="Bold" FontSize="30"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+            <TextBlock x:Name="DetailName" FontSize="24" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Name="DetailMeta" Classes="label" FontSize="13" />
+            <Border x:Name="DetailSideBorder" Classes="chip" HorizontalAlignment="Left" IsVisible="False">
+              <TextBlock x:Name="DetailSideText" FontSize="12" Foreground="#8fd8e6" />
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="DetailSummary" FontSize="14" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <ScrollViewer Grid.Row="1">
+        <StackPanel Spacing="8">
+          <TextBlock Text="DESCRIPTION" Classes="section" />
+          <TextBlock x:Name="DetailDescription" Classes="label" FontSize="13" TextWrapping="Wrap" />
+
+          <TextBlock x:Name="DetailFilesHint" Classes="section" Margin="0,8,0,0" />
+          <TextBlock x:Name="DetailNoFiles" Classes="label" Text="No published file." IsVisible="False" />
+          <ItemsControl x:Name="DetailFiles">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Classes="row" Padding="12" Margin="0,0,0,8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding DisplayLine}" FontSize="13" VerticalAlignment="Center"
+                               TextWrapping="Wrap" Margin="0,0,10,0" />
+                    <Button Grid.Column="1" Content="Install" Classes="primary" VerticalAlignment="Center"
+                            Click="OnDetailInstallClick" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+
+    </Grid>
 
   </Grid>
 </UserControl>
