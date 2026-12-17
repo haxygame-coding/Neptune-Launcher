@@ -2,61 +2,65 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Neptune.Views.AccountsView">
 
-  <StackPanel Spacing="10">
+  <StackPanel Spacing="16">
 
-    <Border Classes="panel">
-      <StackPanel Spacing="8">
-        <TextBlock Text="Offline account" FontWeight="SemiBold" />
-        <TextBlock Classes="label" TextWrapping="Wrap"
-                   Text="Works on servers that run in offline mode. The name is usually taken on public servers." />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBox x:Name="OfflineNameBox" Width="200" Watermark="Player name" />
-          <Button Content="Add offline account" Classes="primary" Click="OnAddOfflineClick" />
+    <Grid ColumnDefinitions="*,16,*">
+      <Border Classes="panel">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Offline account" Classes="subtitle" />
+          <TextBlock Classes="label" TextWrapping="Wrap"
+                     Text="Works on servers that run in offline mode. The name is usually taken on public servers." />
+          <Grid ColumnDefinitions="*,8,Auto">
+            <TextBox x:Name="OfflineNameBox" Watermark="Player name" />
+            <Button Grid.Column="2" Content="Add offline account" Classes="secondary" Click="OnAddOfflineClick" />
+          </Grid>
         </StackPanel>
-      </StackPanel>
-    </Border>
+      </Border>
 
-    <Border Classes="panel">
-      <StackPanel Spacing="8">
-        <TextBlock Text="Microsoft account" FontWeight="SemiBold" />
-        <TextBlock x:Name="MicrosoftHint" Classes="label" TextWrapping="Wrap"
-                   Text="Needed for online play. Signing in opens a Microsoft page and copies the code for you." />
-        <StackPanel x:Name="DevicePanel" Spacing="6" IsVisible="False">
-          <TextBlock x:Name="DeviceText" Classes="label" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock x:Name="DeviceCodeText" Classes="mono" FontSize="18" FontWeight="Bold"
-                       VerticalAlignment="Center" />
-            <Button Content="Copy code" Click="OnCopyCodeClick" VerticalAlignment="Center" />
+      <Border Grid.Column="2" Classes="panel">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Microsoft account" Classes="subtitle" />
+          <TextBlock x:Name="MicrosoftHint" Classes="label" TextWrapping="Wrap"
+                     Text="Needed for online play. Signing in opens a Microsoft page and copies the code for you." />
+          <StackPanel x:Name="DevicePanel" Spacing="8" IsVisible="False">
+            <TextBlock x:Name="DeviceText" Classes="label" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Border Classes="badge accent" Padding="10,4">
+                <TextBlock x:Name="DeviceCodeText" Classes="mono" FontSize="{DynamicResource FontSizeHeading}"
+                           FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+              </Border>
+              <Button Content="Copy code" Classes="secondary" Click="OnCopyCodeClick" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock x:Name="DeviceHint" Classes="label" TextWrapping="Wrap" IsVisible="False" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="Open the page again" Classes="secondary" Click="OnOpenDevicePageClick" />
+              <Button Content="Cancel" Classes="ghost" Click="OnCancelLoginClick" />
+            </StackPanel>
           </StackPanel>
-          <TextBlock x:Name="DeviceHint" Classes="label" TextWrapping="Wrap" IsVisible="False" />
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="Open the page again" Click="OnOpenDevicePageClick" />
-            <Button Content="Cancel" Click="OnCancelLoginClick" />
-          </StackPanel>
+          <Button x:Name="MicrosoftButton" Content="Sign in with Microsoft" Classes="secondary"
+                  HorizontalAlignment="Left" Click="OnMicrosoftClick" />
         </StackPanel>
-        <Button x:Name="MicrosoftButton" Content="Sign in with Microsoft" Classes="primary"
-                HorizontalAlignment="Left" Click="OnMicrosoftClick" />
-      </StackPanel>
-    </Border>
+      </Border>
+    </Grid>
 
     <Border Classes="panel">
-      <StackPanel Spacing="8">
-        <TextBlock Text="Your accounts" FontWeight="SemiBold" />
+      <StackPanel Spacing="12">
+        <TextBlock Text="Your accounts" Classes="subtitle" />
         <ItemsControl x:Name="List">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Border Classes="row">
                 <Grid ColumnDefinitions="*,Auto,8,Auto">
-                  <StackPanel Spacing="1">
+                  <StackPanel Spacing="3">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                      <Border Classes="chip">
-                        <TextBlock Text="{Binding TypeLine}" FontSize="11" Foreground="#8fd8e6" />
+                      <TextBlock Text="{Binding Name}" Classes="subtitle" VerticalAlignment="Center" />
+                      <Border Classes="badge">
+                        <TextBlock Text="{Binding TypeLine}" />
                       </Border>
                     </StackPanel>
-                    <TextBlock Text="{Binding Uuid}" Classes="label" />
+                    <TextBlock Text="{Binding Uuid}" Classes="mono" />
                   </StackPanel>
-                  <Button Grid.Column="1" Content="Use" Click="OnUseClick" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="Use" Classes="secondary" Click="OnUseClick" VerticalAlignment="Center" />
                   <Button Grid.Column="3" Content="Remove" Classes="danger" Click="OnRemoveClick" VerticalAlignment="Center" />
                 </Grid>
               </Border>

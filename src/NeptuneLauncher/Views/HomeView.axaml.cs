@@ -9,6 +9,7 @@ public partial class HomeView : UserControl, IView
 {
     private readonly MainWindow _shell;
     private readonly ObservableCollection<InstanceRow> _instances = new();
+    private readonly ObservableCollection<InstanceRow> _moreInstances = new();
     private readonly ObservableCollection<ServerRow> _servers = new();
     private readonly InstanceDetailView _detailView;
     private string _version = "";
@@ -18,7 +19,7 @@ public partial class HomeView : UserControl, IView
     {
         InitializeComponent();
         _shell = shell;
-        InstanceList.ItemsSource = _instances;
+        InstanceList.ItemsSource = _moreInstances;
         ServerList.ItemsSource = _servers;
 
         _detailView = new InstanceDetailView(shell);
@@ -56,6 +57,10 @@ public partial class HomeView : UserControl, IView
         }
 
         NoInstances.IsVisible = _instances.Count == 0;
+        RecentSection.IsVisible = _instances.Count > 0;
+        ResumeCard.DataContext = _instances.Count > 0 ? _instances[0] : null;
+        _moreInstances.Clear();
+        foreach (var row in _instances.Skip(1)) _moreInstances.Add(row);
 
         _servers.Clear();
         foreach (var entry in _shell.State.Recents.Load())

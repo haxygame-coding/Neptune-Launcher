@@ -2,37 +2,39 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Neptune.Views.InstanceDialog"
         Title="New instance"
-        Width="470" Height="420"
+        Width="480" Height="460"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="#081118">
+        Background="{DynamicResource CanvasBrush}">
 
-  <Grid RowDefinitions="*,Auto" Margin="16">
+  <Grid RowDefinitions="*,Auto" Margin="24">
 
-    <StackPanel Grid.Row="0" Spacing="10">
+    <StackPanel Grid.Row="0" Spacing="16">
 
-      <StackPanel Spacing="3">
+      <TextBlock Text="New instance" Classes="heading" />
+
+      <StackPanel Spacing="6">
         <TextBlock Text="Name" Classes="label" />
         <TextBox x:Name="NameBox" Watermark="Skyblock" />
       </StackPanel>
 
-      <StackPanel Spacing="3">
+      <StackPanel Spacing="6">
         <TextBlock Text="Template (optional)" Classes="label" />
         <ComboBox x:Name="TemplateBox" HorizontalAlignment="Stretch" SelectionChanged="OnTemplateChanged" />
       </StackPanel>
 
-      <Grid ColumnDefinitions="*,10,*">
-        <StackPanel Spacing="3">
+      <Grid ColumnDefinitions="*,12,*">
+        <StackPanel Spacing="6">
           <TextBlock Text="Minecraft version" Classes="label" />
           <ComboBox x:Name="VersionBox" HorizontalAlignment="Stretch" SelectionChanged="OnVersionChanged" />
         </StackPanel>
-        <StackPanel Grid.Column="2" Spacing="3">
+        <StackPanel Grid.Column="2" Spacing="6">
           <TextBlock Text="Loader" Classes="label" />
           <ComboBox x:Name="LoaderBox" HorizontalAlignment="Stretch" SelectionChanged="OnVersionChanged" />
         </StackPanel>
       </Grid>
 
-      <StackPanel Spacing="3" x:Name="LoaderVersionPanel" IsVisible="False">
+      <StackPanel Spacing="6" x:Name="LoaderVersionPanel" IsVisible="False">
         <TextBlock Text="Loader version" Classes="label" />
         <ComboBox x:Name="LoaderVersionBox" HorizontalAlignment="Stretch" />
       </StackPanel>
@@ -41,8 +43,8 @@
 
     </StackPanel>
 
-    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="Cancel" Click="OnCancelClick" />
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Content="Cancel" Classes="secondary" Click="OnCancelClick" />
       <Button x:Name="CreateButton" Content="Create" Classes="primary" Click="OnCreateClick" IsEnabled="False" />
     </StackPanel>
 

@@ -10,114 +10,184 @@
   <Grid>
 
     <ScrollViewer x:Name="HomePage">
-      <StackPanel Spacing="14">
+      <Grid ColumnDefinitions="*,Auto">
 
-        <Border Classes="card" Background="#2A1416" BorderBrush="#8A343A" Padding="16">
-          <StackPanel Spacing="4">
-            <TextBlock Text="DEV BUILD · TEST VERSION" FontWeight="Bold" FontSize="15" Foreground="#FF7B7B" />
-            <TextBlock Text="This is a development test version. Critical bugs can happen: expect crashes, broken installs or data loss. Use it only for testing."
-                       Classes="label" FontSize="13" TextWrapping="Wrap" />
-          </StackPanel>
-        </Border>
+        <StackPanel Grid.Column="0" Spacing="24" Margin="0,0,4,0">
 
-        <Border x:Name="NotesBanner" Classes="card" Background="#2A2413" BorderBrush="#6B5A1F" IsVisible="False">
-          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
-            <StackPanel Spacing="3">
-              <TextBlock x:Name="NotesTitle" FontWeight="SemiBold" FontSize="16" Foreground="#FFB300" />
-              <TextBlock x:Name="NotesHeadline" Classes="label" TextWrapping="Wrap" />
+          <StackPanel x:Name="RecentSection" Spacing="20">
+
+            <!-- Dominant module: resume the last instance -->
+            <Border x:Name="ResumeCard" Classes="hero">
+              <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <Border Classes="instance-icon large" Grid.RowSpan="3" VerticalAlignment="Center">
+                  <Grid>
+                    <Path Data="{StaticResource IconCube}" Width="40" Height="40" Stretch="Uniform"
+                          Stroke="{Binding LoaderColor}" StrokeThickness="1.8"
+                          StrokeLineCap="Round" StrokeJoin="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                          IsVisible="{Binding !HasIcon}" />
+                    <Image Source="{Binding IconPath, Converter={StaticResource Bitmap}}"
+                           Stretch="UniformToFill" IsVisible="{Binding HasIcon}" />
+                  </Grid>
+                </Border>
+
+                <TextBlock Grid.Column="1" Text="RESUME" Classes="section" Margin="20,0,0,0" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Name}" Classes="display"
+                           Margin="20,4,16,0" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                            Margin="20,10,16,0" VerticalAlignment="Center">
+                  <Border Classes="chip">
+                    <TextBlock Text="{Binding LoaderLine}" Foreground="{Binding LoaderColor}" />
+                  </Border>
+                  <TextBlock Text="{Binding VersionLine}" Classes="label" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="·" Classes="label" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Ago}" Classes="label" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Grid.RowSpan="3" Spacing="8"
+                            VerticalAlignment="Center" HorizontalAlignment="Right">
+                  <Button Content="Play" Classes="primary hero-play" Click="OnPlayInstanceClick"
+                          IsEnabled="{Binding CanPlay}" MinWidth="150" />
+                  <Button Content="Instance details" Classes="ghost" Click="OnOpenInstanceDetailClick" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <StackPanel Spacing="10">
+              <TextBlock Text="OTHER INSTANCES" Classes="section" />
+              <ItemsControl x:Name="InstanceList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Classes="row">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <Border Classes="instance-icon" Width="40" Height="40">
+                          <Grid>
+                            <Path Data="{StaticResource IconCube}" Width="20" Height="20" Stretch="Uniform"
+                                  Stroke="{Binding LoaderColor}" StrokeThickness="1.8"
+                                  StrokeLineCap="Round" StrokeJoin="Round"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  IsVisible="{Binding !HasIcon}" />
+                            <Image Source="{Binding IconPath, Converter={StaticResource Bitmap}}"
+                                   Stretch="UniformToFill" IsVisible="{Binding HasIcon}" />
+                          </Grid>
+                        </Border>
+                        <Button Classes="link" Grid.Column="1" Margin="12,0,12,0"
+                                Click="OnOpenInstanceDetailClick" ToolTip.Tip="Open the instance details">
+                          <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" Classes="subtitle" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding LoaderLine}" Classes="label"
+                                         Foreground="{Binding LoaderColor}" />
+                              <TextBlock Text="{Binding VersionLine}" Classes="label"
+                                         TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Button>
+                        <TextBlock Grid.Column="2" Text="{Binding Ago}" Classes="label"
+                                   VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Button Grid.Column="3" Classes="secondary" Click="OnPlayInstanceClick"
+                                IsEnabled="{Binding CanPlay}" VerticalAlignment="Center"
+                                ToolTip.Tip="Play this instance">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Data="{StaticResource IconPlay}" Width="10" Height="10" Stretch="Uniform"
+                                  Fill="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Play" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </StackPanel>
-            <Button Grid.Column="1" Content="Dismiss" Click="OnDismissNotes" VerticalAlignment="Top" />
-            <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" x:Name="NotesList" Margin="0,12,0,0">
+
+          </StackPanel>
+
+          <Border x:Name="NoInstances" Classes="empty" IsVisible="False">
+            <StackPanel Spacing="8" HorizontalAlignment="Center">
+              <Path Data="{StaticResource IconCube}" Width="32" Height="32" Stretch="Uniform"
+                    Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
+                    StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" />
+              <TextBlock Text="Nothing played yet" Classes="heading" HorizontalAlignment="Center" />
+              <TextBlock Text="Start an instance from the Instances screen and it shows up here."
+                         Classes="label" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <StackPanel Spacing="10">
+            <TextBlock Text="RECENT SERVERS" Classes="section" />
+            <Border x:Name="NoServers" Classes="empty" IsVisible="False" Padding="20">
+              <StackPanel Spacing="4" HorizontalAlignment="Center">
+                <TextBlock Text="No server joined yet" Classes="subtitle" HorizontalAlignment="Center" />
+                <TextBlock Text="Use Play on a server in the Servers screen; the address is kept here."
+                           Classes="label" HorizontalAlignment="Center" />
+              </StackPanel>
+            </Border>
+            <ItemsControl x:Name="ServerList">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <TextBlock Text="{Binding}" Classes="label" TextWrapping="Wrap" Margin="0,0,0,4" />
+                  <Border Classes="row">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Path Data="{StaticResource IconServer}" Width="18" Height="18" Stretch="Uniform"
+                            Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
+                            StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Margin="12,0,12,0" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" Classes="subtitle" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Detail}" Classes="label" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="secondary" Click="OnPlayServerClick"
+                              IsEnabled="{Binding CanPlay}" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <Path Data="{StaticResource IconPlay}" Width="10" Height="10" Stretch="Uniform"
+                                Fill="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                          <TextBlock Text="Play" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-          </Grid>
-        </Border>
+          </StackPanel>
 
-        <TextBlock Text="RECENTLY PLAYED INSTANCES" Classes="section" Margin="0,2,0,0" />
+        </StackPanel>
 
-        <Border x:Name="NoInstances" Classes="card" IsVisible="False" Padding="16">
-          <StackPanel Spacing="4">
-            <TextBlock Text="Nothing played yet" FontSize="15" FontWeight="SemiBold" />
-            <TextBlock Text="Start an instance from the Instances screen and it shows up here." Classes="label" />
+        <!-- Collapsible side panel for release notes, not a banner -->
+        <Border Grid.Column="1" x:Name="NotesBanner" Classes="panel" Width="320"
+                Margin="24,0,0,0" VerticalAlignment="Top" IsVisible="False">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <TextBlock Text="WHAT'S NEW" Classes="section" />
+                <TextBlock x:Name="NotesTitle" Classes="heading" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost icon" Click="OnDismissNotes"
+                      VerticalAlignment="Top" ToolTip.Tip="Dismiss the notes">
+                <Path Data="{StaticResource IconClose}" Width="16" Height="16" Stretch="Uniform"
+                      Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
+                      StrokeLineCap="Round" StrokeJoin="Round" />
+              </Button>
+            </Grid>
+            <TextBlock x:Name="NotesHeadline" Classes="label" TextWrapping="Wrap" />
+            <Border Classes="divider" />
+            <ItemsControl x:Name="NotesList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                    <Path Data="{StaticResource IconCheck}" Width="14" Height="14" Stretch="Uniform"
+                          Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
+                          StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Top" Margin="0,2,0,0" />
+                    <TextBlock Grid.Column="1" Text="{Binding}" Classes="label" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="8,0,0,0" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
         </Border>
 
-        <ItemsControl x:Name="InstanceList">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <WrapPanel ItemWidth="414" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Border Classes="card" Width="402" Margin="0,0,12,12" Padding="16">
-                <Grid ColumnDefinitions="*,Auto">
-                  <Button Classes="link" Click="OnOpenInstanceDetailClick" ToolTip.Tip="Open the instance details">
-                    <Grid ColumnDefinitions="Auto,*">
-                      <Border Classes="avatar" ClipToBounds="True">
-                        <Grid>
-                          <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="18"
-                                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                                     IsVisible="{Binding !HasIcon}" />
-                          <Image Source="{Binding IconPath, Converter={StaticResource Bitmap}}"
-                                 Stretch="UniformToFill" IsVisible="{Binding HasIcon}" />
-                        </Grid>
-                      </Border>
-                      <StackPanel Grid.Column="1" Margin="12,0,8,0" Spacing="4" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="16"
-                                   TextTrimming="CharacterEllipsis" />
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                          <Border Background="{Binding LoaderChip}" BorderBrush="#24405a" BorderThickness="1"
-                                  CornerRadius="6" Padding="8,2" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding LoaderLine}" FontSize="12" Foreground="{Binding LoaderColor}" />
-                          </Border>
-                          <TextBlock Text="{Binding VersionLine}" Classes="label" VerticalAlignment="Center"
-                                     TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Ago}" Classes="label" />
-                      </StackPanel>
-                    </Grid>
-                  </Button>
-                  <Button Grid.Column="1" Content="Play" Classes="primary" Click="OnPlayInstanceClick"
-                          IsEnabled="{Binding CanPlay}" VerticalAlignment="Center" Margin="8,0,0,0"
-                          Padding="18,8" FontSize="14" />
-                </Grid>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-        <TextBlock Text="RECENT SERVERS" Classes="section" Margin="0,4,0,0" />
-
-        <Border x:Name="NoServers" Classes="card" IsVisible="False" Padding="16">
-          <StackPanel Spacing="4">
-            <TextBlock Text="No server joined yet" FontSize="15" FontWeight="SemiBold" />
-            <TextBlock Text="Use Play on a server in the Servers screen; the address is kept here." Classes="label" />
-          </StackPanel>
-        </Border>
-
-        <ItemsControl x:Name="ServerList">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Border Classes="row" Padding="14">
-                <Grid ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="3">
-                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Detail}" Classes="label" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                  <Button Grid.Column="1" Content="Play" Classes="primary" Click="OnPlayServerClick"
-                          IsEnabled="{Binding CanPlay}" VerticalAlignment="Center" Padding="18,8" FontSize="14" />
-                </Grid>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-      </StackPanel>
+      </Grid>
     </ScrollViewer>
 
     <ContentControl x:Name="DetailHost" IsVisible="False" />

@@ -4,12 +4,12 @@
 
   <Grid RowDefinitions="Auto,Auto,*">
 
-    <Border Grid.Row="0" Classes="panel" Margin="0,0,0,12">
-      <StackPanel Spacing="8">
-        <TextBlock Text="New template" FontWeight="SemiBold" />
+    <Border Grid.Row="0" Classes="panel" Margin="0,0,0,16">
+      <StackPanel Spacing="12">
+        <TextBlock Text="New template" Classes="heading" />
         <TextBlock Classes="label" TextWrapping="Wrap"
                    Text="The template keeps the mods, resource packs and shaders already in the instance. Pick it when you create a new instance." />
-        <Grid ColumnDefinitions="180,8,150,8,*,8,Auto">
+        <Grid ColumnDefinitions="200,8,180,8,*,8,Auto">
           <ComboBox x:Name="InstanceBox" HorizontalAlignment="Stretch" />
           <TextBox Grid.Column="2" x:Name="NameBox" Watermark="Template name" />
           <TextBox Grid.Column="4" x:Name="DescriptionBox" Watermark="What is it for" />
@@ -18,20 +18,21 @@
       </StackPanel>
     </Border>
 
-    <TextBlock Grid.Row="1" x:Name="HintText" Classes="label" Margin="0,0,0,8" />
+    <TextBlock Grid.Row="1" x:Name="HintText" Classes="section" Margin="0,0,0,10" />
 
     <ScrollViewer Grid.Row="2">
       <ItemsControl x:Name="List">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Border Classes="row">
+            <Border Classes="row" Padding="14">
               <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Spacing="2">
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{Binding Name}" Classes="subtitle" />
                   <TextBlock Text="{Binding Summary}" Classes="label" />
                   <TextBlock Text="{Binding Description}" Classes="label" TextWrapping="Wrap" />
                 </StackPanel>
-                <Button Grid.Column="1" Content="Delete" Classes="danger" VerticalAlignment="Center" Click="OnDeleteClick" />
+                <Button Grid.Column="1" Content="Delete" Classes="danger" VerticalAlignment="Center"
+                        Click="OnDeleteClick" Margin="12,0,0,0" />
               </Grid>
             </Border>
           </DataTemplate>

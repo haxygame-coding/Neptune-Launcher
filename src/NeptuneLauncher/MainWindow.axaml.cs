@@ -4,6 +4,8 @@ using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Neptune.Views;
@@ -24,12 +26,15 @@ public partial class MainWindow : Window
     private readonly StringBuilder _log = new();
     private string _viewKey = "home";
     private bool _syncingPicker;
+    private string? _avatarUuid;
+    private readonly Dictionary<string, Bitmap?> _skinHeads = new();
+    private static readonly HttpClient AvatarHttp = new() { Timeout = TimeSpan.FromSeconds(8) };
 
     public MainWindow()
     {
         InitializeComponent();
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://NeptuneLauncher/Assets/neptune-launcher-icon.png")));
-        BuildLabel.Text = $"DEV Pre-Version {AppVersion()}";
+        BuildLabel.Text = $"DEV · {AppVersion()}";
 
         _state.Reload();
         BuildNav();
@@ -60,11 +65,44 @@ public partial class MainWindow : Window
         ["settings"] = ("Settings", "Accounts, Java, portable Java, memory and API keys.")
     };
 
+    private static readonly Dictionary<string, string> NavIcons = new()
+    {
+        ["home"] = "IconHome",
+        ["instances"] = "IconInstances",
+        ["mods"] = "IconMods",
+        ["servers"] = "IconServers",
+        ["templates"] = "IconTemplates",
+        ["settings"] = "IconSettings"
+    };
+
     private void BuildNav()
     {
         foreach (var (key, label) in Navigation)
         {
-            var button = new Button { Content = label };
+            var content = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 12 };
+            if (Application.Current?.TryFindResource(NavIcons[key], out var resource) == true &&
+                resource is Geometry geometry)
+            {
+                content.Children.Add(new Avalonia.Controls.Shapes.Path
+                {
+                    Data = geometry,
+                    Width = 18,
+                    Height = 18,
+                    Stretch = Stretch.Uniform,
+                    StrokeThickness = 1.8,
+                    StrokeLineCap = PenLineCap.Round,
+                    StrokeJoin = PenLineJoin.Round,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+                });
+            }
+
+            content.Children.Add(new TextBlock
+            {
+                Text = label,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+            });
+
+            var button = new Button { Content = content };
             button.Classes.Add("nav");
             button.Click += (_, _) => Show(key);
             _navButtons[key] = button;
@@ -153,9 +191,7 @@ public partial class MainWindow : Window
     public void SetStatus(string text, bool error = false)
     {
         StatusText.Text = text;
-        StatusText.Foreground = error
-            ? new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#FF5252"))
-            : new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#8FA8B8"));
+        StatusText.Classes.Set("danger", error);
     }
 
     private void OnAccountClick(object? sender, RoutedEventArgs e) => Show("settings");
@@ -188,10 +224,62 @@ public partial class MainWindow : Window
         var account = _state.ActiveAccount;
         AccountText.Text = account?.Name ?? "no account";
         AccountKind.Text = account is null ? "add one in Settings" : account.TypeLine;
+        UpdateAccountAvatar(account);
 
         var running = _state.Launcher.IsRunning;
         PlayButton.IsEnabled = selected is not null && !running && !_state.Launcher.IsLaunching;
         StopButton.IsEnabled = running;
+    }
+
+    /// <summary>Shows the Minecraft skin head of the active account; falls back to the vector user icon.</summary>
+    private void UpdateAccountAvatar(Account? account)
+    {
+        _avatarUuid = account?.Uuid;
+        if (account is null || string.IsNullOrWhiteSpace(account.Uuid))
+        {
+            AccountAvatar.Source = null;
+            AccountAvatar.IsVisible = false;
+            AccountAvatarFallback.IsVisible = true;
+            return;
+        }
+
+        if (_skinHeads.TryGetValue(account.Uuid, out var cached))
+        {
+            AccountAvatar.Source = cached;
+            AccountAvatar.IsVisible = cached is not null;
+            AccountAvatarFallback.IsVisible = cached is null;
+            return;
+        }
+
+        AccountAvatar.IsVisible = false;
+        AccountAvatarFallback.IsVisible = true;
+        _ = LoadSkinHeadAsync(account.Uuid);
+    }
+
+    private async Task LoadSkinHeadAsync(string uuid)
+    {
+        Bitmap? bitmap = null;
+        try
+        {
+            var bytes = await AvatarHttp.GetByteArrayAsync($"https://mc-heads.net/avatar/{Uri.EscapeDataString(uuid)}/64");
+            using var stream = new MemoryStream(bytes);
+            bitmap = new Bitmap(stream);
+        }
+        catch
+        {
+            // No network or unknown UUID: keep the vector fallback.
+        }
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            _skinHeads[uuid] = bitmap;
+            if (_avatarUuid == uuid && bitmap is not null)
+            {
+                AccountAvatar.Source = bitmap;
+                AccountAvatar.IsVisible = true;
+                AccountAvatarFallback.IsVisible = false;
+            }
+        });
     }
 
     private void OnInstancePicked(object? sender, SelectionChangedEventArgs e)

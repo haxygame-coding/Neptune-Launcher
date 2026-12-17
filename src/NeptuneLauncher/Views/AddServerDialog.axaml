@@ -2,25 +2,27 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Neptune.Views.AddServerDialog"
         Title="Add server"
-        Width="460" Height="330"
+        Width="470" Height="370"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="#081118">
+        Background="{DynamicResource CanvasBrush}">
 
-  <Grid RowDefinitions="*,Auto" Margin="16">
+  <Grid RowDefinitions="*,Auto" Margin="24">
 
-    <StackPanel Spacing="10">
-      <StackPanel Spacing="3">
+    <StackPanel Spacing="16">
+      <TextBlock Text="Add server" Classes="heading" />
+
+      <StackPanel Spacing="6">
         <TextBlock Text="Name (optional)" Classes="label" />
         <TextBox x:Name="NameBox" Watermark="Survival" />
       </StackPanel>
 
-      <StackPanel Spacing="3">
+      <StackPanel Spacing="6">
         <TextBlock Text="Address" Classes="label" />
         <TextBox x:Name="AddressBox" Watermark="play.example.net or 192.168.1.60:25567" />
       </StackPanel>
 
-      <StackPanel Spacing="3">
+      <StackPanel Spacing="6">
         <TextBlock Text="Instance" Classes="label" />
         <ComboBox x:Name="InstanceBox" HorizontalAlignment="Stretch" />
       </StackPanel>
@@ -28,8 +30,8 @@
       <TextBlock x:Name="HintText" Classes="label" TextWrapping="Wrap" />
     </StackPanel>
 
-    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="Cancel" Click="OnCancelClick" />
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Content="Cancel" Classes="secondary" Click="OnCancelClick" />
       <Button Content="Add server" Classes="primary" Click="OnAddClick" />
     </StackPanel>
 

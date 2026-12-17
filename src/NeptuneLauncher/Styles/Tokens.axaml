@@ -1,0 +1,153 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Neptune design tokens.
+    Colors, brushes, typography, spacing, radii and state overlays.
+    Views and control themes use DynamicResource only; no raw values in screens.
+  -->
+
+  <!-- ===================== Raw colors ===================== -->
+
+  <!-- Surfaces: five desaturated slate-blue elevation steps -->
+  <Color x:Key="ColorCanvas">#080D12</Color>
+  <Color x:Key="ColorSidebar">#0C131A</Color>
+  <Color x:Key="ColorSurface">#111A23</Color>
+  <Color x:Key="ColorSurfaceRaised">#17222D</Color>
+  <Color x:Key="ColorSurfaceHover">#1D2A37</Color>
+  <Color x:Key="ColorSurfaceSelected">#223140</Color>
+  <Color x:Key="ColorBorderSubtle">#1E2C3A</Color>
+  <Color x:Key="ColorBorderStrong">#2E4257</Color>
+
+  <!-- Text -->
+  <Color x:Key="ColorTextPrimary">#E8EEF3</Color>
+  <Color x:Key="ColorTextSecondary">#B3C2D0</Color>
+  <Color x:Key="ColorTextMuted">#8C9FB1</Color>
+  <Color x:Key="ColorTextDisabled">#5E7082</Color>
+
+  <!-- Accent: trident cyan, used only for the main action, active nav marker, focus ring and logo -->
+  <Color x:Key="ColorAccent">#00E5FF</Color>
+  <Color x:Key="ColorAccentHover">#4DEBFF</Color>
+  <Color x:Key="ColorAccentPressed">#00B8D4</Color>
+  <Color x:Key="ColorOnAccent">#04141A</Color>
+
+  <!-- Status -->
+  <Color x:Key="ColorDanger">#FF6B6B</Color>
+  <Color x:Key="ColorDangerSurface">#2A1518</Color>
+  <Color x:Key="ColorDangerBorder">#5A2A2E</Color>
+  <Color x:Key="ColorWarning">#F5A524</Color>
+  <Color x:Key="ColorWarningSurface">#2A2110</Color>
+  <Color x:Key="ColorWarningBorder">#5C4517</Color>
+  <Color x:Key="ColorSuccess">#3DD68C</Color>
+  <Color x:Key="ColorSuccessSurface">#10261C</Color>
+  <Color x:Key="ColorSuccessBorder">#1D4B36</Color>
+
+  <!-- Loader identity -->
+  <Color x:Key="ColorLoaderVanilla">#A7B6C6</Color>
+  <Color x:Key="ColorLoaderFabric">#5FD996</Color>
+  <Color x:Key="ColorLoaderForge">#FF7B7B</Color>
+  <Color x:Key="ColorLoaderNeoForge">#FFB066</Color>
+
+  <!-- Modal scrim -->
+  <Color x:Key="ColorScrim">#99000000</Color>
+  <Color x:Key="ColorAccentSoft">#2600E5FF</Color>
+
+  <!-- ===================== Brushes ===================== -->
+
+  <SolidColorBrush x:Key="CanvasBrush" Color="{StaticResource ColorCanvas}" />
+  <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource ColorSidebar}" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource ColorSurface}" />
+  <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{StaticResource ColorSurfaceRaised}" />
+  <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{StaticResource ColorSurfaceHover}" />
+  <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="{StaticResource ColorSurfaceSelected}" />
+  <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource ColorBorderSubtle}" />
+  <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource ColorBorderStrong}" />
+
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource ColorTextPrimary}" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource ColorTextSecondary}" />
+  <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource ColorTextMuted}" />
+  <SolidColorBrush x:Key="TextDisabledBrush" Color="{StaticResource ColorTextDisabled}" />
+
+  <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource ColorAccent}" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource ColorAccentHover}" />
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource ColorAccentPressed}" />
+  <SolidColorBrush x:Key="OnAccentBrush" Color="{StaticResource ColorOnAccent}" />
+  <SolidColorBrush x:Key="FocusBrush" Color="{StaticResource ColorAccent}" />
+
+  <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource ColorDanger}" />
+  <SolidColorBrush x:Key="DangerSurfaceBrush" Color="{StaticResource ColorDangerSurface}" />
+  <SolidColorBrush x:Key="DangerBorderBrush" Color="{StaticResource ColorDangerBorder}" />
+  <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource ColorWarning}" />
+  <SolidColorBrush x:Key="WarningSurfaceBrush" Color="{StaticResource ColorWarningSurface}" />
+  <SolidColorBrush x:Key="WarningBorderBrush" Color="{StaticResource ColorWarningBorder}" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource ColorSuccess}" />
+  <SolidColorBrush x:Key="SuccessSurfaceBrush" Color="{StaticResource ColorSuccessSurface}" />
+  <SolidColorBrush x:Key="SuccessBorderBrush" Color="{StaticResource ColorSuccessBorder}" />
+
+  <SolidColorBrush x:Key="LoaderVanillaBrush" Color="{StaticResource ColorLoaderVanilla}" />
+  <SolidColorBrush x:Key="LoaderFabricBrush" Color="{StaticResource ColorLoaderFabric}" />
+  <SolidColorBrush x:Key="LoaderForgeBrush" Color="{StaticResource ColorLoaderForge}" />
+  <SolidColorBrush x:Key="LoaderNeoForgeBrush" Color="{StaticResource ColorLoaderNeoForge}" />
+
+  <SolidColorBrush x:Key="ScrimBrush" Color="{StaticResource ColorScrim}" />
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="{StaticResource ColorAccentSoft}" />
+  <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
+
+  <!-- ===================== Typography ===================== -->
+
+  <!-- Embedded fonts: Assets/Fonts (Chakra Petch and IBM Plex Sans, SIL OFL 1.1) -->
+  <FontFamily x:Key="FontDisplay">avares://NeptuneLauncher/Assets/Fonts#Chakra Petch</FontFamily>
+  <FontFamily x:Key="FontBody">avares://NeptuneLauncher/Assets/Fonts#IBM Plex Sans</FontFamily>
+  <FontFamily x:Key="FontMono">Cascadia Mono, Consolas, DejaVu Sans Mono, monospace</FontFamily>
+
+  <!-- Type scale -->
+  <x:Double x:Key="FontSizeDisplay">32</x:Double>
+  <x:Double x:Key="FontSizeTitle">24</x:Double>
+  <x:Double x:Key="FontSizeHeading">18</x:Double>
+  <x:Double x:Key="FontSizeSubtitle">15</x:Double>
+  <x:Double x:Key="FontSizeBody">14</x:Double>
+  <x:Double x:Key="FontSizeCaption">13</x:Double>
+
+  <FontWeight x:Key="FontWeightDisplay">SemiBold</FontWeight>
+  <FontWeight x:Key="FontWeightHeading">SemiBold</FontWeight>
+  <FontWeight x:Key="FontWeightStrong">SemiBold</FontWeight>
+  <FontWeight x:Key="FontWeightBody">Normal</FontWeight>
+  <FontWeight x:Key="FontWeightCaption">Medium</FontWeight>
+
+  <!-- ===================== Spacing: 4/8 grid ===================== -->
+
+  <x:Double x:Key="Space1">4</x:Double>
+  <x:Double x:Key="Space2">8</x:Double>
+  <x:Double x:Key="Space3">12</x:Double>
+  <x:Double x:Key="Space4">16</x:Double>
+  <x:Double x:Key="Space5">24</x:Double>
+  <x:Double x:Key="Space6">32</x:Double>
+  <x:Double x:Key="Space7">48</x:Double>
+  <x:Double x:Key="Space8">64</x:Double>
+
+  <Thickness x:Key="PaddingBadge">8,2</Thickness>
+  <Thickness x:Key="PaddingControl">12,8</Thickness>
+  <Thickness x:Key="PaddingCard">16</Thickness>
+  <Thickness x:Key="PaddingPanel">24</Thickness>
+  <Thickness x:Key="PaddingScreen">24</Thickness>
+  <Thickness x:Key="ThicknessNone">0</Thickness>
+  <Thickness x:Key="ThicknessBottom">0,0,0,1</Thickness>
+  <Thickness x:Key="ThicknessTop">0,1,0,0</Thickness>
+  <Thickness x:Key="ThicknessLeft">1,0,0,0</Thickness>
+  <Thickness x:Key="ThicknessFocus">2</Thickness>
+
+  <!-- ===================== Shape: geometric, small radii ===================== -->
+
+  <CornerRadius x:Key="RadiusXs">2</CornerRadius>
+  <CornerRadius x:Key="RadiusSm">4</CornerRadius>
+  <CornerRadius x:Key="RadiusMd">6</CornerRadius>
+  <CornerRadius x:Key="RadiusFull">999</CornerRadius>
+
+  <x:Double x:Key="StrokeThin">1</x:Double>
+  <x:Double x:Key="StrokeMedium">2</x:Double>
+  <x:Double x:Key="StrokeAccent">3</x:Double>
+
+  <!-- No drop shadows: elevation comes from surface steps. Only modals use a scrim. -->
+  <BoxShadows x:Key="ShadowNone">0 0 0 0 #00000000</BoxShadows>
+
+</ResourceDictionary>
