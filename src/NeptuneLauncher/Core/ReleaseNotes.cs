@@ -8,14 +8,15 @@ public static class ReleaseNotes
     public static readonly ReleaseNote[] All =
     {
         new(
-            "0.9.0",
-            "Loaders, servers and a Microsoft sign-in that works for every player",
+            "0.5.6",
+            "Modpacks, mod updates, portable Java and a new look",
             new[]
             {
-                "Forge and NeoForge install through their official installer on the first launch.",
-                "The Servers screen picks an instance and starts the game straight into a server.",
-                "One Microsoft client ID is built in: signing in opens the page and copies the code.",
-                "Dangerous removals ask first, and the launcher now says it is unofficial."
+                "Modpacks install into a new instance from Modrinth or CurseForge.",
+                "The Mods screen shows recommendations, details and every compatible file.",
+                "Instances check for mod updates and can disable, enable or remove a mod.",
+                "Portable Java 8, 17 and 21 download once and resume when the connection drops.",
+                "Home and Instances share the new theme, icons and inline detail pages."
             })
     };
 

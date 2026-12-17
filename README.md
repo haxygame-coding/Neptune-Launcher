@@ -37,6 +37,19 @@ dotnet publish src/NeptuneLauncher -c Release -r linux-x64 --self-contained fals
 
 Both need the .NET 9 desktop runtime on the target machine. Add `--self-contained true` to ship the runtime too.
 
+## Windows installer
+
+Releases include `NeptuneLauncher-<version>-win-x64-setup.exe`, an Inno Setup installer with the installer icon from the brand pack.
+It installs the launcher per user by default, adds Start menu and optional desktop shortcuts, and shows the Terms of Use and legal notices before installing.
+
+Rebuild it on Windows from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\windows\build.ps1
+```
+
+The script publishes a self-contained `win-x64` build, then runs Inno Setup 7 (`ISCC.exe`).
+
 ## Data location
 
 - Windows: `%APPDATA%\NeptuneLauncher`
@@ -114,6 +127,8 @@ Add `NEPTUNE_SMOKE_FORGE=1` to also run the Forge installer and check the result
 
 ## Legal
 
+See `TERMS.md` for the Terms of Use and `LEGAL.md` for the legal notices and privacy information.
+
 Minecraft is a trademark of Mojang Synergies AB. The name appears here only to say what the launcher runs, and the
 launcher is not an official Minecraft product. The launcher ships no Mojang code, art, sound or data: like any launcher,
 it downloads the game files from Mojang's servers with the account the player signs in with.
@@ -135,8 +150,8 @@ Releases follow SemVer: `MAJOR.MINOR.PATCH`, tagged `vX.Y.Z`, with no build coun
 - **MAJOR** for a change players must act on, such as a data layout that needs migrating, or the 1.0.0 release.
 
 The single source is `<Version>` in `src/NeptuneLauncher/NeptuneLauncher.csproj`. Settings → About reads it, so no code
-hardcodes a number, and a tag has to match it exactly. The project stays at `0.9.0` until Mojang approves the built-in
-client ID and a real launch has been tested; that release is `1.0.0`.
+hardcodes a number, and a tag has to match it exactly. The project stays below `1.0.0` until Mojang approves the built-in
+client ID and a real launch has been tested; the current version is `0.5.6`.
 
 ## License
 

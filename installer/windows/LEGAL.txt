@@ -1,0 +1,39 @@
+NEPTUNE LAUNCHER - LEGAL NOTICES
+
+Last updated: 17 December 2026
+
+Publisher
+Neptune Launcher is a free, non-commercial open-source project published by the Neptune Launcher contributors.
+Maintained on GitHub: https://github.com/haxygame-coding/Neptune-Launcher
+Contact: https://github.com/haxygame-coding/Neptune-Launcher/issues
+
+Hosting
+Source code, releases and downloads are hosted by GitHub, Inc.,
+88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States.
+GitHub's terms and privacy policy apply to this hosting.
+The launcher runs on your computer; the project operates no game server or account server.
+
+Intellectual property
+Minecraft is a trademark of Mojang Synergies AB.
+Neptune Launcher is an unofficial launcher. It is not an official Minecraft product and is not approved by,
+associated with or sponsored by Mojang Studios or Microsoft.
+Modrinth, CurseForge, Java, Eclipse Temurin, Microsoft, GitHub and other names belong to their owners.
+The source code and documentation are licensed under the MIT License; the name, logo and icons identify the project.
+
+Personal data
+The launcher does not collect personal data and has no telemetry or advertising trackers.
+All data stays in %APPDATA%\NeptuneLauncher (settings, instances, worlds, mods, logs, accounts.json).
+Tokens in accounts.json are stored in plain text: keep this folder private. Delete it to remove local data.
+Game files, sign-in, mod searches and Java downloads go directly to Mojang, Microsoft, Modrinth, CurseForge,
+Eclipse Adoptium and GitHub, which apply their own privacy policies.
+The launcher uses no cookies.
+
+Content and liability
+Mods, resource packs, shaders and modpacks are third-party content. The project does not moderate them and is not
+responsible for them or for third-party services. The launcher is provided without warranty; to the maximum
+extent permitted by law, contributors are not liable for damage, data loss or account restrictions.
+
+Applicable law
+These notices and the Terms of Use are governed by French law, without limiting mandatory consumer protections
+that apply in your country.
+Full details: TERMS.md and LEGAL.md, installed in the docs folder.

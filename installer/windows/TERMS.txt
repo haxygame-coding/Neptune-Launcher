@@ -1,0 +1,43 @@
+NEPTUNE LAUNCHER - TERMS OF USE AND LEGAL NOTICES
+
+Last updated: 17 December 2026
+
+Neptune Launcher is free, open-source software distributed under the MIT License.
+By installing or using Neptune Launcher, you accept these terms. If you do not accept them, do not install it.
+
+1. UNOFFICIAL PRODUCT
+Neptune Launcher is an unofficial launcher for Minecraft: Java Edition. It is not an official Minecraft product.
+It is not approved by, associated with or sponsored by Mojang Studios or Microsoft.
+Minecraft is a trademark of Mojang Synergies AB.
+You must own a valid Minecraft account to play online. Offline accounts are for local testing only.
+
+2. LICENCE
+The source code and documentation are released under the MIT License (LICENSE).
+The Neptune Launcher name, logo and icons identify the project; modified builds must not pretend to be official.
+
+3. ACCEPTABLE USE
+You must follow the law, the Minecraft EULA and the terms of any service or server you use.
+You must not use the launcher to bypass account checks, distribute malware or harm other users.
+
+4. THIRD-PARTY SERVICES AND CONTENT
+The launcher sends requests to Mojang, Microsoft, Eclipse Adoptium, Modrinth, CurseForge and GitHub.
+These services have their own terms and privacy policies. Mods, resource packs, shaders and modpacks are
+third-party content; install them at your own risk. CurseForge requires your own API key.
+
+5. NO WARRANTY
+The launcher is provided "as is", without warranty of any kind.
+Back up your worlds and instances. To the maximum extent permitted by law, the contributors are not liable for
+data loss, game crashes, bans or other damage caused by the launcher or third-party content.
+
+6. PRIVACY AND LOCAL DATA
+The launcher does not collect personal data and has no telemetry.
+All data stays in %APPDATA%\NeptuneLauncher. accounts.json keeps tokens in plain text; keep that folder private
+and delete it to remove local data. Network requests go directly to the services listed above.
+
+7. CHANGES AND CONTACT
+The project may change or stop at any time, and these terms may be updated.
+Issues and questions: https://github.com/haxygame-coding/Neptune-Launcher/issues
+
+8. GOVERNING LAW
+These terms are governed by French law, without limiting mandatory consumer protections in your country.
+Full details are in TERMS.md and LEGAL.md, installed with the launcher.

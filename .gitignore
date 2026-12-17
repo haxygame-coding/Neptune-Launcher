@@ -3,6 +3,9 @@ bin/
 obj/
 *.user
 
+# local publish and installer output
+dist/
+
 # local runs and logs
 .smoke-data/
 errors.log
