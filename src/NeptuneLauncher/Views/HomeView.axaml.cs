@@ -34,6 +34,7 @@ public partial class HomeView : UserControl, IView
             .Split('+')[0];
 
         ShowNotes();
+        DevWarningText.Text = $"Neptune Launcher {_version} is a work in progress and has not been fully tested. Crashes, broken launches, corrupted instances or data loss can happen. Keep a backup of your instances and data folder before you use it.";
 
         var running = _shell.State.Launcher.IsRunning || _shell.State.Launcher.IsLaunching;
 

@@ -10,7 +10,30 @@
   <Grid>
 
     <ScrollViewer x:Name="HomePage">
-      <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="20">
+
+        <!-- Permanent development warning: this build can break saves or crash. -->
+        <Border x:Name="DevWarningBanner"
+                Background="{DynamicResource DangerSurfaceBrush}"
+                BorderBrush="{DynamicResource DangerBorderBrush}"
+                BorderThickness="4,1,1,1"
+                CornerRadius="{DynamicResource RadiusSm}"
+                Padding="20,18">
+          <Grid ColumnDefinitions="Auto,*">
+            <Path Data="{StaticResource IconWarning}" Width="28" Height="28" Stretch="Uniform"
+                  Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.8"
+                  StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Top" Margin="0,2,0,0" />
+            <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="6">
+              <TextBlock Text="DEVELOPMENT BUILD" Classes="section" Foreground="{DynamicResource DangerBrush}" />
+              <TextBlock Text="This is a development version. Critical bugs are possible."
+                         Classes="heading" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" />
+              <TextBlock x:Name="DevWarningText" Classes="muted" TextWrapping="Wrap"
+                         Text="This build is a work in progress and has not been fully tested. Crashes, broken launches, corrupted instances or data loss can happen. Keep a backup of your instances and data folder before you use it." />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="*,Auto">
 
         <StackPanel Grid.Column="0" Spacing="24" Margin="0,0,4,0">
 
@@ -187,7 +210,8 @@
           </StackPanel>
         </Border>
 
-      </Grid>
+        </Grid>
+      </StackPanel>
     </ScrollViewer>
 
     <ContentControl x:Name="DetailHost" IsVisible="False" />
