@@ -1,25 +1,84 @@
-# Neptune Launcher
+<p align="center">
+  <img src="src/NeptuneLauncher/Assets/neptune-launcher-icon.png" alt="Neptune Launcher logo" width="144" />
+</p>
 
-NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT
+<h1 align="center">Neptune Launcher</h1>
 
-An open Modding launcher written in C# with Avalonia. One app for Windows, Arch and Ubuntu. Each instance keeps its
-own folder, Modrinth and CurseForge are built in, and your usual setup can be saved as a template.
+<p align="center">
+  <a href="src/NeptuneLauncher/NeptuneLauncher.csproj"><img src="https://img.shields.io/badge/version-0.5.6-blue" alt="Version 0.5.6" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey" alt="Platform Windows and Linux" />
+  <img src="https://img.shields.io/badge/.NET-9.0-512BD4" alt=".NET 9.0" />
+</p>
+
+> **Development build.** This project is a work in progress below `1.0.0`. The data layout, interfaces and
+> behaviours can still change between releases. Keep a backup of your data folder before updating.
+
+An open-source launcher for Minecraft: Java Edition, written in C# with Avalonia. One app for Windows and Linux.
+Each instance keeps its own folder, Modrinth and CurseForge are built in, Java is picked and installed
+automatically, and a working setup can be saved as a template.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
 ## Features
 
 - **Instances** — one folder per instance, with its own mods, resource packs, shaders and worlds.
-- **Settings** — accounts (offline for testing, Microsoft for online play), Java, memory and API keys.
+- **Automatic Java management** — the launcher reads the required release from the Minecraft version JSON,
+  picks the matching runtime and can download a portable JRE when it is missing. See [Java management](#java-management).
 - **Mods** — search Modrinth (no key needed) or CurseForge (API key needed) and install a matching file in one click.
   The instance detail page checks for newer compatible files, updates a mod, and disables, enables or removes it.
-- **Servers** — keep a server list for the instance you pick, write it to `servers.dat` before the game starts, and join one straight from its **Play** button.
+- **Modpacks** — install Modrinth packs (`.mrpack`) or CurseForge packs (zip, API key needed) into a new instance that
+  matches the pack (Minecraft version and loader). Quilt packs are not supported.
+- **Accounts** — offline accounts for local testing, Microsoft accounts for online play (device code flow).
+- **Servers** — keep a server list for the instance you pick, write it to `servers.dat` before the game starts, and
+  join one straight from its **Play** button.
 - **Templates** — save the mods, packs and shaders of an instance; a new instance from that template gets them all.
 - **Loaders** — vanilla, Fabric, Forge and NeoForge.
+- **Settings** — accounts, Java, memory, API keys and the list of installed Java runtimes.
+
+## Java management
+
+The launcher keeps portable Java runtimes in `java/` inside its data folder, one folder per major release:
+
+```
+java/8/
+java/17/
+java/21/
+```
+
+On launch, the launcher determines the Java release an instance needs from the `javaVersion.majorVersion` field of the
+Minecraft version JSON. When the field is missing, it falls back to the version number:
+
+- Minecraft 1.16.5 and older: Java 8
+- Minecraft 1.17 to 1.20.4: Java 17
+- Minecraft 1.20.5 and newer: Java 21
+- Newer version schemes (for example `26.x`): read from the JSON, never guessed
+
+Forge and NeoForge follow the Minecraft version rule: Forge on 1.16 and older needs Java 8. A Java path set by hand on an
+instance always wins over the automatic choice.
+
+Resolution order:
+
+1. The Java path chosen for the instance, when set and present.
+2. The portable runtime in `java/<major>/`.
+3. A compatible Java already installed on the system (`JAVA_HOME`, `PATH`, standard install folders), with the Settings
+   path preferred; the runtime is validated by running `java -version` with a timeout.
+4. When no compatible Java is found, the launcher offers to download the portable Eclipse Temurin JRE from the Adoptium
+   API. The download shows a progress bar, verifies the SHA-256 checksum, resumes after a cut, and extracts into
+   `java/<major>/`.
+
+The launch log states which Java was chosen and why, for example:
+`MC 1.20.1 requires Java 17 → java/17 (...)`.
+
+Settings → **Java / JDK installed** lists every detected runtime (portable and system) with its major and full version,
+vendor, architecture, folder and origin. Each row can be opened in the file manager; portable runtimes can be deleted
+after confirmation. Missing runtimes can be downloaded from the same panel, and **Rescan** refreshes the list.
 
 ## Requirements
 
-- .NET 9 SDK to build and run from source.
-- Java 21 for Minecraft 1.20.5 and newer, Java 17 for older versions. The launcher picks the release the version
-  needs, warns before starting when it only finds another one, and Settings lets you set a path by hand.
+- .NET 9 SDK to build and run from source, or the .NET 9 desktop runtime for a published build.
+- Java is managed automatically. A system Java is used when present; otherwise the launcher offers to download the
+  required portable runtime.
 
 ## Run from source
 
@@ -58,6 +117,7 @@ The script publishes a self-contained `win-x64` build, then runs Inno Setup 7 (`
 ```
 instances/<id>/      instance.json, mods/, resourcepacks/, shaderpacks/, saves/, servers.dat
 templates/           one JSON file per template
+java/<major>/        portable Java runtimes (8, 17, 21, ...)
 versions/            client jars
 libraries/           library jars
 assets/              asset index and objects
@@ -91,6 +151,12 @@ belongs to whoever ships the launcher. One registration serves every player, and
 Until the ID is approved the sign-in fails with a message saying so. Settings → Microsoft client ID overrides the
 built-in ID, which is what forks and local tests should use rather than borrowing another launcher's ID.
 
+The launcher uses `consumers` as tenant, the scope `XboxLive.signin offline_access`, and sends every request to
+`/devicecode` and `/token` as a form-encoded POST. Redirects are not followed automatically, so a POST is never turned
+into a GET. Sign-in errors are reported with a clear message for each step (Microsoft OAuth, Xbox Live, XSTS, Minecraft
+profile), including accounts without an Xbox profile, child accounts that need family approval and unsupported countries.
+Access tokens and refresh tokens are never written to the log.
+
 ## CurseForge search
 
 Modrinth works out of the box. CurseForge needs a free API key:
@@ -110,8 +176,42 @@ created.
 ## Limitations
 
 - A Forge or NeoForge instance needs Java and an internet connection on its first launch to run the installer.
-- Modpacks install into a new instance that matches the pack (Minecraft version and loader). Modrinth packs (.mrpack) and CurseForge packs (zip, API key needed) are supported; Quilt packs are not.
+- Modpacks install into a new instance that matches the pack (Minecraft version and loader). Modrinth packs (.mrpack) and
+  CurseForge packs (zip, API key needed) are supported; Quilt packs are not.
 - Updates are checked manually from the instance detail page; they are not installed in the background.
+- The portable Java download uses Eclipse Temurin (Adoptium) and needs an internet connection.
+
+## Project structure
+
+```
+src/NeptuneLauncher/
+  Core/                     launcher services and game pipeline
+    Paths.cs                data folder layout
+    JavaStore.cs            java/<major> layout helpers
+    JavaRuntimeService.cs   runtime scan, resolution, download and checksum
+    Launcher.cs             Java selection, argument building, game process
+    MicrosoftAuth.cs        device code flow, Xbox Live, XSTS, Minecraft profile
+    Mojang.cs               version manifest, libraries, assets, natives
+    Fabric.cs, Forge.cs     loader profiles and installers
+    Instances.cs            instance store and creation
+    Templates.cs            template store
+    Servers.cs, Recents.cs  server list and recent servers
+    Mods.cs                 Modrinth and CurseForge search and downloads
+    Accounts.cs             account store and offline UUIDs
+    SettingsStore.cs        settings.json and system Java detection
+    Downloader.cs           HTTP download with resume
+  Views/                    one UserControl per screen and the dialogs
+  Styles/                   design tokens, icons and control themes
+  Assets/                   fonts, icons and licences
+  MainWindow.axaml(.cs)     shell, navigation, status bar and log panel
+installer/windows/          Inno Setup installer and build script
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Keep changes focused, follow the code style of the project, write code,
+comments and documentation in English, and run `dotnet build src/NeptuneLauncher` before opening a pull request.
+Do not add new third-party packages unless they are necessary. Never commit tokens, API keys or personal data.
 
 ## Checks
 
