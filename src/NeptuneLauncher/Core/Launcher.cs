@@ -53,6 +53,7 @@ public sealed class LauncherService
 
     public event Action<string, bool>? LogLine;
     public event Action<string, int, int>? Progress;
+    public event Action? Started;
     public event Action<int?>? Exited;
 
     public string? RunningInstanceId { get; private set; }
@@ -172,6 +173,7 @@ public sealed class LauncherService
         RunningInstanceId = instance.Id;
         instance.LastPlayed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         _instances.Save(instance);
+        Started?.Invoke();
 
         if (server is not null)
         {
@@ -208,17 +210,48 @@ public sealed class LauncherService
     }
 
     /// <summary>The version the game starts from: vanilla, a Fabric profile or an installed Forge profile.</summary>
-    private Task<string> ResolveVersionIdAsync(Instance instance, string java, CancellationToken ct) => instance.Loader switch
+    private async Task<string> ResolveVersionIdAsync(Instance instance, string java, CancellationToken ct)
     {
-        Loader.Fabric => _fabric.EnsureProfileAsync(instance.McVersion, instance.FabricLoader, ct),
-        Loader.Forge or Loader.NeoForge => _forge.EnsureProfileAsync(
-            instance.Loader, instance.McVersion, instance.LoaderVersion, java, line => Log(line, false), ct),
-        _ => Task.FromResult(instance.McVersion)
-    };
+        if (instance.Loader == Loader.Vanilla) return instance.McVersion;
 
-    /// <summary>An instance can point to its own Java; otherwise the release the version targets comes first.</summary>
+        var versionId = instance.Loader == Loader.Fabric
+            ? await _fabric.EnsureProfileAsync(instance.McVersion, instance.FabricLoader, ct)
+            : await _forge.EnsureProfileAsync(
+                instance.Loader, instance.McVersion, instance.LoaderVersion, java, line => Log(line, false), ct);
+
+        // Keep the instance on the loader build that was really installed, after a fallback.
+        string resolved;
+        if (instance.Loader == Loader.Fabric)
+        {
+            var prefix = "fabric-loader-";
+            var suffix = $"-{instance.McVersion}";
+            resolved = versionId.StartsWith(prefix, StringComparison.Ordinal) &&
+                       versionId.EndsWith(suffix, StringComparison.Ordinal)
+                ? versionId[prefix.Length..^suffix.Length]
+                : instance.FabricLoader ?? "";
+            if (resolved.Length > 0 && resolved != instance.FabricLoader)
+            {
+                instance.FabricLoader = resolved;
+                _instances.Save(instance);
+            }
+        }
+        else
+        {
+            resolved = ForgeClient.LoaderVersionOf(instance.Loader, instance.McVersion, versionId);
+            if (resolved.Length > 0 && resolved != instance.LoaderVersion)
+            {
+                instance.LoaderVersion = resolved;
+                _instances.Save(instance);
+            }
+        }
+
+        return versionId;
+    }
+
+    /// <summary>A portable Java for the release wins; then a Java chosen for the instance; then the one from Settings.</summary>
     private string ResolveJava(Instance instance, Settings settings, int? requiredMajor)
     {
+        if (requiredMajor is { } major && JavaStore.PortablePath(_paths, major) is { } portable) return portable;
         if (!string.IsNullOrWhiteSpace(instance.JavaPath) && File.Exists(instance.JavaPath)) return instance.JavaPath;
         if (!string.IsNullOrWhiteSpace(settings.JavaPath) && File.Exists(settings.JavaPath)) return settings.JavaPath;
         return _settings.DetectJava(requiredMajor);

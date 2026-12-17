@@ -42,12 +42,21 @@ public sealed class FabricClient
     /// <summary>Stores the Fabric profile as a version that inherits from vanilla, then returns its id.</summary>
     public async Task<string> EnsureProfileAsync(string mcVersion, string? loaderVersion, CancellationToken ct = default)
     {
-        var loader = string.IsNullOrWhiteSpace(loaderVersion)
-            ? await LatestStableAsync(mcVersion, ct)
-            : loaderVersion;
+        var loader = loaderVersion?.Trim() ?? "";
+        if (loader.Length == 0)
+        {
+            loader = await LatestStableAsync(mcVersion, ct);
+        }
+        else if (!File.Exists(ProfileFile(loader, mcVersion)))
+        {
+            // An unknown loader build (old or wrong data) falls back to the newest one for this game version.
+            var loaders = await ListLoadersAsync(mcVersion, ct);
+            if (loaders.Count == 0) throw new InvalidOperationException($"Fabric has no loader for Minecraft {mcVersion}");
+            if (!loaders.Contains(loader)) loader = loaders[0];
+        }
 
         var profileId = $"fabric-loader-{loader}-{mcVersion}";
-        var file = Path.Combine(_paths.Cache, "versions", $"{profileId}.json");
+        var file = ProfileFile(loader, mcVersion);
         if (File.Exists(file)) return profileId;
 
         var url = $"{MetaUrl}/versions/loader/{Uri.EscapeDataString(mcVersion)}/{Uri.EscapeDataString(loader)}/profile/json";
@@ -57,4 +66,7 @@ public sealed class FabricClient
         await File.WriteAllTextAsync(file, json, ct);
         return profileId;
     }
+
+    private string ProfileFile(string loader, string mcVersion) =>
+        Path.Combine(_paths.Cache, "versions", $"fabric-loader-{loader}-{mcVersion}.json");
 }

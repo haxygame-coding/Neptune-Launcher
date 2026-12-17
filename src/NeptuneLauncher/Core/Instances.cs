@@ -81,9 +81,15 @@ public sealed class InstanceStore
         else if (effectiveLoader is Loader.Forge or Loader.NeoForge)
         {
             // The installer runs at launch; creating the instance only records the build to use.
-            resolvedLoader = string.IsNullOrWhiteSpace(requested)
-                ? await _forge.LatestAsync(effectiveLoader, version, ct)
-                : requested;
+            var builds = await _forge.ListLoadersAsync(effectiveLoader, version, ct);
+            if (builds.Count == 0)
+            {
+                throw new InvalidOperationException($"{ForgeClient.Name(effectiveLoader)} has no build for Minecraft {version}");
+            }
+
+            resolvedLoader = !string.IsNullOrWhiteSpace(requested) && builds.Contains(requested.Trim())
+                ? requested.Trim()
+                : builds[0];
         }
 
         var instance = new Instance
@@ -175,6 +181,7 @@ public sealed class InstanceStore
         }
     }
 
+    public string InstanceDir(string id) => _paths.InstanceDir(id);
     public string ModsDir(string id) => Path.Combine(_paths.InstanceDir(id), "mods");
     public string ResourcePacksDir(string id) => Path.Combine(_paths.InstanceDir(id), "resourcepacks");
     public string ShaderPacksDir(string id) => Path.Combine(_paths.InstanceDir(id), "shaderpacks");

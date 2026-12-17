@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Text.Json;
 using System.Xml.Linq;
 
 namespace Neptune;
@@ -78,6 +79,19 @@ public sealed class ForgeClient
             : throw new InvalidOperationException($"{Name(loader)} has no build for Minecraft {mcVersion}");
     }
 
+    /// <summary>The loader number recorded in a version id written by the installer.</summary>
+    public static string LoaderVersionOf(Loader loader, string mcVersion, string versionId)
+    {
+        if (loader == Loader.NeoForge)
+        {
+            return IsLegacy(loader, mcVersion)
+                ? versionId.Replace($"{mcVersion}-neoforge-", "", StringComparison.Ordinal)
+                : versionId.Replace("neoforge-", "", StringComparison.Ordinal);
+        }
+
+        return versionId.Replace($"{mcVersion}-forge-", "", StringComparison.Ordinal);
+    }
+
     /// <summary>Returns the version id of an installed profile, running the installer the first time.</summary>
     public async Task<string> EnsureProfileAsync(
         Loader loader,
@@ -87,17 +101,49 @@ public sealed class ForgeClient
         Action<string>? log = null,
         CancellationToken ct = default)
     {
-        var version = string.IsNullOrWhiteSpace(loaderVersion)
-            ? await LatestAsync(loader, mcVersion, ct)
-            : loaderVersion;
+        var version = loaderVersion?.Trim() ?? "";
+        if (version.Length == 0)
+        {
+            version = await LatestAsync(loader, mcVersion, ct);
+        }
+        else if (!File.Exists(Path.Combine(_paths.Versions, VersionId(loader, mcVersion, version), $"{VersionId(loader, mcVersion, version)}.json")))
+        {
+            // A build number that does not exist for this game version falls back to the newest build.
+            var builds = await ListLoadersAsync(loader, mcVersion, ct);
+            if (builds.Count == 0)
+            {
+                throw new InvalidOperationException($"{Name(loader)} has no build for Minecraft {mcVersion}");
+            }
+
+            if (!builds.Contains(version))
+            {
+                log?.Invoke($"{Name(loader)} {version} is not a build for Minecraft {mcVersion}; using {builds[0]}");
+                version = builds[0];
+            }
+        }
+
         var id = VersionId(loader, mcVersion, version);
 
         var installed = Path.Combine(_paths.Versions, id, $"{id}.json");
-        if (!File.Exists(installed)) await InstallAsync(loader, mcVersion, version, javaPath, log, ct);
+        var complete = File.Exists(installed) && HasClientJars(loader, mcVersion, version, installed);
+        if (!complete)
+        {
+            // A previous run that stopped early can leave the version JSON without the client jars.
+            var brokenDir = Path.Combine(_paths.Versions, id);
+            if (Directory.Exists(brokenDir)) Directory.Delete(brokenDir, recursive: true);
+            await InstallAsync(loader, mcVersion, version, javaPath, log, ct);
+        }
+
         if (!File.Exists(installed))
         {
             throw new InvalidOperationException(
                 $"The {Name(loader)} installer did not write versions/{id}/{id}.json.");
+        }
+
+        if (!HasClientJars(loader, mcVersion, version, installed))
+        {
+            throw new InvalidOperationException(
+                $"The {Name(loader)} installer did not finish: the client jars are missing. Launch again to retry.");
         }
 
         var cached = Path.Combine(_paths.Cache, "versions", $"{id}.json");
@@ -137,6 +183,105 @@ public sealed class ForgeClient
             File.WriteAllText(profiles, "{\"profiles\":{},\"settings\":{\"language\":\"en_us\"},\"version\":3}");
         }
 
+        var id = VersionId(loader, mcVersion, version);
+        var versionDir = Path.Combine(_paths.Versions, id);
+        const int attempts = 3;
+        Exception? lastError = null;
+
+        for (var attempt = 1; attempt <= attempts; attempt++)
+        {
+            try
+            {
+                await RunInstallerAsync(loader, version, id, javaPath, installer, log, ct);
+                var installedJson = Path.Combine(versionDir, $"{id}.json");
+                if (!File.Exists(installedJson))
+                {
+                    throw new InvalidOperationException(
+                        $"The {Name(loader)} installer did not write versions/{id}/{id}.json.");
+                }
+
+                if (!HasClientJars(loader, mcVersion, version, installedJson))
+                {
+                    throw new InvalidOperationException(
+                        $"The {Name(loader)} installer stopped before the client jars were written.");
+                }
+
+                lastError = null;
+                break;
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                lastError = error;
+                if (Directory.Exists(versionDir)) Directory.Delete(versionDir, recursive: true);
+                if (attempt < attempts)
+                {
+                    log?.Invoke($"{Name(loader)} installer attempt {attempt} failed, retrying");
+                    await Task.Delay(1500, ct);
+                }
+            }
+        }
+
+        if (lastError is not null) throw lastError;
+    }
+
+    /// <summary>The installer writes the version JSON first and the client jars last, so both must be checked.</summary>
+    private bool HasClientJars(Loader loader, string mcVersion, string version, string jsonFile)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(jsonFile));
+            var mcpVersion = "";
+            if (document.RootElement.TryGetProperty("arguments", out var arguments) &&
+                arguments.TryGetProperty("game", out var game) && game.ValueKind == JsonValueKind.Array)
+            {
+                string? previous = null;
+                foreach (var item in game.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.String)
+                    {
+                        previous = null;
+                        continue;
+                    }
+
+                    var text = item.GetString() ?? "";
+                    if (previous is "--fml.mcpVersion" or "--fml.neoFormVersion" && text.Length > 0) mcpVersion = text;
+                    previous = text;
+                }
+            }
+
+            // Newer installers name their client jars differently; only check the profiles that use mcpVersion.
+            if (mcpVersion.Length == 0) return true;
+
+            var clientBase = Path.Combine(_paths.Libraries, "net", "minecraft", "client", $"{mcVersion}-{mcpVersion}");
+            var srg = Path.Combine(clientBase, $"client-{mcVersion}-{mcpVersion}-srg.jar");
+            var extra = Path.Combine(clientBase, $"client-{mcVersion}-{mcpVersion}-extra.jar");
+            var loaderJar = loader switch
+            {
+                Loader.NeoForge when !IsLegacy(loader, mcVersion) =>
+                    Path.Combine(_paths.Libraries, "net", "neoforged", "neoforge", version, $"neoforge-{version}-client.jar"),
+                Loader.NeoForge =>
+                    Path.Combine(_paths.Libraries, "net", "neoforged", "forge", $"{mcVersion}-{version}", $"forge-{mcVersion}-{version}-client.jar"),
+                _ =>
+                    Path.Combine(_paths.Libraries, "net", "minecraftforge", "forge", $"{mcVersion}-{version}", $"forge-{mcVersion}-{version}-client.jar")
+            };
+
+            return File.Exists(srg) && File.Exists(extra) && File.Exists(loaderJar);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private async Task RunInstallerAsync(
+        Loader loader,
+        string version,
+        string id,
+        string javaPath,
+        string installer,
+        Action<string>? log,
+        CancellationToken ct)
+    {
         log?.Invoke($"Installing {Name(loader)} {version}");
         var startInfo = new ProcessStartInfo
         {
@@ -168,6 +313,8 @@ public sealed class ForgeClient
             throw new InvalidOperationException(
                 $"The {Name(loader)} installer failed with code {process.ExitCode}. {tail}".Trim());
         }
+
+        log?.Invoke($"{Name(loader)} {version} installed");
     }
 
     private static int CompareVersions(string left, string right)

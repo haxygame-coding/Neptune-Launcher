@@ -203,10 +203,15 @@ public sealed class MojangClient
 
         var parent = await GetMergedVersionAsync(json.InheritsFrom, depth + 1, ct);
 
+        // Old Forge and NeoForge ignore ${version_name}.jar on the classpath: the client jar must carry that name.
+        var ignoresVersionJar = json.Arguments?.Jvm?.Any(entry =>
+            entry.ValueKind == JsonValueKind.String &&
+            (entry.GetString() ?? "").Contains("${version_name}.jar", StringComparison.Ordinal)) == true;
+
         return new VersionJson
         {
             Id = json.Id,
-            JarId = parent.JarId,
+            JarId = ignoresVersionJar ? json.Id : parent.JarId,
             Type = json.Type ?? parent.Type,
             MainClass = json.MainClass ?? parent.MainClass,
             Arguments = new VersionArguments
@@ -215,7 +220,7 @@ public sealed class MojangClient
                 Jvm = (parent.Arguments?.Jvm ?? new()).Concat(json.Arguments?.Jvm ?? new()).ToList()
             },
             MinecraftArguments = json.MinecraftArguments ?? parent.MinecraftArguments,
-            Libraries = parent.Libraries.Concat(json.Libraries).ToList(),
+            Libraries = MergeLibraries(parent.Libraries, json.Libraries),
             AssetIndex = json.AssetIndex ?? parent.AssetIndex,
             Downloads = json.Downloads ?? parent.Downloads,
             Logging = json.Logging ?? parent.Logging,
@@ -231,6 +236,7 @@ public sealed class MojangClient
         var json = await GetMergedVersionAsync(versionId, ct: ct);
 
         var classpath = new List<string>();
+        var classpathSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var downloads = new List<(string Url, string Dest, long Size)>();
         var natives = new List<(string Dest, List<string> Exclude)>();
 
@@ -263,7 +269,7 @@ public sealed class MojangClient
                 continue;
             }
 
-            classpath.Add(target);
+            if (classpathSeen.Add(target)) classpath.Add(target);
             downloads.Add((artifact.Url, target, artifact.Size));
         }
 
@@ -311,7 +317,7 @@ public sealed class MojangClient
             await DownloadAssetsAsync(indexFile, progress, ct);
         }
 
-        classpath.Add(clientJar);
+        if (classpathSeen.Add(clientJar)) classpath.Add(clientJar);
 
         return new PreparedVersion
         {
@@ -322,6 +328,42 @@ public sealed class MojangClient
             LoggingFile = loggingFile,
             JavaMajor = json.JavaVersion?.MajorVersion
         };
+    }
+
+    /// <summary>Child libraries replace the parent library with the same Maven coordinates.</summary>
+    private static List<Library> MergeLibraries(List<Library> parent, List<Library> child)
+    {
+        var merged = new List<Library>(parent);
+        var indexByKey = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var index = 0; index < merged.Count; index++)
+        {
+            var key = LibraryKey(merged[index]);
+            if (key.Length > 0 && !indexByKey.ContainsKey(key)) indexByKey[key] = index;
+        }
+
+        foreach (var library in child)
+        {
+            var key = LibraryKey(library);
+            if (key.Length > 0 && indexByKey.TryGetValue(key, out var existing))
+            {
+                merged[existing] = library;
+                continue;
+            }
+
+            if (key.Length > 0) indexByKey[key] = merged.Count;
+            merged.Add(library);
+        }
+
+        return merged;
+    }
+
+    private static string LibraryKey(Library library)
+    {
+        if (string.IsNullOrWhiteSpace(library.Name)) return "";
+        var coords = library.Name.Split('@')[0].Split(':');
+        if (coords.Length < 3) return library.Name;
+        var classifier = coords.Length > 3 ? ":" + coords[3] : "";
+        return $"{coords[0]}:{coords[1]}{classifier}".ToLowerInvariant();
     }
 
     public static bool RulesAllow(List<Rule>? rules, Dictionary<string, bool>? features = null)

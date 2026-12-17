@@ -12,7 +12,8 @@ public partial class InstanceDialog : Window
     private List<McVersion> _versions = new();
     private List<string> _loaders = new();
     private string? _templateLoaderVersion;
-    private bool _loading;
+    private bool _initializing;
+    private int _loadGeneration;
 
     public InstanceDialog()
     {
@@ -45,10 +46,13 @@ public partial class InstanceDialog : Window
                 .Where(version => version.Type == "release")
                 .ToList();
 
+            _initializing = true;
             VersionBox.ItemsSource = _versions;
             VersionBox.SelectedIndex = 0;
-            HintText.Text = $"{_versions.Count} release versions";
+            _initializing = false;
+
             CreateButton.IsEnabled = true;
+            HintText.Text = $"{_versions.Count} release versions";
         }
         catch (Exception error)
         {
@@ -62,23 +66,36 @@ public partial class InstanceDialog : Window
 
     private async void OnVersionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_loading || !this.IsLoaded) return;
+        if (_initializing || !this.IsLoaded) return;
 
         var loader = SelectedLoader;
         LoaderVersionPanel.IsVisible = loader != Loader.Vanilla;
-        if (loader == Loader.Vanilla) return;
+
+        // A new choice makes the old build list unusable at once, even before the new list arrives.
+        var generation = ++_loadGeneration;
+        _loaders = new List<string>();
+        LoaderVersionBox.ItemsSource = null;
+
+        if (loader == Loader.Vanilla)
+        {
+            HintText.Text = "";
+            return;
+        }
 
         var version = (VersionBox.SelectedItem as McVersion)?.Id ?? "";
         var name = loader == Loader.Fabric ? "Fabric" : ForgeClient.Name(loader);
 
-        _loading = true;
         try
         {
             HintText.Text = $"Loading {name} builds...";
-            _loaders = loader == Loader.Fabric
+            var loaders = loader == Loader.Fabric
                 ? await _state.Fabric.ListLoadersAsync(version)
                 : await _state.Forge.ListLoadersAsync(loader, version);
 
+            // A slow answer for an older choice must not overwrite the current choice.
+            if (generation != _loadGeneration) return;
+
+            _loaders = loaders;
             LoaderVersionBox.ItemsSource = _loaders;
             LoaderVersionBox.SelectedIndex = _loaders.Count > 0 ? 0 : -1;
             if (_templateLoaderVersion is { Length: > 0 } preferred && _loaders.Contains(preferred))
@@ -86,17 +103,15 @@ public partial class InstanceDialog : Window
                 LoaderVersionBox.SelectedItem = preferred;
             }
 
+            _templateLoaderVersion = null;
             HintText.Text = _loaders.Count == 0
                 ? $"{name} has no build for {version}."
                 : $"{_loaders.Count} {name} build(s) for {version}.";
         }
         catch (Exception error)
         {
+            if (generation != _loadGeneration) return;
             HintText.Text = $"Could not load {name} builds: {error.Message}";
-        }
-        finally
-        {
-            _loading = false;
         }
     }
 
@@ -104,6 +119,7 @@ public partial class InstanceDialog : Window
     {
         if (TemplateBox.SelectedItem is not Template template || template.Id.Length == 0) return;
 
+        _initializing = true;
         if (_versions.Count > 0)
         {
             var match = _versions.FirstOrDefault(version => version.Id == template.McVersion);
@@ -112,6 +128,9 @@ public partial class InstanceDialog : Window
 
         _templateLoaderVersion = template.LoaderVersionOf;
         LoaderBox.SelectedIndex = Array.IndexOf(Loaders, template.Loader);
+        _initializing = false;
+
+        OnVersionChanged(sender, e);
     }
 
     private void OnCreateClick(object? sender, RoutedEventArgs e)

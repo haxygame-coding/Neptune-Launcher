@@ -61,12 +61,30 @@ public static class SmokeTest
             Downloader.DownloadAsync(manifestUrl, concurrentDest));
         Check("two downloads of one file", File.Exists(concurrentDest) && new FileInfo(concurrentDest).Length > 1000);
 
-        var hits = await mods.SearchAsync(ModSource.Modrinth, "sodium", mc, Loader.Fabric);
+        var hits = await mods.SearchAsync(ModSource.Modrinth, ModKind.Mod, "sodium", mc, Loader.Fabric);
         Check("modrinth search", hits.Count > 0, hits.FirstOrDefault()?.Name ?? "");
+        Check("modrinth result says its side", hits.Any(hit => hit.HasSide), hits.FirstOrDefault(hit => hit.HasSide)?.SideLine ?? "none");
         var files = hits.Count > 0
             ? await mods.FilesAsync(ModSource.Modrinth, hits[0].ProjectId, mc, Loader.Fabric)
             : new List<ModFile>();
         Check("modrinth files", files.Count > 0, files.FirstOrDefault()?.FileName ?? "");
+
+        var vanillaBlocked = false;
+        try
+        {
+            await mods.SearchAsync(ModSource.Modrinth, ModKind.Mod, "sodium", mc, Loader.Vanilla);
+        }
+        catch (InvalidOperationException)
+        {
+            vanillaBlocked = true;
+        }
+        Check("vanilla instances cannot search mods", vanillaBlocked);
+        Check("side label: client only", ModSearchResult.SideLabel("required", "unsupported") == "Client only");
+        Check("side label: server only", ModSearchResult.SideLabel("unsupported", "required") == "Server only");
+        Check("side label: both sides", ModSearchResult.SideLabel("required", "required") == "Client & server");
+        Check("side label: unknown stays empty", ModSearchResult.SideLabel("unknown", "unknown") == "");
+        Check("portable java stays inside the data folder",
+            JavaStore.RuntimeDir(paths, 21).StartsWith(paths.Root, StringComparison.Ordinal), JavaStore.RuntimeDir(paths, 21));
 
         var instanceId = "smoke-instance";
         Directory.CreateDirectory(paths.InstanceDir(instanceId));
