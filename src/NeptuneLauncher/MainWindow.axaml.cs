@@ -38,6 +38,7 @@ public partial class MainWindow : Window
 
         _state.Reload();
         _state.Java.LogLine += (line, error) => Dispatcher.UIThread.Post(() => AppendLog(line, error));
+        MicrosoftAuth.LogLine += (line, error) => Dispatcher.UIThread.Post(() => AppendLog(line, error));
         BuildNav();
         WireLauncher();
         RefreshShell();
