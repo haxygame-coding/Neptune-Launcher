@@ -38,11 +38,21 @@ public static class Downloader
     }
 
     /// <summary>Skips the download when the file is already there with the expected size.</summary>
-    public static async Task DownloadAsync(string url, string dest, long expectedSize = 0, CancellationToken ct = default)
+    public static async Task DownloadAsync(
+        string url,
+        string dest,
+        long expectedSize = 0,
+        CancellationToken ct = default,
+        Action<long, long>? progress = null)
     {
         if (File.Exists(dest))
         {
-            if (expectedSize <= 0 || new FileInfo(dest).Length == expectedSize) return;
+            if (expectedSize <= 0 || new FileInfo(dest).Length == expectedSize)
+            {
+                progress?.Invoke(new FileInfo(dest).Length, expectedSize);
+                return;
+            }
+
             File.Delete(dest);
         }
 
@@ -74,11 +84,31 @@ public static class Downloader
             }
 
             var append = offset > 0 && response.StatusCode == System.Net.HttpStatusCode.PartialContent;
+            var contentLength = response.Content.Headers.ContentLength;
+            var total = contentLength is { } length
+                ? (append ? offset + length : length)
+                : expectedSize;
             await using (var source = await response.Content.ReadAsStreamAsync(ct))
             await using (var target = new FileStream(part, append ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                await source.CopyToAsync(target, ct);
+                var buffer = new byte[81920];
+                long done = append ? offset : 0;
+                long lastReport = done;
+                int read;
+                while ((read = await source.ReadAsync(buffer, ct)) > 0)
+                {
+                    await target.WriteAsync(buffer.AsMemory(0, read), ct);
+                    done += read;
+                    // Report about every 256 KB so the interface is not flooded on fast connections.
+                    if (done - lastReport >= 262144)
+                    {
+                        lastReport = done;
+                        progress?.Invoke(done, total > 0 ? total : 0);
+                    }
+                }
+
                 await target.FlushAsync(ct);
+                progress?.Invoke(done, total > 0 ? total : done);
             }
 
             File.Move(part, dest, overwrite: true);

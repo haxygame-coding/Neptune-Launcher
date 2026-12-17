@@ -1,117 +1,55 @@
-using System.Formats.Tar;
-using System.IO.Compression;
-using System.Runtime.InteropServices;
+using System.Globalization;
 
 namespace Neptune;
 
-/// <summary>Portable Java runtimes kept in the launcher data folder, one per required release.</summary>
+/// <summary>Layout helpers for the portable Java runtimes kept in the launcher data folder.</summary>
 public static class JavaStore
 {
     public static readonly int[] SupportedMajors = { 8, 17, 21 };
 
-    private static string ExecutableName => OperatingSystem.IsWindows() ? "java.exe" : "java";
+    public static string ExecutableName => OperatingSystem.IsWindows() ? "java.exe" : "java";
 
-    public static string RuntimeDir(Paths paths, int major) => Path.Combine(paths.JavaDir, $"jre-{major}");
+    /// <summary>One folder per major release: java/8, java/17, java/21, ...</summary>
+    public static string RuntimeDir(Paths paths, int major) =>
+        Path.Combine(paths.JavaDir, major.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>The portable executable for this release, or null when it is not installed.</summary>
     public static string? PortablePath(Paths paths, int major)
     {
-        var exe = Path.Combine(RuntimeDir(paths, major), "bin", ExecutableName);
-        return File.Exists(exe) ? exe : null;
+        var home = ResolveHome(RuntimeDir(paths, major));
+        return home is null ? null : ExecutableIn(home);
     }
 
-    public static bool IsInstalled(Paths paths, int major) => PortablePath(paths, major) is not null;
+    public static string ExecutableIn(string home) => Path.Combine(home, "bin", ExecutableName);
 
-    /// <summary>Downloads the Eclipse Temurin JRE for one release into the data folder and returns its executable.</summary>
-    public static async Task<string> EnsureAsync(Paths paths, int major, Action<string>? progress = null, CancellationToken ct = default)
+    /// <summary>
+    /// Finds the runtime home inside a folder: bin/java(.exe) or Contents/Home/bin/java(.exe), at most three levels deep.
+    /// </summary>
+    public static string? ResolveHome(string dir, int depth = 0)
     {
-        if (PortablePath(paths, major) is { } installed) return installed;
+        if (!Directory.Exists(dir) || depth > 3) return null;
 
-        Directory.CreateDirectory(paths.JavaDir);
-        var os = OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "mac" : "linux";
-        var arch = RuntimeInformation.ProcessArchitecture switch
-        {
-            Architecture.Arm64 => "aarch64",
-            Architecture.X86 => "x86",
-            _ => "x64"
-        };
+        if (File.Exists(ExecutableIn(dir))) return dir;
 
-        var windows = OperatingSystem.IsWindows();
-        var archive = Path.Combine(paths.Cache, $"temurin-jre{major}-{os}-{arch}.{(windows ? "zip" : "tar.gz")}");
-        var url = $"https://api.adoptium.net/v3/binary/latest/{major}/ga/{os}/{arch}/jre/hotspot/normal/eclipse?project=jdk";
+        var macHome = Path.Combine(dir, "Contents", "Home");
+        if (File.Exists(ExecutableIn(macHome))) return macHome;
 
-        CleanStaleParts(paths.Cache, Path.GetFileName(archive));
-        if (!File.Exists(archive))
-        {
-            progress?.Invoke($"Downloading Java {major}");
-            await Downloader.DownloadAsync(url, archive, 0, ct);
-        }
-
-        progress?.Invoke($"Extracting Java {major}");
-        var temp = Path.Combine(paths.JavaDir, $".tmp-{major}-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(temp);
         try
         {
-            if (windows)
+            foreach (var sub in Directory.GetDirectories(dir))
             {
-                ZipFile.ExtractToDirectory(archive, temp, overwriteFiles: true);
-            }
-            else
-            {
-                await using var file = File.OpenRead(archive);
-                await using var gzip = new GZipStream(file, CompressionMode.Decompress);
-                TarFile.ExtractToDirectory(gzip, temp, overwriteFiles: true);
-            }
-
-            var root = FindRuntimeRoot(temp) ?? throw new InvalidOperationException($"The Java {major} archive has no bin folder.");
-            var target = RuntimeDir(paths, major);
-            if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
-            Directory.Move(root, target);
-
-            if (!OperatingSystem.IsWindows())
-            {
-                var exe = Path.Combine(target, "bin", "java");
-                if (File.Exists(exe))
-                {
-                    File.SetUnixFileMode(exe,
-                        UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
-                        UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
-                        UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
-                }
-            }
-        }
-        finally
-        {
-            if (Directory.Exists(temp)) Directory.Delete(temp, recursive: true);
-        }
-
-        return PortablePath(paths, major) ?? throw new InvalidOperationException($"Java {major} was downloaded but bin/java is missing.");
-    }
-
-    /// <summary>Removes the per-attempt partial files left by older launcher versions.</summary>
-    private static void CleanStaleParts(string cacheDir, string archiveName)
-    {
-        try
-        {
-            foreach (var stale in Directory.GetFiles(cacheDir, archiveName + ".*.part"))
-            {
-                File.Delete(stale);
+                if (Path.GetFileName(sub).StartsWith('.')) continue;
+                var found = ResolveHome(sub, depth + 1);
+                if (found is not null) return found;
             }
         }
         catch (IOException)
         {
-            // Old partial files are optional cleanup.
+            return null;
         }
-    }
-
-    private static string? FindRuntimeRoot(string dir)
-    {
-        if (File.Exists(Path.Combine(dir, "bin", ExecutableName))) return dir;
-
-        foreach (var sub in Directory.GetDirectories(dir))
+        catch (UnauthorizedAccessException)
         {
-            var found = FindRuntimeRoot(sub);
-            if (found is not null) return found;
+            return null;
         }
 
         return null;

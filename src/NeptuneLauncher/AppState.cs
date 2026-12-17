@@ -16,7 +16,8 @@ public sealed class AppState
         Recents = new RecentStore(Paths);
         Mods = new ModsClient(Settings, Instances);
         Mojang = new MojangClient(Paths);
-        Launcher = new LauncherService(Paths, Settings, Accounts, Servers, Instances, Mojang, Fabric, Forge, Recents);
+        Java = new JavaRuntimeService(Paths, Settings, Mojang);
+        Launcher = new LauncherService(Paths, Settings, Accounts, Servers, Instances, Mojang, Fabric, Forge, Recents, Java);
     }
 
     public Paths Paths { get; }
@@ -28,6 +29,7 @@ public sealed class AppState
     public RecentStore Recents { get; }
     public ModsClient Mods { get; }
     public MojangClient Mojang { get; }
+    public JavaRuntimeService Java { get; }
     public FabricClient Fabric { get; }
     public ForgeClient Forge { get; }
     public LauncherService Launcher { get; }

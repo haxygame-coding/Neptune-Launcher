@@ -2,24 +2,31 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Neptune.Views.JavaMismatchDialog"
         Title="Java does not match this instance"
-        Width="560" Height="280"
+        Width="600" Height="330"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="#081118">
+        Background="{DynamicResource CanvasBrush}">
 
-  <Grid RowDefinitions="*,Auto" Margin="16">
+  <Grid RowDefinitions="*,Auto" Margin="24">
 
-    <StackPanel Spacing="10">
-      <TextBlock x:Name="TitleText" Text="Java does not match this instance" FontWeight="SemiBold" TextWrapping="Wrap" />
-      <TextBlock x:Name="DetailText" Classes="label" TextWrapping="Wrap" />
-      <TextBlock Classes="label" TextWrapping="Wrap"
+    <StackPanel Spacing="12">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <Path Data="{StaticResource IconWarning}" Width="20" Height="20" Stretch="Uniform"
+              Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.8"
+              StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+        <TextBlock x:Name="TitleText" Text="Java does not match this instance" Classes="heading" />
+      </StackPanel>
+      <TextBlock x:Name="DetailText" Classes="muted" TextWrapping="Wrap" />
+      <TextBlock x:Name="ExtraText" Classes="label" TextWrapping="Wrap"
                  Text="Pick another Java with the Java button on the instance card, or in Settings. You can still start the game and see what happens." />
     </StackPanel>
 
-    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="Cancel" Click="OnCancelClick" />
-      <Button Content="Open Settings" Click="OnSettingsClick" />
-      <Button Content="Launch anyway" Classes="primary" Click="OnLaunchClick" />
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Content="Cancel" Classes="secondary" Click="OnCancelClick" />
+      <Button Content="Open Settings" Classes="secondary" Click="OnSettingsClick" />
+      <Button x:Name="DownloadButton" Content="Download Java" Classes="primary"
+              IsVisible="False" Click="OnDownloadClick" />
+      <Button x:Name="LaunchButton" Content="Launch anyway" Classes="primary" Click="OnLaunchClick" />
     </StackPanel>
 
   </Grid>

@@ -120,8 +120,23 @@ public sealed class SettingsStore
             using var process = Process.Start(info);
             if (process is null) return null;
 
-            var output = process.StandardError.ReadToEnd() + process.StandardOutput.ReadToEnd();
-            process.WaitForExit(5000);
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            var stderr = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(5000))
+            {
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch (InvalidOperationException)
+                {
+                    // The process exited between the timeout and the kill.
+                }
+
+                return null;
+            }
+
+            var output = stderr.GetAwaiter().GetResult() + stdout.GetAwaiter().GetResult();
 
             var match = System.Text.RegularExpressions.Regex.Match(output, "version \"(\\d+)(?:\\.(\\d+))?");
             if (!match.Success) return null;

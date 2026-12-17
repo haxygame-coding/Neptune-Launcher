@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         BuildLabel.Text = $"DEV · {AppVersion()}";
 
         _state.Reload();
+        _state.Java.LogLine += (line, error) => Dispatcher.UIThread.Post(() => AppendLog(line, error));
         BuildNav();
         WireLauncher();
         RefreshShell();
@@ -313,21 +314,34 @@ public partial class MainWindow : Window
 
         try
         {
-            var choice = await Task.Run(() => _state.Launcher.ChooseJava(instance));
+            var choice = await _state.Launcher.ChooseJavaAsync(instance);
             var warning = LauncherService.JavaWarning(instance.McVersion, choice);
 
-            // When no Java on the machine fits the version, download the portable one for this instance first.
+            // The required release is not in java/: ask to download the portable runtime before launching.
             if (warning is not null && choice.Required is { } required && JavaStore.PortablePath(_state.Paths, required) is null)
             {
-                try
+                var answer = await new JavaMismatchDialog(instance, choice, warning, canDownload: true).ShowDialog<string>(this);
+                if (answer == "settings")
                 {
-                    await JavaStore.EnsureAsync(_state.Paths, required, line => Dispatcher.UIThread.Post(() => SetStatus(line)));
-                    choice = await Task.Run(() => _state.Launcher.ChooseJava(instance));
+                    Show("settings");
+                    SetStatus("Set a Java for this version, then launch again", true);
+                    return;
+                }
+
+                if (answer == "download")
+                {
+                    await DownloadPortableJavaAsync(required, instance);
+                    choice = await _state.Launcher.ChooseJavaAsync(instance);
                     warning = LauncherService.JavaWarning(instance.McVersion, choice);
                 }
-                catch (Exception error)
+                else if (answer == "launch")
                 {
-                    AppendLog($"Portable Java {required} could not be installed: {error.Message}", true);
+                    warning = null;
+                }
+                else
+                {
+                    SetStatus("Launch cancelled");
+                    return;
                 }
             }
 
@@ -351,6 +365,7 @@ public partial class MainWindow : Window
         catch (Exception error)
         {
             Report(error);
+            LaunchProgress.IsVisible = false;
             return;
         }
 
@@ -367,6 +382,43 @@ public partial class MainWindow : Window
             Report(error);
             LaunchProgress.IsVisible = false;
             RefreshShell();
+        }
+    }
+
+    /// <summary>Downloads a portable JRE for one release and shows its progress in the status bar.</summary>
+    private async Task DownloadPortableJavaAsync(int major, Instance instance)
+    {
+        LaunchProgress.IsVisible = true;
+        LaunchProgress.IsIndeterminate = true;
+        LaunchProgress.Value = 0;
+        SetStatus($"Downloading Java {major} for {instance.Name}...");
+
+        var progress = new Progress<JavaDownloadProgress>(update =>
+        {
+            if (update.BytesTotal > 0)
+            {
+                LaunchProgress.IsIndeterminate = false;
+                LaunchProgress.Value = update.Percent;
+            }
+
+            SetStatus(update.Message);
+        });
+
+        try
+        {
+            var path = await _state.Java.DownloadRuntimeAsync(major, progress);
+            AppendLog($"Java {major} ready: {path}", false);
+            SetStatus($"Java {major} installed, launching {instance.Name}");
+        }
+        catch (Exception error)
+        {
+            Report(error);
+            SetStatus($"Could not download Java {major}: {error.Message}", true);
+        }
+        finally
+        {
+            LaunchProgress.IsIndeterminate = false;
+            LaunchProgress.IsVisible = false;
         }
     }
 

@@ -25,6 +25,7 @@ public sealed class LauncherService
     private readonly FabricClient _fabric;
     private readonly ForgeClient _forge;
     private readonly RecentStore _recents;
+    private readonly IJavaRuntimeService _java;
 
     private Process? _process;
     private bool _launching;
@@ -38,7 +39,8 @@ public sealed class LauncherService
         MojangClient mojang,
         FabricClient fabric,
         ForgeClient forge,
-        RecentStore recents)
+        RecentStore recents,
+        IJavaRuntimeService java)
     {
         _paths = paths;
         _settings = settings;
@@ -49,6 +51,7 @@ public sealed class LauncherService
         _fabric = fabric;
         _forge = forge;
         _recents = recents;
+        _java = java;
     }
 
     public event Action<string, bool>? LogLine;
@@ -116,19 +119,31 @@ public sealed class LauncherService
         }
 
         Progress?.Invoke("Preparing files", 0, 1);
-        var required = RequiredJava(instance.McVersion, null);
-        var java = ResolveJava(instance, settings, required);
+
+        // The version JSON gives javaVersion.majorVersion; the version number is only a fallback.
+        var resolution = await _java.ResolveRuntimeForInstanceAsync(instance, ct);
+        var java = resolution.Path;
+        Log(resolution.Reason, false);
 
         // Forge and NeoForge run their installer with this Java before the files can be prepared.
         var versionId = await ResolveVersionIdAsync(instance, java, ct);
 
         var prepared = await _mojang.PrepareAsync(versionId, (label, done, total) => Progress?.Invoke(label, done, total), ct);
 
-        required = RequiredJava(instance.McVersion, prepared.JavaMajor);
-        var choice = new JavaChoice { Path = java, Major = SettingsStore.MajorVersion(java), Required = required };
+        var required = RequiredJava(instance.McVersion, prepared.JavaMajor);
+        var choice = new JavaChoice { Path = java, Major = resolution.Major, Required = required };
+        if (required != resolution.Required)
+        {
+            Log($"Minecraft {instance.McVersion} version JSON needs Java {required?.ToString() ?? "unknown"} (was {resolution.Required?.ToString() ?? "unknown"}).", false);
+        }
+
         if (JavaWarning(instance.McVersion, choice) is { } warning)
         {
             Log($"{warning} Set another Java for this instance if the game fails to start.", true);
+        }
+        else if (required is { } need)
+        {
+            Log($"Java {choice.Major?.ToString() ?? "?"} OK for MC {instance.McVersion} (requires Java {need}).", false);
         }
 
         _servers.Save(instance.Id, _servers.Load(instance.Id));
@@ -198,6 +213,13 @@ public sealed class LauncherService
         return new JavaChoice { Path = java, Major = SettingsStore.MajorVersion(java), Required = required };
     }
 
+    /// <summary>Same choice as ResolveRuntimeForInstanceAsync, without waiting for the version JSON.</summary>
+    public async Task<JavaChoice> ChooseJavaAsync(Instance instance, CancellationToken ct = default)
+    {
+        var resolution = await _java.ResolveRuntimeForInstanceAsync(instance, ct);
+        return new JavaChoice { Path = resolution.Path, Major = resolution.Major, Required = resolution.Required };
+    }
+
     /// <summary>A message when the Java that would start the game is not the release the version targets.</summary>
     public static string? JavaWarning(string mcVersion, JavaChoice choice)
     {
@@ -248,11 +270,11 @@ public sealed class LauncherService
         return versionId;
     }
 
-    /// <summary>A portable Java for the release wins; then a Java chosen for the instance; then the one from Settings.</summary>
+    /// <summary>A Java chosen for the instance wins; then the portable runtime for the release; then Settings.</summary>
     private string ResolveJava(Instance instance, Settings settings, int? requiredMajor)
     {
-        if (requiredMajor is { } major && JavaStore.PortablePath(_paths, major) is { } portable) return portable;
         if (!string.IsNullOrWhiteSpace(instance.JavaPath) && File.Exists(instance.JavaPath)) return instance.JavaPath;
+        if (requiredMajor is { } major && JavaStore.PortablePath(_paths, major) is { } portable) return portable;
         if (!string.IsNullOrWhiteSpace(settings.JavaPath) && File.Exists(settings.JavaPath)) return settings.JavaPath;
         return _settings.DetectJava(requiredMajor);
     }
