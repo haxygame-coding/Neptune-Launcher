@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Neptune.Views.AddServerDialog"
+        Title="Add server"
+        Width="460" Height="330"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#081118">
+
+  <Grid RowDefinitions="*,Auto" Margin="16">
+
+    <StackPanel Spacing="10">
+      <StackPanel Spacing="3">
+        <TextBlock Text="Name (optional)" Classes="label" />
+        <TextBox x:Name="NameBox" Watermark="Survival" />
+      </StackPanel>
+
+      <StackPanel Spacing="3">
+        <TextBlock Text="Address" Classes="label" />
+        <TextBox x:Name="AddressBox" Watermark="play.example.net or 192.168.1.60:25567" />
+      </StackPanel>
+
+      <StackPanel Spacing="3">
+        <TextBlock Text="Instance" Classes="label" />
+        <ComboBox x:Name="InstanceBox" HorizontalAlignment="Stretch" />
+      </StackPanel>
+
+      <TextBlock x:Name="HintText" Classes="label" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Content="Cancel" Click="OnCancelClick" />
+      <Button Content="Add server" Classes="primary" Click="OnAddClick" />
+    </StackPanel>
+
+  </Grid>
+</Window>

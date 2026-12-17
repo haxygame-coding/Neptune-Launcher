@@ -7,92 +7,124 @@ namespace Neptune.Views;
 public partial class ServersView : UserControl, IView
 {
     private readonly MainWindow _shell;
-    private readonly ObservableCollection<ServerEntry> _servers = new();
-    private readonly ObservableCollection<InstanceOption> _options = new();
-    private string? _instanceId;
-    private string? _loadedFor = "\0";
+    private readonly ObservableCollection<ServerListRow> _rows = new();
 
     public ServersView(MainWindow shell)
     {
         InitializeComponent();
         _shell = shell;
-        List.ItemsSource = _servers;
-        InstanceBox.ItemsSource = _options;
+        List.ItemsSource = _rows;
     }
 
-    public void Activate()
-    {
-        var current = _instanceId ?? _shell.State.SelectedInstance?.Id ?? "";
+    public void Activate() => Load();
 
-        // The box keeps one collection: replacing ItemsSource drops items Avalonia still tracks.
-        _options.Clear();
-        _options.Add(new InstanceOption("", "No instance"));
+    private void Load()
+    {
+        _rows.Clear();
         foreach (var instance in _shell.State.InstanceList)
         {
-            _options.Add(new InstanceOption(instance.Id, instance.Name));
+            foreach (var server in _shell.State.Servers.Load(instance.Id))
+            {
+                _rows.Add(new ServerListRow
+                {
+                    InstanceId = instance.Id,
+                    InstanceName = instance.Name,
+                    Name = server.Name,
+                    Ip = server.Ip
+                });
+            }
         }
 
-        var selected = _options.FirstOrDefault(option => option.Id == current) ?? _options[0];
-        InstanceBox.SelectedItem = selected;
-
-        // Coming back to the screen keeps the rows that were not saved yet.
-        if (selected.Id != _loadedFor) Load(selected);
+        UpdateHint();
     }
 
-    private void OnInstanceChanged(object? sender, SelectionChangedEventArgs e)
+    private void UpdateHint()
     {
-        if (InstanceBox.SelectedItem is not InstanceOption option || option.Id == _loadedFor) return;
-        Load(option);
+        var instances = _shell.State.InstanceList.Count;
+        AddButton.IsEnabled = instances > 0;
+        SaveButton.IsEnabled = instances > 0;
+        HintText.Text = instances == 0 ? "Create an instance first." : $"{_rows.Count} server(s)";
     }
 
-    private void Load(InstanceOption option)
+    /// <summary>Writes every instance list; an instance with no row left gets an empty list.</summary>
+    private void SaveAll()
     {
-        _servers.Clear();
-        _instanceId = option.Id.Length == 0 ? null : option.Id;
-        _loadedFor = option.Id;
-
-        if (_instanceId is null)
+        foreach (var instance in _shell.State.InstanceList)
         {
-            HintText.Text = "No instance selected";
-            FootText.Text = "Pick an instance to edit the list it writes to servers.dat.";
-            AddButton.IsEnabled = false;
-            SaveButton.IsEnabled = false;
+            var entries = _rows
+                .Where(row => row.InstanceId == instance.Id)
+                .Select(row => new ServerEntry { Name = row.Name, Ip = row.Ip })
+                .ToList();
+            _shell.State.Servers.Save(instance.Id, entries);
+        }
+    }
+
+    private async void OnAddClick(object? sender, RoutedEventArgs e)
+    {
+        AddServerRequest? request;
+        try
+        {
+            var dialog = new AddServerDialog(_shell.State, _shell.State.SelectedInstance?.Id);
+            request = await dialog.ShowDialog<AddServerRequest?>(_shell);
+        }
+        catch (Exception error)
+        {
+            _shell.Report(error);
             return;
         }
 
-        foreach (var server in _shell.State.Servers.Load(_instanceId)) _servers.Add(server);
-        HintText.Text = $"{option.Name} · {_servers.Count} server(s)";
-        FootText.Text = "Saved to servers.dat in the instance folder. Restart the game to see the list.";
-        AddButton.IsEnabled = true;
-        SaveButton.IsEnabled = true;
-    }
+        if (request is null) return;
 
-    private void OnAddClick(object? sender, RoutedEventArgs e)
-    {
-        if (_instanceId is null) return;
-        _servers.Add(new ServerEntry { Name = "", Ip = "" });
-        HintText.Text = $"{_servers.Count} server(s)";
+        var instance = _shell.State.InstanceList.FirstOrDefault(candidate => candidate.Id == request.InstanceId);
+        if (instance is null)
+        {
+            _shell.SetStatus("That instance no longer exists", true);
+            return;
+        }
+
+        _rows.Add(new ServerListRow
+        {
+            InstanceId = instance.Id,
+            InstanceName = instance.Name,
+            Name = request.Name,
+            Ip = request.Ip
+        });
+
+        try
+        {
+            SaveAll();
+            UpdateHint();
+            _shell.SetStatus($"Server {(request.Name.Length > 0 ? request.Name : request.Ip)} added to {instance.Name}");
+        }
+        catch (Exception error)
+        {
+            _shell.Report(error);
+        }
     }
 
     private async void OnPlayClick(object? sender, RoutedEventArgs e)
     {
-        if ((sender as Control)?.DataContext is not ServerEntry server) return;
-        if (_instanceId is null) return;
+        if ((sender as Control)?.DataContext is not ServerListRow row) return;
 
-        if (server.Ip.Trim().Length == 0)
+        var address = row.Ip.Trim();
+        if (address.Length == 0)
         {
             _shell.SetStatus("Fill in the server address first", true);
             return;
         }
 
+        var instance = _shell.State.InstanceList.FirstOrDefault(candidate => candidate.Id == row.InstanceId);
+        if (instance is null)
+        {
+            _shell.SetStatus("The instance of that server no longer exists", true);
+            return;
+        }
+
         try
         {
-            // The game reads servers.dat, so the rows on screen go to disk before joining.
-            var saved = _shell.State.Servers.Save(_instanceId, _servers);
-            _servers.Clear();
-            foreach (var entry in saved) _servers.Add(entry);
-
-            _shell.State.SelectedInstanceId = _instanceId;
+            // The game reads servers.dat, so the edited rows go to disk before joining.
+            SaveAll();
+            _shell.State.SelectedInstanceId = instance.Id;
             _shell.ReloadAll();
         }
         catch (Exception error)
@@ -101,35 +133,40 @@ public partial class ServersView : UserControl, IView
             return;
         }
 
-        await _shell.LaunchSelectedAsync(server);
+        var target = new ServerEntry { Name = row.Name, Ip = address };
+        await _shell.LaunchSelectedAsync(target);
     }
 
     private async void OnRemoveClick(object? sender, RoutedEventArgs e)
     {
-        if ((sender as Control)?.DataContext is not ServerEntry server) return;
+        if ((sender as Control)?.DataContext is not ServerListRow row) return;
 
-        var name = server.Name.Length > 0 ? server.Name : server.Ip;
+        var name = row.Name.Length > 0 ? row.Name : row.Ip;
         var confirm = new ConfirmDialog(
             "Remove server",
-            $"Remove {name} from this list? Save the list afterwards to update servers.dat.",
+            $"Remove {name} from {row.InstanceName}? The list is saved right away.",
             "Remove");
         if (!await confirm.ShowDialog<bool>(_shell)) return;
 
-        _servers.Remove(server);
-        HintText.Text = $"{_servers.Count} server(s)";
+        _rows.Remove(row);
+        try
+        {
+            SaveAll();
+            UpdateHint();
+            _shell.SetStatus($"{name} removed");
+        }
+        catch (Exception error)
+        {
+            _shell.Report(error);
+        }
     }
 
     private void OnSaveClick(object? sender, RoutedEventArgs e)
     {
-        if (_instanceId is null) return;
-
         try
         {
-            var saved = _shell.State.Servers.Save(_instanceId, _servers);
-            _servers.Clear();
-            foreach (var server in saved) _servers.Add(server);
-            HintText.Text = $"{saved.Count} server(s)";
-            _shell.SetStatus($"{saved.Count} server(s) saved to servers.dat");
+            SaveAll();
+            _shell.SetStatus($"{_rows.Count} server(s) saved to servers.dat");
         }
         catch (Exception error)
         {
@@ -138,8 +175,11 @@ public partial class ServersView : UserControl, IView
     }
 }
 
-/// <summary>The instance selector of the servers screen; an empty id means no instance.</summary>
-public sealed record InstanceOption(string Id, string Name)
+/// <summary>One row of the servers screen: a server and the instance it belongs to.</summary>
+public sealed class ServerListRow
 {
-    public override string ToString() => Name;
+    public string InstanceId { get; init; } = "";
+    public string InstanceName { get; init; } = "";
+    public string Name { get; set; } = "";
+    public string Ip { get; set; } = "";
 }

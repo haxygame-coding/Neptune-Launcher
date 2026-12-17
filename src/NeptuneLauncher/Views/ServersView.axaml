@@ -4,11 +4,10 @@
 
   <Grid RowDefinitions="Auto,*,Auto">
 
-    <Grid Grid.Row="0" ColumnDefinitions="Auto,10,Auto,*,Auto" Margin="0,0,0,8">
-      <ComboBox x:Name="InstanceBox" Width="200" SelectionChanged="OnInstanceChanged" />
-      <Button Grid.Column="2" x:Name="AddButton" Content="Add server" Click="OnAddClick" />
-      <TextBlock x:Name="HintText" Grid.Column="3" Classes="label" Margin="10,0,0,0" VerticalAlignment="Center" />
-      <Button Grid.Column="4" x:Name="SaveButton" Content="Save list" Classes="primary" Click="OnSaveClick" />
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+      <Button x:Name="AddButton" Content="Add server" Classes="primary" Click="OnAddClick" />
+      <TextBlock x:Name="HintText" Grid.Column="1" Classes="label" Margin="10,0" VerticalAlignment="Center" />
+      <Button Grid.Column="2" x:Name="SaveButton" Content="Save list" Click="OnSaveClick" />
     </Grid>
 
     <ScrollViewer Grid.Row="1">
@@ -16,11 +15,16 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate>
             <Border Classes="row">
-              <Grid ColumnDefinitions="180,10,*,8,Auto,8,Auto">
+              <Grid ColumnDefinitions="150,8,*,8,Auto,8,Auto">
                 <TextBox Text="{Binding Name, Mode=TwoWay}" Watermark="Name" />
                 <TextBox Grid.Column="2" Text="{Binding Ip, Mode=TwoWay}" Watermark="play.example.net" />
-                <Button Grid.Column="4" Content="Play" Classes="primary" VerticalAlignment="Center" Click="OnPlayClick" />
-                <Button Grid.Column="6" Content="Remove" Classes="danger" VerticalAlignment="Center" Click="OnRemoveClick" />
+                <Border Grid.Column="4" Classes="chip" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding InstanceName}" FontSize="11" Foreground="#b6c0cc" />
+                </Border>
+                <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button Content="Play" Classes="primary" Click="OnPlayClick" />
+                  <Button Content="Remove" Classes="danger" Click="OnRemoveClick" />
+                </StackPanel>
               </Grid>
             </Border>
           </DataTemplate>
@@ -29,7 +33,7 @@
     </ScrollViewer>
 
     <TextBlock Grid.Row="2" x:Name="FootText" Classes="label" Margin="0,8,0,0"
-               Text="Saved to servers.dat in the instance folder. Restart the game to see the list." />
+               Text="Every server belongs to one instance. Play writes its servers.dat and starts the game straight into it." />
 
   </Grid>
 </UserControl>
