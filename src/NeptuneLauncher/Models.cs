@@ -25,6 +25,15 @@ public enum ModSource
     [JsonStringEnumMemberName("curseforge")] CurseForge
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<ModKind>))]
+public enum ModKind
+{
+    [JsonStringEnumMemberName("mod")] Mod,
+    [JsonStringEnumMemberName("modpack")] Modpack,
+    [JsonStringEnumMemberName("shader")] Shader,
+    [JsonStringEnumMemberName("resourcepack")] ResourcePack
+}
+
 public sealed class Account
 {
     public string Id { get; set; } = Guid.NewGuid().ToString();
@@ -35,6 +44,8 @@ public sealed class Account
     public string? RefreshToken { get; set; }
     public long ExpiresAt { get; set; }
     public string? Xuid { get; set; }
+
+    [JsonIgnore] public string TypeLine => Type == AccountType.Microsoft ? "Microsoft account" : "Offline account";
 }
 
 public sealed class Settings
@@ -62,6 +73,30 @@ public sealed class InstalledMod
     public string? LocalPath { get; set; }
 
     public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
+
+    [JsonIgnore] public string Detail =>
+        (string.IsNullOrEmpty(VersionNumber) ? FileName : $"{VersionNumber} · {FileName}") + (Disabled ? " · disabled" : "");
+
+    /// <summary>True when the file on disk has the .disabled suffix.</summary>
+    [JsonIgnore] public bool Disabled { get; set; }
+
+    /// <summary>The file the last update check found, or null when the mod is up to date.</summary>
+    [JsonIgnore] public ModFile? UpdateFile { get; set; }
+
+    [JsonIgnore] public bool HasUpdate => UpdateFile is not null;
+
+    [JsonIgnore] public string UpdateLine => UpdateFile is null
+        ? ""
+        : $"Update available: {(UpdateFile.VersionNumber.Length > 0 ? UpdateFile.VersionNumber : UpdateFile.FileName)}";
+
+    [JsonIgnore] public string ToggleLabel => Disabled ? "Enable" : "Disable";
+}
+
+/// <summary>One installed mod and the newer compatible file found for it.</summary>
+public sealed class ModUpdate
+{
+    public InstalledMod Mod { get; init; } = new();
+    public ModFile File { get; init; } = new();
 }
 
 public sealed class Instance
@@ -79,9 +114,39 @@ public sealed class Instance
     public string? JavaPath { get; set; }
     public List<InstalledMod> Mods { get; set; } = new();
     public string? TemplateId { get; set; }
+    public string? IconPath { get; set; }
 
     /// <summary>Fabric keeps its own field; Forge and NeoForge share the loader version.</summary>
     public string? LoaderVersionOf => Loader == Loader.Fabric ? FabricLoader : LoaderVersion;
+
+    [JsonIgnore] public bool HasIcon => !string.IsNullOrEmpty(IconPath);
+
+    [JsonIgnore] public bool CanTakeMods => Loader != Loader.Vanilla;
+
+    private static readonly Avalonia.Media.IBrush FabricColor = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#5fd996"));
+    private static readonly Avalonia.Media.IBrush ForgeColor = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#ff7b7b"));
+    private static readonly Avalonia.Media.IBrush NeoForgeColor = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#ffb066"));
+    private static readonly Avalonia.Media.IBrush VanillaColor = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#9aa8b8"));
+    private static readonly Avalonia.Media.IBrush FabricChip = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#12271b"));
+    private static readonly Avalonia.Media.IBrush ForgeChip = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#2e1517"));
+    private static readonly Avalonia.Media.IBrush NeoForgeChip = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#33210f"));
+    private static readonly Avalonia.Media.IBrush VanillaChip = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#1d2733"));
+
+    [JsonIgnore] public Avalonia.Media.IBrush LoaderColor => Loader switch
+    {
+        Loader.Fabric => FabricColor,
+        Loader.Forge => ForgeColor,
+        Loader.NeoForge => NeoForgeColor,
+        _ => VanillaColor
+    };
+
+    [JsonIgnore] public Avalonia.Media.IBrush LoaderChip => Loader switch
+    {
+        Loader.Fabric => FabricChip,
+        Loader.Forge => ForgeChip,
+        Loader.NeoForge => NeoForgeChip,
+        _ => VanillaChip
+    };
 
     public string VersionLine => Loader switch
     {
@@ -174,12 +239,36 @@ public sealed class ModSearchResult
     public string? IconUrl { get; set; }
     public long Downloads { get; set; }
     public string Author { get; set; } = "";
+    public ModKind Kind { get; set; }
+    public string? ClientSide { get; set; }
+    public string? ServerSide { get; set; }
 
     public string MetaLine => $"{Author} · {Downloads:N0} downloads";
 
     public string DownloadsLine => $"{Downloads:N0} downloads";
 
+    [JsonIgnore] public string SideLine => SideLabel(ClientSide, ServerSide);
+
+    [JsonIgnore] public bool HasSide => SideLine.Length > 0;
+
+    public static string SideLabel(string? client, string? server)
+    {
+        var c = (client ?? "").Trim().ToLowerInvariant();
+        var s = (server ?? "").Trim().ToLowerInvariant();
+        if ((c.Length == 0 || c == "unknown") && (s.Length == 0 || s == "unknown")) return "";
+        if (c == "unsupported") return "Server only";
+        if (s == "unsupported") return "Client only";
+        return "Client & server";
+    }
+
     public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
+}
+
+public sealed class ModDependency
+{
+    public string ProjectId { get; set; } = "";
+    public string? VersionId { get; set; }
+    public string Type { get; set; } = "required";
 }
 
 public sealed class ModFile
@@ -190,6 +279,29 @@ public sealed class ModFile
     public string Url { get; set; } = "";
     public List<string> GameVersions { get; set; } = new();
     public List<string> Loaders { get; set; } = new();
+    public List<ModDependency> Dependencies { get; set; } = new();
+    public DateTimeOffset? Published { get; set; }
+
+    [JsonIgnore] public string DisplayLine
+    {
+        get
+        {
+            var versions = GameVersions.Count == 0 ? "" : " · " + string.Join(", ", GameVersions.Take(3));
+            return $"{VersionNumber}{versions}";
+        }
+    }
+}
+
+public sealed class ModDetails
+{
+    public string Name { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string? ClientSide { get; set; }
+    public string? ServerSide { get; set; }
+
+    [JsonIgnore] public string SideLine => ModSearchResult.SideLabel(ClientSide, ServerSide);
+    [JsonIgnore] public bool HasSide => SideLine.Length > 0;
 }
 
 public sealed class DeviceCodeInfo

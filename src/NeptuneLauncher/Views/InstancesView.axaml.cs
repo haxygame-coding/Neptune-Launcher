@@ -8,12 +8,18 @@ public partial class InstancesView : UserControl, IView
 {
     private readonly MainWindow _shell;
     private readonly ObservableCollection<Instance> _instances = new();
+    private readonly InstanceDetailView _detailView;
+    private string? _detailId;
 
     public InstancesView(MainWindow shell)
     {
         InitializeComponent();
         _shell = shell;
         List.ItemsSource = _instances;
+
+        _detailView = new InstanceDetailView(shell);
+        _detailView.BackRequested += OnDetailBack;
+        DetailHost.Content = _detailView;
     }
 
     public void Activate()
@@ -26,10 +32,47 @@ public partial class InstancesView : UserControl, IView
 
         CountText.Text = $"{instances.Count} instance(s)";
         EmptyBox.IsVisible = instances.Count == 0;
+
+        if (_detailId is not null)
+        {
+            var detail = instances.FirstOrDefault(instance => instance.Id == _detailId);
+            if (detail is not null)
+            {
+                ListPage.IsVisible = false;
+                DetailHost.IsVisible = true;
+                _detailView.Show(detail);
+                return;
+            }
+
+            _detailId = null;
+        }
+
+        ShowList();
+    }
+
+    private void ShowList()
+    {
+        DetailHost.IsVisible = false;
+        ListPage.IsVisible = true;
+    }
+
+    private void OnDetailBack()
+    {
+        _detailId = null;
+        ShowList();
     }
 
     private void OnRefreshClick(object? sender, RoutedEventArgs e)
     {
+        _shell.ReloadAll();
+    }
+
+    private void OnOpenDetailClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not Instance instance) return;
+
+        _detailId = instance.Id;
+        _shell.State.SelectedInstanceId = instance.Id;
         _shell.ReloadAll();
     }
 
@@ -58,6 +101,7 @@ public partial class InstancesView : UserControl, IView
                 request.Loader,
                 request.LoaderVersion,
                 request.TemplateId);
+            _detailId = null;
             _shell.State.SelectedInstanceId = instance.Id;
             _shell.ReloadAll();
             _shell.SetStatus($"Created {instance.Name}");
@@ -72,61 +116,10 @@ public partial class InstancesView : UserControl, IView
     {
         if ((sender as Control)?.DataContext is not Instance instance) return;
 
+        _detailId = null;
         _shell.State.SelectedInstanceId = instance.Id;
         _shell.ReloadAll();
         await _shell.LaunchSelectedAsync();
-    }
-
-    private void OnSelectClick(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as Control)?.DataContext is not Instance instance) return;
-        _shell.State.SelectedInstanceId = instance.Id;
-        _shell.ReloadAll();
-    }
-
-    private async void OnJavaClick(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as Control)?.DataContext is not Instance instance) return;
-
-        string? javaPath;
-        try
-        {
-            var dialog = new InstanceJavaDialog(instance, _shell.State.Settings);
-            javaPath = await dialog.ShowDialog<string?>(_shell);
-        }
-        catch (Exception error)
-        {
-            _shell.Report(error);
-            return;
-        }
-
-        if (javaPath is null) return;
-
-        instance.JavaPath = javaPath.Length == 0 ? null : javaPath;
-        _shell.State.Instances.Save(instance);
-        _shell.ReloadAll();
-        _shell.SetStatus(javaPath.Length == 0 ? "This instance uses the Java from Settings" : $"Java set to {javaPath}");
-    }
-
-    private void OnFolderClick(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as Control)?.DataContext is not Instance instance) return;
-        MainWindow.OpenFolder(_shell.State.Paths.InstanceDir(instance.Id));
-    }
-
-    private async void OnDeleteClick(object? sender, RoutedEventArgs e)
-    {
-        if ((sender as Control)?.DataContext is not Instance instance) return;
-
-        var confirm = new ConfirmDialog(
-            "Delete instance",
-            $"Delete {instance.Name} and its folder? Mods, worlds, packs and screenshots in it are removed.",
-            "Delete instance");
-        if (!await confirm.ShowDialog<bool>(_shell)) return;
-
-        _shell.State.Instances.Remove(instance.Id, deleteFiles: true);
-        _shell.ReloadAll();
-        _shell.SetStatus($"Deleted {instance.Name}");
     }
 }
 

@@ -10,7 +10,9 @@ public partial class HomeView : UserControl, IView
     private readonly MainWindow _shell;
     private readonly ObservableCollection<InstanceRow> _instances = new();
     private readonly ObservableCollection<ServerRow> _servers = new();
+    private readonly InstanceDetailView _detailView;
     private string _version = "";
+    private string? _detailId;
 
     public HomeView(MainWindow shell)
     {
@@ -18,6 +20,10 @@ public partial class HomeView : UserControl, IView
         _shell = shell;
         InstanceList.ItemsSource = _instances;
         ServerList.ItemsSource = _servers;
+
+        _detailView = new InstanceDetailView(shell);
+        _detailView.BackRequested += OnDetailBack;
+        DetailHost.Content = _detailView;
     }
 
     public void Activate()
@@ -39,7 +45,12 @@ public partial class HomeView : UserControl, IView
                 instance.Id,
                 instance.Name,
                 instance.VersionLine,
+                instance.LoaderLine,
+                instance.LoaderColor,
+                instance.LoaderChip,
                 instance.Initial,
+                instance.IconPath ?? "",
+                instance.HasIcon,
                 RecentStore.Ago(instance.LastPlayed!.Value),
                 !running));
         }
@@ -61,6 +72,23 @@ public partial class HomeView : UserControl, IView
         }
 
         NoServers.IsVisible = _servers.Count == 0;
+
+        if (_detailId is not null)
+        {
+            var detail = _shell.State.InstanceList.FirstOrDefault(instance => instance.Id == _detailId);
+            if (detail is not null)
+            {
+                HomePage.IsVisible = false;
+                DetailHost.IsVisible = true;
+                _detailView.Show(detail);
+                return;
+            }
+
+            _detailId = null;
+        }
+
+        DetailHost.IsVisible = false;
+        HomePage.IsVisible = true;
     }
 
     private void ShowNotes()
@@ -90,6 +118,21 @@ public partial class HomeView : UserControl, IView
         }
     }
 
+    private void OnDetailBack()
+    {
+        _detailId = null;
+        Activate();
+    }
+
+    private void OnOpenInstanceDetailClick(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not InstanceRow row) return;
+
+        _detailId = row.Id;
+        _shell.State.SelectedInstanceId = row.Id;
+        _shell.ReloadAll();
+    }
+
     private async void OnPlayInstanceClick(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is not InstanceRow row) return;
@@ -102,6 +145,7 @@ public partial class HomeView : UserControl, IView
             return;
         }
 
+        _detailId = null;
         _shell.State.SelectedInstanceId = instance.Id;
         _shell.ReloadAll();
         await _shell.LaunchSelectedAsync();
@@ -119,6 +163,7 @@ public partial class HomeView : UserControl, IView
             return;
         }
 
+        _detailId = null;
         _shell.State.SelectedInstanceId = instance.Id;
         _shell.ReloadAll();
         await _shell.LaunchSelectedAsync(new ServerEntry { Name = row.Name, Ip = row.Ip });
@@ -126,6 +171,17 @@ public partial class HomeView : UserControl, IView
 }
 
 /// <summary>One card of the Home screen: the instance and when it was last started.</summary>
-public sealed record InstanceRow(string Id, string Name, string VersionLine, string Initial, string Ago, bool CanPlay);
+public sealed record InstanceRow(
+    string Id,
+    string Name,
+    string VersionLine,
+    string LoaderLine,
+    Avalonia.Media.IBrush LoaderColor,
+    Avalonia.Media.IBrush LoaderChip,
+    string Initial,
+    string IconPath,
+    bool HasIcon,
+    string Ago,
+    bool CanPlay);
 
 public sealed record ServerRow(string InstanceId, string Name, string Ip, string Detail, bool CanPlay);

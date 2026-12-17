@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Neptune.Views"
+             x:Class="Neptune.Views.InstanceDetailView">
+
+  <UserControl.Resources>
+    <views:BitmapConverter x:Key="Bitmap" />
+  </UserControl.Resources>
+
+  <Grid RowDefinitions="Auto,*">
+
+    <StackPanel Grid.Row="0" Spacing="14" Margin="0,0,0,14">
+      <Button Content="← Back" HorizontalAlignment="Left" Click="OnBackClick" />
+
+      <Grid ColumnDefinitions="Auto,18,*,Auto,10,Auto">
+        <Border Width="96" Height="96" CornerRadius="16" Background="#142534"
+                BorderBrush="#24405a" BorderThickness="1" ClipToBounds="True">
+          <Grid>
+            <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="38"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       IsVisible="{Binding !HasIcon}" />
+            <Image Source="{Binding IconPath, Converter={StaticResource Bitmap}}"
+                   Stretch="UniformToFill" IsVisible="{Binding HasIcon}" />
+          </Grid>
+        </Border>
+        <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontSize="26" FontWeight="Bold"
+                     TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding VersionLine}" Classes="label" FontSize="13" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,0,0">
+            <Border Background="{Binding LoaderChip}" BorderBrush="#24405a" BorderThickness="1"
+                    CornerRadius="6" Padding="9,3" VerticalAlignment="Center">
+              <TextBlock Text="{Binding LoaderLine}" FontSize="12" Foreground="{Binding LoaderColor}" />
+            </Border>
+            <Border Classes="chip">
+              <TextBlock Text="{Binding ModsLine}" FontSize="12" Foreground="#b6c0cc" />
+            </Border>
+          </StackPanel>
+        </StackPanel>
+        <Button x:Name="DetailPlayButton" Grid.Column="3" Content="Play" Classes="primary play"
+                VerticalAlignment="Center" Click="OnPlayClick" />
+        <Button Grid.Column="5" Content="⋯" FontSize="20" Width="44" Height="42"
+                VerticalAlignment="Center" ToolTip.Tip="Instance options">
+          <Button.Flyout>
+            <MenuFlyout>
+              <MenuItem Header="Manage instance" Click="OnManageClick" />
+              <MenuItem Header="Change icon" Click="OnIconClick" />
+              <MenuItem Header="Open instance folder" Click="OnFolderClick" />
+              <MenuItem Header="Open mods folder" Click="OnModsFolderClick" />
+              <MenuItem Header="Delete instance" Click="OnDeleteClick" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
+
+      <Border x:Name="ManagePanel" Classes="panel" IsVisible="False">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Manage instance" FontSize="16" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="Auto,14,170,14,*" RowDefinitions="Auto,12,Auto,12,Auto">
+            <TextBlock Text="Memory (MB)" Classes="label" VerticalAlignment="Center" />
+            <TextBox Grid.Column="2" x:Name="MemoryBox" Watermark="Settings value" />
+
+            <TextBlock Grid.Row="2" Text="Java path" Classes="label" VerticalAlignment="Center" />
+            <TextBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" x:Name="JavaBox"
+                     Watermark="Use the Java from Settings" />
+
+            <TextBlock Grid.Row="4" Text="Folder" Classes="label" VerticalAlignment="Center" />
+            <TextBlock Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="3" x:Name="FolderText"
+                       Classes="label" TextWrapping="Wrap" VerticalAlignment="Center" />
+          </Grid>
+          <TextBlock x:Name="ManageHint" Classes="label" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="Save" Classes="primary" Click="OnManageSaveClick" />
+            <Button Content="Use detected Java" Click="OnManageDetectJavaClick" />
+            <Button Content="Open folder" Click="OnFolderClick" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Spacing="8">
+        <TextBlock x:Name="SummaryText" Classes="label" FontSize="13" />
+        <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+          <TextBlock Text="MODS" Classes="section" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Content="Check updates" Click="OnCheckUpdatesClick" />
+        </Grid>
+        <TextBlock x:Name="UpdatesHint" Classes="label" IsVisible="False" TextWrapping="Wrap" />
+        <TextBlock x:Name="EmptyText" Classes="label" Text="No mod in this instance." IsVisible="False" />
+        <ItemsControl x:Name="ModList">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="row" Padding="12" Margin="0,0,0,8">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="avatar" Width="36" Height="36">
+                    <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="14"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="12,0,12,0" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Classes="label" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding UpdateLine}" FontSize="12" Foreground="#8fd8e6"
+                               TextTrimming="CharacterEllipsis" IsVisible="{Binding HasUpdate}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="Update" Classes="primary" IsVisible="{Binding HasUpdate}"
+                            Click="OnUpdateModClick" />
+                    <Button Content="{Binding ToggleLabel}" Click="OnToggleModClick" />
+                    <Button Content="Remove" Classes="danger" Click="OnRemoveModClick" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+  </Grid>
+</UserControl>
