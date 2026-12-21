@@ -12,7 +12,7 @@
     <ApplicationIcon>Assets/neptune-launcher.ico</ApplicationIcon>
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- One source for the version: the About panel reads it. Releases follow SemVer, tags are vX.Y.Z. -->
-    <Version>0.6.8</Version>
+    <Version>0.6.11</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Neptune Launcher</Product>
     <Description>Unofficial launcher for Minecraft: Java Edition.</Description>
@@ -24,6 +24,8 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
+    <Content Include="Languages/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Languages/**/*.json" />
   </ItemGroup>
 
   <ItemGroup>

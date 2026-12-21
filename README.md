@@ -5,7 +5,7 @@
 <h1 align="center">Neptune Launcher</h1>
 
 <p align="center">
-  <a href="src/NeptuneLauncher/NeptuneLauncher.csproj"><img src="https://img.shields.io/badge/version-0.6.8-blue" alt="Version 0.6.8" /></a>
+  <a href="src/NeptuneLauncher/NeptuneLauncher.csproj"><img src="https://img.shields.io/badge/version-0.6.11-blue" alt="Version 0.6.11" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey" alt="Platform Windows and Linux" />
   <img src="https://img.shields.io/badge/.NET-9.0-512BD4" alt=".NET 9.0" />
@@ -99,7 +99,7 @@ Both need the .NET 9 desktop runtime on the target machine. Add `--self-containe
 ## Windows installer
 
 Releases include `NeptuneLauncher-<version>-win-x64-setup.exe`, an Inno Setup installer with the installer icon from the brand pack.
-It installs the launcher per user by default, adds Start menu and optional desktop shortcuts, and shows the Terms of Use and legal notices before installing.
+It installs the launcher per user by default, adds Start menu and desktop shortcuts (the desktop shortcut is checked by default and can be unchecked), and shows the Terms of Use and legal notices before installing.
 
 Rebuild it on Windows from the repository root:
 
@@ -201,8 +201,15 @@ src/NeptuneLauncher/
     SettingsStore.cs        settings.json and system Java detection
     Downloader.cs           HTTP download with resume
   Views/                    one UserControl per screen and the dialogs
-  Styles/                   design tokens, icons and control themes
+  UI/                       front-end kit: tokens, theme, icons, localization and its README
+    README.md               how to build or rework screens with the UI kit
+    Tokens.axaml            colors, brushes, typography, spacing, radii
+    Theme.axaml             control and class styles
+    Icons.axaml             the vector icon set
+    Localization.cs         language loader (texts live in Languages/*.json)
+  Languages/                one JSON per language: UI texts, dev warning, release notes
   Assets/                   fonts, icons and licences
+  LauncherContent.cs        editable values: Discord IDs, webhook, Microsoft ID, Home switches
   MainWindow.axaml(.cs)     shell, navigation, status bar and log panel
 installer/windows/          Inno Setup installer and build script
 ```
@@ -251,7 +258,7 @@ Releases follow SemVer: `MAJOR.MINOR.PATCH`, tagged `vX.Y.Z`, with no build coun
 
 The single source is `<Version>` in `src/NeptuneLauncher/NeptuneLauncher.csproj`. Settings → About reads it, so no code
 hardcodes a number, and a tag has to match it exactly. The project stays below `1.0.0` until Mojang approves the built-in
-client ID and a real launch has been tested; the current version is `0.6.8`.
+client ID and a real launch has been tested; the current version is `0.6.11`.
 
 ## License
 
