@@ -61,6 +61,9 @@ public sealed class LauncherService
 
     public string? RunningInstanceId { get; private set; }
 
+    /// <summary>The server name when the game was started straight into one.</summary>
+    public string? RunningServerName { get; private set; }
+
     public bool IsRunning => _process is { HasExited: false };
 
     public bool IsLaunching => _launching;
@@ -80,7 +83,7 @@ public sealed class LauncherService
 
     public async Task LaunchAsync(Instance instance, ServerEntry? server = null, CancellationToken ct = default)
     {
-        if (IsRunning || _launching) throw new InvalidOperationException("An instance is already running.");
+        if (IsRunning || _launching) throw new InvalidOperationException(Loc.T("Launch_AlreadyRunning"));
 
         _launching = true;
         Process process;
@@ -100,25 +103,26 @@ public sealed class LauncherService
             return (int?)process.ExitCode;
         }, CancellationToken.None);
 
-        Log($"Minecraft exited with code {code}", code is not 0);
+        Log(Loc.F("Launch_Exited", code), code is not 0);
         RunningInstanceId = null;
+        RunningServerName = null;
         Exited?.Invoke(code);
     }
 
     private async Task<Process> StartAsync(Instance instance, ServerEntry? server, CancellationToken ct)
     {
-        var account = _accounts.Active ?? throw new InvalidOperationException("Add an account before you launch the game.");
+        var account = _accounts.Active ?? throw new InvalidOperationException(Loc.T("Launch_NoAccount"));
         var settings = _settings.Current;
 
         if (account.Type == AccountType.Microsoft &&
             account.ExpiresAt < DateTimeOffset.UtcNow.AddMinutes(1).ToUnixTimeMilliseconds())
         {
-            Log("Refreshing the Microsoft session", false);
+            Log(Loc.T("Launch_RefreshingSession"), false);
             account = await MicrosoftAuth.RefreshAsync(MicrosoftAuth.ClientIdOf(settings), account, ct);
             _accounts.UpsertMicrosoft(account);
         }
 
-        Progress?.Invoke("Preparing files", 0, 1);
+        Progress?.Invoke(Loc.T("Launch_PreparingFiles"), 0, 1);
 
         // The version JSON gives javaVersion.majorVersion; the version number is only a fallback.
         var resolution = await _java.ResolveRuntimeForInstanceAsync(instance, ct);
@@ -134,16 +138,16 @@ public sealed class LauncherService
         var choice = new JavaChoice { Path = java, Major = resolution.Major, Required = required };
         if (required != resolution.Required)
         {
-            Log($"Minecraft {instance.McVersion} version JSON needs Java {required?.ToString() ?? "unknown"} (was {resolution.Required?.ToString() ?? "unknown"}).", false);
+            Log(Loc.F("Launch_JsonNeeds", instance.McVersion, required?.ToString() ?? "?", resolution.Required?.ToString() ?? "?"), false);
         }
 
         if (JavaWarning(instance.McVersion, choice) is { } warning)
         {
-            Log($"{warning} Set another Java for this instance if the game fails to start.", true);
+            Log(Loc.F("Launch_JavaSetAnother", warning), true);
         }
         else if (required is { } need)
         {
-            Log($"Java {choice.Major?.ToString() ?? "?"} OK for MC {instance.McVersion} (requires Java {need}).", false);
+            Log(Loc.F("Launch_JavaOk", choice.Major?.ToString() ?? "?", instance.McVersion, need), false);
         }
 
         _servers.Save(instance.Id, _servers.Load(instance.Id));
@@ -161,8 +165,8 @@ public sealed class LauncherService
             prepared.LoggingFile,
             server);
 
-        Progress?.Invoke("Starting Minecraft", 1, 1);
-        Log($"Java: {java}", false);
+        Progress?.Invoke(Loc.T("Launch_StartingMinecraft"), 1, 1);
+        Log(Loc.F("Launch_JavaPath", java), false);
 
         var startInfo = new ProcessStartInfo
         {
@@ -177,8 +181,18 @@ public sealed class LauncherService
         foreach (var argument in arguments) startInfo.ArgumentList.Add(argument);
 
         var process = new Process { StartInfo = startInfo };
-        process.OutputDataReceived += (_, eventArgs) => { if (eventArgs.Data is not null) Log(eventArgs.Data, false); };
-        process.ErrorDataReceived += (_, eventArgs) => { if (eventArgs.Data is not null) Log(eventArgs.Data, true); };
+        var stdout = new GameLogFormatter();
+        var stderr = new GameLogFormatter();
+        process.OutputDataReceived += (_, eventArgs) =>
+        {
+            if (eventArgs.Data is null) return;
+            foreach (var line in stdout.Feed(eventArgs.Data)) Log(line, false);
+        };
+        process.ErrorDataReceived += (_, eventArgs) =>
+        {
+            if (eventArgs.Data is null) return;
+            foreach (var line in stderr.Feed(eventArgs.Data)) Log(line, true);
+        };
 
         if (!process.Start()) throw new InvalidOperationException("Java did not start.");
         process.BeginOutputReadLine();
@@ -186,6 +200,7 @@ public sealed class LauncherService
 
         _process = process;
         RunningInstanceId = instance.Id;
+        RunningServerName = server?.Name;
         instance.LastPlayed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         _instances.Save(instance);
         Started?.Invoke();
@@ -225,10 +240,10 @@ public sealed class LauncherService
     {
         if (choice.Required is null || choice.Major == choice.Required) return null;
         if (choice.Major is null)
-            return $"Could not read the Java version of {choice.Path}. Minecraft {mcVersion} needs Java {choice.Required}.";
+            return Loc.F("Launch_JavaUnreadable", choice.Path, mcVersion, choice.Required);
         if (choice.Major < choice.Required)
-            return $"Minecraft {mcVersion} needs Java {choice.Required}, but {choice.Path} is Java {choice.Major}.";
-        return $"Minecraft {mcVersion} is built for Java {choice.Required}, but {choice.Path} is Java {choice.Major}.";
+            return Loc.F("Launch_JavaNeeds", mcVersion, choice.Required, choice.Path, choice.Major);
+        return Loc.F("Launch_JavaBuiltFor", mcVersion, choice.Required, choice.Path, choice.Major);
     }
 
     /// <summary>The version the game starts from: vanilla, a Fabric profile or an installed Forge profile.</summary>
