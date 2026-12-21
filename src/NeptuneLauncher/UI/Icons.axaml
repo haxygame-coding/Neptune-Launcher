@@ -26,5 +26,6 @@
   <StreamGeometry x:Key="IconWarning">M12 3 L22 21 H2 Z M12 9 V14 M12 17 V17.01</StreamGeometry>
   <StreamGeometry x:Key="IconSliders">M4 6 H20 M4 12 H20 M4 18 H20 M9 3 V9 M15 9 V15 M7 15 V21</StreamGeometry>
   <StreamGeometry x:Key="IconMore">M5 12 A1 1 0 1 0 5 12.01 M12 12 A1 1 0 1 0 12 12.01 M19 12 A1 1 0 1 0 19 12.01</StreamGeometry>
+  <StreamGeometry x:Key="IconStar">M12 3 L14.7 9.1 L21.4 9.8 L16.4 14.3 L17.8 20.9 L12 17.5 L6.2 20.9 L7.6 14.3 L2.6 9.8 L9.3 9.1 Z</StreamGeometry>
 
 </ResourceDictionary>
