@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Neptune"
         x:Class="Neptune.Views.JavaMismatchDialog"
-        Title="Java does not match this instance"
+        Title="{loc:Tr Dlg_JavaMismatch}"
         Width="600" Height="330"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
@@ -14,19 +15,19 @@
         <Path Data="{StaticResource IconWarning}" Width="20" Height="20" Stretch="Uniform"
               Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.8"
               StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
-        <TextBlock x:Name="TitleText" Text="Java does not match this instance" Classes="heading" />
+        <TextBlock x:Name="TitleText" Text="{loc:Tr Dlg_JavaMismatch}" Classes="heading" />
       </StackPanel>
       <TextBlock x:Name="DetailText" Classes="muted" TextWrapping="Wrap" />
       <TextBlock x:Name="ExtraText" Classes="label" TextWrapping="Wrap"
-                 Text="Pick another Java with the Java button on the instance card, or in Settings. You can still start the game and see what happens." />
+                 Text="{loc:Tr Dlg_JavaMismatchExtra}" />
     </StackPanel>
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Content="Cancel" Classes="secondary" Click="OnCancelClick" />
-      <Button Content="Open Settings" Classes="secondary" Click="OnSettingsClick" />
-      <Button x:Name="DownloadButton" Content="Download Java" Classes="primary"
+      <Button Content="{loc:Tr Dlg_Cancel}" Classes="secondary" Click="OnCancelClick" />
+      <Button Content="{loc:Tr Dlg_OpenSettings}" Classes="secondary" Click="OnSettingsClick" />
+      <Button x:Name="DownloadButton" Content="{loc:Tr Dlg_DownloadJava}" Classes="primary"
               IsVisible="False" Click="OnDownloadClick" />
-      <Button x:Name="LaunchButton" Content="Launch anyway" Classes="primary" Click="OnLaunchClick" />
+      <Button x:Name="LaunchButton" Content="{loc:Tr Dlg_LaunchAnyway}" Classes="primary" Click="OnLaunchClick" />
     </StackPanel>
 
   </Grid>

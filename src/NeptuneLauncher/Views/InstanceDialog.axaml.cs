@@ -26,7 +26,7 @@ public partial class InstanceDialog : Window
         InitializeComponent();
         _state = state;
 
-        TemplateBox.ItemsSource = new List<Template> { new() { Id = "", Name = "No template" } }
+        TemplateBox.ItemsSource = new List<Template> { new() { Id = "", Name = Loc.T("Dlg_NoTemplate") } }
             .Concat(state.TemplateList)
             .ToList();
         TemplateBox.SelectedIndex = 0;
@@ -41,7 +41,7 @@ public partial class InstanceDialog : Window
     {
         try
         {
-            HintText.Text = "Loading the version list...";
+            HintText.Text = Loc.T("Dlg_LoadingVersions");
             _versions = (await _state.Mojang.ListVersionsAsync())
                 .Where(version => version.Type == "release")
                 .ToList();
@@ -52,11 +52,11 @@ public partial class InstanceDialog : Window
             _initializing = false;
 
             CreateButton.IsEnabled = true;
-            HintText.Text = $"{_versions.Count} release versions";
+            HintText.Text = Loc.F("Dlg_ReleaseVersions", _versions.Count);
         }
         catch (Exception error)
         {
-            HintText.Text = $"Could not load the versions: {error.Message}";
+            HintText.Text = Loc.F("Dlg_VersionsFailed", error.Message);
         }
     }
 
@@ -87,7 +87,7 @@ public partial class InstanceDialog : Window
 
         try
         {
-            HintText.Text = $"Loading {name} builds...";
+            HintText.Text = Loc.F("Dlg_LoadingBuilds", name);
             var loaders = loader == Loader.Fabric
                 ? await _state.Fabric.ListLoadersAsync(version)
                 : await _state.Forge.ListLoadersAsync(loader, version);
@@ -105,13 +105,13 @@ public partial class InstanceDialog : Window
 
             _templateLoaderVersion = null;
             HintText.Text = _loaders.Count == 0
-                ? $"{name} has no build for {version}."
-                : $"{_loaders.Count} {name} build(s) for {version}.";
+                ? Loc.F("Dlg_NoBuild", name, version)
+                : Loc.F("Dlg_BuildsCount", _loaders.Count, name, version);
         }
         catch (Exception error)
         {
             if (generation != _loadGeneration) return;
-            HintText.Text = $"Could not load {name} builds: {error.Message}";
+            HintText.Text = Loc.F("Dlg_BuildsFailed", name, error.Message);
         }
     }
 
@@ -138,14 +138,14 @@ public partial class InstanceDialog : Window
         var name = NameBox.Text?.Trim() ?? "";
         if (name.Length == 0)
         {
-            HintText.Text = "Give the instance a name.";
+            HintText.Text = Loc.T("Dlg_GiveName");
             return;
         }
 
         var version = (VersionBox.SelectedItem as McVersion)?.Id ?? "";
         if (version.Length == 0)
         {
-            HintText.Text = "Pick a Minecraft version.";
+            HintText.Text = Loc.T("Dlg_PickMcVersion");
             return;
         }
 
@@ -153,8 +153,7 @@ public partial class InstanceDialog : Window
         var loaderVersion = loader == Loader.Vanilla ? null : LoaderVersionBox.SelectedItem as string;
         if (loader != Loader.Vanilla && string.IsNullOrEmpty(loaderVersion))
         {
-            HintText.Text = (loader == Loader.Fabric ? "Fabric" : ForgeClient.Name(loader)) +
-                            $" has no build for {version}. Pick another version.";
+            HintText.Text = Loc.F("Dlg_NoBuildPick", loader == Loader.Fabric ? "Fabric" : ForgeClient.Name(loader), version);
             return;
         }
 

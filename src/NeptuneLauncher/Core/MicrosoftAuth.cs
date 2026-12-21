@@ -9,11 +9,10 @@ namespace Neptune;
 public static class MicrosoftAuth
 {
     /// <summary>
-    /// Client ID of this launcher's own Azure app. A client ID is public, not a secret: it only names the app
-    /// on the Microsoft consent page. Paste the ID of the registered app here so players never set one.
-    /// Empty until that app exists; Settings can still override it, which keeps forks working.
+    /// Client ID of this launcher's own Azure app, declared in LauncherContent.cs. A client ID is public,
+    /// not a secret: it only names the app on the Microsoft consent page. Settings can still override it.
     /// </summary>
-    public const string DefaultClientId = "60c9588d-3a8a-463a-a0f6-78cf8a037b79";
+    public static string DefaultClientId => LauncherContent.MicrosoftClientId;
 
     private const string Scope = "XboxLive.signin offline_access";
     private const string Tenant = "consumers";

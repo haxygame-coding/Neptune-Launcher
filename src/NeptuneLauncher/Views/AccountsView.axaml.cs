@@ -33,10 +33,10 @@ public partial class AccountsView : UserControl, IView
         }
 
         var active = _shell.State.ActiveAccount;
-        ActiveText.Text = active is null ? "No account selected." : $"Active: {active.Name}";
+        ActiveText.Text = active is null ? Loc.T("Acc_NoAccount") : Loc.F("Acc_Active", active.Name);
         MicrosoftHint.Text = MicrosoftAuth.ClientIdOf(_shell.State.Settings.Current).Length > 0
-            ? "Needed for online play. Signing in opens a Microsoft page and copies the code for you."
-            : "Needed for online play. Set a Microsoft client ID in Settings first; the README explains the Azure app and the Mojang approval.";
+            ? Loc.T("Acc_MicrosoftHint")
+            : Loc.T("Acc_MicrosoftHintNoId");
     }
 
     private void OnAddOfflineClick(object? sender, RoutedEventArgs e)
@@ -46,7 +46,7 @@ public partial class AccountsView : UserControl, IView
             _shell.State.Accounts.AddOffline(OfflineNameBox.Text ?? "");
             OfflineNameBox.Text = "";
             _shell.ReloadAll();
-            _shell.SetStatus($"Offline account {_shell.State.ActiveAccount?.Name} is active");
+            _shell.SetStatus(Loc.F("Acc_OfflineActive", _shell.State.ActiveAccount?.Name));
         }
         catch (Exception error)
         {
@@ -59,7 +59,7 @@ public partial class AccountsView : UserControl, IView
         if ((sender as Control)?.DataContext is not Account account) return;
         _shell.State.Accounts.SetActive(account.Id);
         _shell.ReloadAll();
-        _shell.SetStatus($"{account.Name} is active");
+        _shell.SetStatus(Loc.F("Acc_IsActive", account.Name));
     }
 
     private async void OnRemoveClick(object? sender, RoutedEventArgs e)
@@ -67,14 +67,14 @@ public partial class AccountsView : UserControl, IView
         if ((sender as Control)?.DataContext is not Account account) return;
 
         var confirm = new ConfirmDialog(
-            "Remove account",
-            $"Remove {account.Name}? It is deleted from accounts.json and its token is lost.",
-            "Remove account");
+            Loc.T("Acc_RemoveTitle"),
+            Loc.F("Acc_RemoveMsg", account.Name),
+            Loc.T("Acc_RemoveAccount"));
         if (!await confirm.ShowDialog<bool>(_shell)) return;
 
         _shell.State.Accounts.Remove(account.Id);
         _shell.ReloadAll();
-        _shell.SetStatus($"{account.Name} removed");
+        _shell.SetStatus(Loc.F("Acc_Removed", account.Name));
     }
 
     private async void OnMicrosoftClick(object? sender, RoutedEventArgs e)
@@ -89,24 +89,29 @@ public partial class AccountsView : UserControl, IView
             _device = await MicrosoftAuth.RequestDeviceCodeAsync(clientId);
 
             DevicePanel.IsVisible = true;
-            DeviceText.Text = "Your browser opens the Microsoft page. Sign in and paste the code:";
+            DeviceText.Text = Loc.T("Acc_DeviceText");
             DeviceCodeText.Text = _device.UserCode;
 
+            // Open the page before touching the clipboard: a clipboard locked by another app must not stop the page.
+            var opened = OpenDevicePage();
             var copied = await CopyCodeAsync(_device.UserCode);
-            var note = copied
-                ? "Code copied to the clipboard."
-                : "The code could not be copied. Type it on the page by hand.";
-            if (!OpenDevicePage()) note += $" Open {_device.VerificationUri} yourself.";
+            var note = opened
+                ? (copied
+                    ? Loc.T("Acc_CodeCopied")
+                    : Loc.T("Acc_CodeNotCopied"))
+                : (copied
+                    ? Loc.F("Acc_PageNotOpened", _device.VerificationUri) + "."
+                    : Loc.F("Acc_PageNotOpenedCode", _device.VerificationUri));
             DeviceHint.Text = note;
             DeviceHint.IsVisible = true;
 
-            _shell.SetStatus(copied ? "Code copied, waiting for the Microsoft sign-in" : "Waiting for the Microsoft sign-in");
+            _shell.SetStatus(copied ? Loc.T("Acc_CodeCopiedWaiting") : Loc.T("Acc_WaitingSignIn"));
 
             var account = await MicrosoftAuth.WaitForAccountAsync(clientId, _device, () => _cancelLogin);
 
             _shell.State.Accounts.UpsertMicrosoft(account);
             _shell.ReloadAll();
-            _shell.SetStatus($"Signed in as {account.Name}");
+            _shell.SetStatus(Loc.F("Acc_SignedIn", account.Name));
         }
         catch (Exception error)
         {
@@ -123,7 +128,11 @@ public partial class AccountsView : UserControl, IView
 
     private void OnOpenDevicePageClick(object? sender, RoutedEventArgs e)
     {
-        OpenDevicePage();
+        if (!OpenDevicePage())
+        {
+            DeviceHint.Text = Loc.F("Acc_PageNotOpenedSimple", _device?.VerificationUri);
+            DeviceHint.IsVisible = true;
+        }
     }
 
     private async void OnCopyCodeClick(object? sender, RoutedEventArgs e)
@@ -131,8 +140,8 @@ public partial class AccountsView : UserControl, IView
         if (_device is null) return;
 
         DeviceHint.Text = await CopyCodeAsync(_device.UserCode)
-            ? "Code copied to the clipboard."
-            : "The code could not be copied. Type it on the page by hand.";
+            ? Loc.T("Acc_CodeCopied")
+            : Loc.T("Acc_CodeNotCopied");
         DeviceHint.IsVisible = true;
     }
 
@@ -144,7 +153,15 @@ public partial class AccountsView : UserControl, IView
 
         try
         {
-            await clipboard.SetTextAsync(code);
+            // Windows can keep the clipboard locked by another app; a slow copy must not block the sign-in.
+            var set = clipboard.SetTextAsync(code);
+            if (await Task.WhenAny(set, Task.Delay(2000)) != set)
+            {
+                _ = set.ContinueWith(task => _ = task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                return false;
+            }
+
+            await set;
             return true;
         }
         catch (Exception)
@@ -165,7 +182,25 @@ public partial class AccountsView : UserControl, IView
         }
         catch (Exception)
         {
-            Dispatcher.UIThread.Post(() => _shell.SetStatus("Open the page by hand: " + url, true));
+            // ShellExecute can fail with no default browser association; cmd start uses the same binding as a fallback.
+            if (OperatingSystem.IsWindows())
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo("cmd.exe", $"/c start \"\" \"{url}\"")
+                    {
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    });
+                    return true;
+                }
+                catch (Exception)
+                {
+                    // Reported below.
+                }
+            }
+
+            Dispatcher.UIThread.Post(() => _shell.SetStatus(Loc.F("Acc_OpenPageByHand", url), true));
             return false;
         }
     }
@@ -174,6 +209,6 @@ public partial class AccountsView : UserControl, IView
     {
         _cancelLogin = true;
         DevicePanel.IsVisible = false;
-        _shell.SetStatus("Login cancelled");
+        _shell.SetStatus(Loc.T("Acc_LoginCancelled"));
     }
 }

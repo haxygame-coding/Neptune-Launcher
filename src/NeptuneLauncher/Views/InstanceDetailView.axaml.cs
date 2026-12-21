@@ -44,7 +44,7 @@ public partial class InstanceDetailView : UserControl
         var packs = CountFiles(instances.ResourcePacksDir(instance.Id));
         var shaders = CountFiles(instances.ShaderPacksDir(instance.Id));
         var jars = CountFiles(modsDir);
-        SummaryText.Text = $"{jars} file(s) in mods/ · {packs} resource pack(s) · {shaders} shader pack(s)";
+        SummaryText.Text = Loc.F("Detail_Summary", jars, packs, shaders);
 
         _mods.Clear();
         foreach (var mod in instance.Mods)
@@ -86,8 +86,8 @@ public partial class InstanceDetailView : UserControl
         var required = LauncherService.RequiredJava(instance.McVersion, null);
         var detected = _shell.State.Settings.DetectJava(required);
         ManageHint.Text = required is null
-            ? $"Java detected for {instance.McVersion}: {detected}"
-            : $"Java detected for {instance.McVersion} (needs Java {required}): {detected}";
+            ? Loc.F("Detail_JavaDetected", instance.McVersion, detected)
+            : Loc.F("Detail_JavaDetectedNeeds", instance.McVersion, required, detected);
     }
 
     private static int CountFiles(string dir) => Directory.Exists(dir) ? Directory.GetFiles(dir).Length : 0;
@@ -117,7 +117,7 @@ public partial class InstanceDetailView : UserControl
         {
             var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Pick an instance icon",
+                Title = Loc.T("Detail_PickIcon"),
                 AllowMultiple = false,
                 FileTypeFilter = new[]
                 {
@@ -144,7 +144,7 @@ public partial class InstanceDetailView : UserControl
             instance.IconPath = dest;
             _shell.State.Instances.Save(instance);
             _shell.ReloadAll();
-            _shell.SetStatus($"Icon updated for {instance.Name}");
+            _shell.SetStatus(Loc.F("Detail_IconUpdated", instance.Name));
         }
         catch (Exception error)
         {
@@ -176,14 +176,14 @@ public partial class InstanceDetailView : UserControl
         var trackable = instance.Mods.Count(mod => mod.ProjectId.Length > 0);
         if (trackable == 0)
         {
-            UpdatesHint.Text = "No installed mod has a project id to check.";
+            UpdatesHint.Text = Loc.T("Detail_NoProjectId");
             UpdatesHint.IsVisible = true;
             return;
         }
 
-        UpdatesHint.Text = "Checking for updates...";
+        UpdatesHint.Text = Loc.T("Detail_Checking");
         UpdatesHint.IsVisible = true;
-        _shell.SetStatus("Checking mod updates...");
+        _shell.SetStatus(Loc.T("Detail_CheckingMods"));
 
         try
         {
@@ -200,17 +200,17 @@ public partial class InstanceDetailView : UserControl
             if (Current is not null)
             {
                 UpdatesHint.Text = count == 0
-                    ? "All mods are up to date."
-                    : $"{count} update(s) available. Use Update on a mod to install it.";
+                    ? Loc.T("Detail_AllUpToDate")
+                    : Loc.F("Detail_UpdatesAvailable", count);
                 UpdatesHint.IsVisible = true;
             }
 
-            _shell.SetStatus(count == 0 ? "Mods are up to date" : $"{count} mod update(s) available");
+            _shell.SetStatus(count == 0 ? Loc.T("Detail_ModsUpToDate") : Loc.F("Detail_ModUpdatesAvailable", count));
         }
         catch (Exception error)
         {
             _shell.Report(error);
-            UpdatesHint.Text = $"Could not check updates: {error.Message}";
+            UpdatesHint.Text = Loc.F("Detail_CheckFailed", error.Message);
             UpdatesHint.IsVisible = true;
         }
     }
@@ -222,7 +222,7 @@ public partial class InstanceDetailView : UserControl
         if (instance is null || mod.UpdateFile is not { } latest) return;
 
         var label = latest.VersionNumber.Length > 0 ? latest.VersionNumber : latest.FileName;
-        _shell.SetStatus($"Updating {mod.Name} to {label}...");
+        _shell.SetStatus(Loc.F("Detail_Updating", mod.Name, label));
 
         try
         {
@@ -230,7 +230,7 @@ public partial class InstanceDetailView : UserControl
             _shell.ReloadAll();
             if (Current is { } reloaded) Show(reloaded);
             UpdatesHint.IsVisible = false;
-            _shell.SetStatus($"{mod.Name} updated to {label}");
+            _shell.SetStatus(Loc.F("Detail_Updated", mod.Name, label));
         }
         catch (Exception error)
         {
@@ -250,7 +250,7 @@ public partial class InstanceDetailView : UserControl
             _shell.State.Mods.SetEnabled(instance.Id, mod.FileName, enabling);
             _shell.ReloadAll();
             if (Current is { } reloaded) Show(reloaded);
-            _shell.SetStatus(enabling ? $"{mod.Name} enabled" : $"{mod.Name} disabled");
+            _shell.SetStatus(Loc.F(enabling ? "Detail_Enabled" : "Detail_Disabled", mod.Name));
         }
         catch (Exception error)
         {
@@ -265,9 +265,9 @@ public partial class InstanceDetailView : UserControl
         if (instance is null) return;
 
         var confirm = new ConfirmDialog(
-            "Remove mod",
-            $"Remove {mod.Name} from {instance.Name}? The mod file is deleted.",
-            "Remove");
+            Loc.T("Detail_RemoveTitle"),
+            Loc.F("Detail_RemoveMsg", mod.Name, instance.Name),
+            Loc.T("Detail_RemoveBtn"));
         if (!await confirm.ShowDialog<bool>(_shell)) return;
 
         try
@@ -275,7 +275,7 @@ public partial class InstanceDetailView : UserControl
             _shell.State.Mods.Uninstall(instance.Id, mod.FileName);
             _shell.ReloadAll();
             if (Current is { } reloaded) Show(reloaded);
-            _shell.SetStatus($"{mod.Name} removed");
+            _shell.SetStatus(Loc.F("Detail_Removed", mod.Name));
         }
         catch (Exception error)
         {
@@ -289,15 +289,15 @@ public partial class InstanceDetailView : UserControl
         if (instance is null) return;
 
         var confirm = new ConfirmDialog(
-            "Delete instance",
-            $"Delete {instance.Name} and its folder? Mods, worlds, packs and screenshots in it are removed.",
-            "Delete instance");
+            Loc.T("Detail_DeleteTitle"),
+            Loc.F("Detail_DeleteMsg", instance.Name),
+            Loc.T("Detail_DeleteBtn"));
         if (!await confirm.ShowDialog<bool>(_shell)) return;
 
         _shell.State.Instances.Remove(instance.Id, deleteFiles: true);
         BackRequested?.Invoke();
         _shell.ReloadAll();
-        _shell.SetStatus($"Deleted {instance.Name}");
+        _shell.SetStatus(Loc.F("Detail_Deleted", instance.Name));
     }
 
     private void OnManageClick(object? sender, RoutedEventArgs e)
@@ -329,7 +329,7 @@ public partial class InstanceDetailView : UserControl
         {
             if (!int.TryParse(memoryText, out var parsed) || parsed < 512)
             {
-                _shell.SetStatus("Memory must be a number of MB, 512 or more", true);
+                _shell.SetStatus(Loc.T("Detail_MemoryInvalid"), true);
                 return;
             }
 
@@ -345,7 +345,7 @@ public partial class InstanceDetailView : UserControl
             _shell.State.Instances.Save(instance);
             _shell.ReloadAll();
             if (Current is { } reloaded) FillManage(reloaded);
-            _shell.SetStatus($"Saved {instance.Name}");
+            _shell.SetStatus(Loc.F("Detail_Saved", instance.Name));
         }
         catch (Exception error)
         {

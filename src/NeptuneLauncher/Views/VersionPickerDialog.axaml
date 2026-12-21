@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Neptune"
         x:Class="Neptune.Views.VersionPickerDialog"
-        Title="Pick a version"
+        Title="{loc:Tr Dlg_PickVersion}"
         Width="540" Height="500"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
@@ -10,7 +11,7 @@
   <Grid RowDefinitions="Auto,*,Auto" Margin="24">
 
     <StackPanel Grid.Row="0" Spacing="8">
-      <TextBlock Text="Pick a version" Classes="heading" />
+      <TextBlock Text="{loc:Tr Dlg_PickVersion}" Classes="heading" />
       <TextBlock x:Name="MessageText" Classes="muted" TextWrapping="Wrap" />
       <TextBlock x:Name="HintText" Classes="label" />
     </StackPanel>
@@ -26,8 +27,8 @@
     </Border>
 
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button Content="Abort" Classes="secondary" Click="OnAbortClick" />
-      <Button Content="Install selected" Classes="primary" Click="OnInstallClick" />
+      <Button Content="{loc:Tr Dlg_Abort}" Classes="secondary" Click="OnAbortClick" />
+      <Button Content="{loc:Tr Dlg_InstallSelected}" Classes="primary" Click="OnInstallClick" />
     </StackPanel>
 
   </Grid>

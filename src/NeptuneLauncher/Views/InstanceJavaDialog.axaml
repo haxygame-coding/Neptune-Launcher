@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Neptune"
         x:Class="Neptune.Views.InstanceJavaDialog"
-        Title="Java for this instance"
+        Title="{loc:Tr Dlg_JavaInstance}"
         Width="540" Height="290"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
@@ -10,18 +11,18 @@
   <Grid RowDefinitions="*,Auto" Margin="24">
 
     <StackPanel Spacing="12">
-      <TextBlock x:Name="TitleText" Text="Java for this instance" Classes="heading" />
+      <TextBlock x:Name="TitleText" Text="{loc:Tr Dlg_JavaInstance}" Classes="heading" />
       <TextBlock Classes="muted" TextWrapping="Wrap"
-                 Text="Empty means the Java path from Settings. Old versions need Java 8, 1.17 to 1.20.4 need Java 17, newer versions need Java 21." />
+                 Text="{loc:Tr Dlg_JavaInstanceHint}" />
       <TextBox x:Name="PathBox" Watermark="C:\Program Files\Java\jdk-8\bin\java.exe" />
       <TextBlock x:Name="DetectedText" Classes="label" TextWrapping="Wrap" />
-      <Button Content="Use the detected Java" Classes="secondary" HorizontalAlignment="Left" Click="OnDetectClick" />
+      <Button Content="{loc:Tr Dlg_UseDetectedJava}" Classes="secondary" HorizontalAlignment="Left" Click="OnDetectClick" />
     </StackPanel>
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Content="Clear" Classes="ghost" Click="OnClearClick" />
-      <Button Content="Cancel" Classes="secondary" Click="OnCancelClick" />
-      <Button Content="Save" Classes="primary" Click="OnSaveClick" />
+      <Button Content="{loc:Tr Dlg_Clear}" Classes="ghost" Click="OnClearClick" />
+      <Button Content="{loc:Tr Dlg_Cancel}" Classes="secondary" Click="OnCancelClick" />
+      <Button Content="{loc:Tr Dlg_Save}" Classes="primary" Click="OnSaveClick" />
     </StackPanel>
 
   </Grid>

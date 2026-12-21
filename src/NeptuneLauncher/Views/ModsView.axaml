@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Neptune"
              x:Class="Neptune.Views.ModsView">
 
   <Grid>
@@ -14,13 +15,13 @@
           </StackPanel>
         </Border>
         <TextBox x:Name="QueryBox" Grid.Column="1" Margin="12,0"
-                 Watermark="Search mods, modpacks, shaders..." KeyDown="OnQueryKeyDown" />
+                 Watermark="{loc:Tr Mods_SearchWatermark}" KeyDown="OnQueryKeyDown" />
         <Button x:Name="SearchButton" Grid.Column="2" Classes="primary" Click="OnSearchClick">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Path Data="{StaticResource IconSearch}" Width="14" Height="14" Stretch="Uniform"
                   Stroke="{DynamicResource OnAccentBrush}" StrokeThickness="2"
                   StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
-            <TextBlock Text="Search" Foreground="{DynamicResource OnAccentBrush}"
+            <TextBlock Text="{loc:Tr Mods_Search}" Foreground="{DynamicResource OnAccentBrush}"
                        FontWeight="{DynamicResource FontWeightStrong}" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
@@ -28,10 +29,10 @@
 
       <Border Grid.Row="1" Classes="segmented" HorizontalAlignment="Left" Margin="0,12,0,0">
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button x:Name="SegKindMod" Content="Mods" Classes="seg" Click="OnKindClick" />
-          <Button x:Name="SegKindModpack" Content="Modpacks" Classes="seg" Click="OnKindClick" />
-          <Button x:Name="SegKindShader" Content="Shaders" Classes="seg" Click="OnKindClick" />
-          <Button x:Name="SegKindPack" Content="Resource packs" Classes="seg" Click="OnKindClick" />
+          <Button x:Name="SegKindMod" Content="{loc:Tr Mods_KindMods}" Classes="seg" Click="OnKindClick" />
+          <Button x:Name="SegKindModpack" Content="{loc:Tr Mods_KindModpacks}" Classes="seg" Click="OnKindClick" />
+          <Button x:Name="SegKindShader" Content="{loc:Tr Mods_KindShaders}" Classes="seg" Click="OnKindClick" />
+          <Button x:Name="SegKindPack" Content="{loc:Tr Mods_KindPacks}" Classes="seg" Click="OnKindClick" />
         </StackPanel>
       </Border>
 
@@ -43,7 +44,7 @@
             <DataTemplate>
               <Border Classes="row" Padding="12">
                 <Grid ColumnDefinitions="*,Auto">
-                  <Button Classes="link" Click="OnOpenDetailClick" ToolTip.Tip="Open the mod details">
+                  <Button Classes="link" Click="OnOpenDetailClick" ToolTip.Tip="{loc:Tr Mods_OpenDetails}">
                     <Grid ColumnDefinitions="Auto,*">
                       <Border Width="44" Height="44" CornerRadius="{DynamicResource RadiusSm}"
                               Background="{DynamicResource SurfaceRaisedBrush}"
@@ -69,7 +70,7 @@
                       </StackPanel>
                     </Grid>
                   </Button>
-                  <Button Grid.Column="1" Content="Install" Classes="secondary" Click="OnInstallClick"
+                  <Button Grid.Column="1" Content="{loc:Tr Mods_Install}" Classes="secondary" Click="OnInstallClick"
                           VerticalAlignment="Center" Margin="8,0,0,0" />
                 </Grid>
               </Border>
@@ -80,7 +81,7 @@
 
       <Border Grid.Row="4" Classes="panel" Margin="0,16,0,0" Padding="16">
         <StackPanel Spacing="10">
-          <TextBlock x:Name="InstalledTitle" Text="INSTALLED" Classes="section" />
+          <TextBlock x:Name="InstalledTitle" Text="{loc:Tr Mods_Installed}" Classes="section" />
           <ScrollViewer MaxHeight="200">
             <ItemsControl x:Name="Installed">
               <ItemsControl.ItemTemplate>
@@ -98,7 +99,7 @@
                         <TextBlock Text="{Binding Name}" FontWeight="{DynamicResource FontWeightStrong}" />
                         <TextBlock Text="{Binding Detail}" Classes="label" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
-                      <Button Grid.Column="2" Content="Remove" Classes="danger" VerticalAlignment="Center"
+                      <Button Grid.Column="2" Content="{loc:Tr Mods_Remove}" Classes="danger" VerticalAlignment="Center"
                               Click="OnRemoveClick" />
                     </Grid>
                   </Border>
@@ -119,7 +120,7 @@
             <Path Data="{StaticResource IconChevronLeft}" Width="16" Height="16" Stretch="Uniform"
                   Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
                   StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
-            <TextBlock Text="Back" Classes="muted" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Tr Mods_Back}" Classes="muted" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
 
@@ -150,11 +151,11 @@
 
       <ScrollViewer Grid.Row="1">
         <StackPanel Spacing="10">
-          <TextBlock Text="DESCRIPTION" Classes="section" />
+          <TextBlock Text="{loc:Tr Mods_Description}" Classes="section" />
           <TextBlock x:Name="DetailDescription" Classes="label" TextWrapping="Wrap" />
 
           <TextBlock x:Name="DetailFilesHint" Classes="section" Margin="0,12,0,0" />
-          <TextBlock x:Name="DetailNoFiles" Classes="label" Text="No published file." IsVisible="False" />
+          <TextBlock x:Name="DetailNoFiles" Classes="label" Text="{loc:Tr Mods_NoFile}" IsVisible="False" />
           <ItemsControl x:Name="DetailFiles">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
@@ -162,7 +163,7 @@
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding DisplayLine}" VerticalAlignment="Center"
                                TextWrapping="Wrap" Margin="0,0,12,0" />
-                    <Button Grid.Column="1" Content="Install" Classes="secondary" VerticalAlignment="Center"
+                    <Button Grid.Column="1" Content="{loc:Tr Mods_Install}" Classes="secondary" VerticalAlignment="Center"
                             Click="OnDetailInstallClick" />
                   </Grid>
                 </Border>

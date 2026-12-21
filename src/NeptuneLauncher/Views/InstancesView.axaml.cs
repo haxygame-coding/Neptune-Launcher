@@ -30,7 +30,7 @@ public partial class InstancesView : UserControl, IView
         _instances.Clear();
         foreach (var instance in instances) _instances.Add(instance);
 
-        CountText.Text = $"{instances.Count} instance(s)";
+        CountText.Text = Loc.F("Inst_Count", instances.Count);
         EmptyBox.IsVisible = instances.Count == 0;
 
         if (_detailId is not null)
@@ -91,7 +91,7 @@ public partial class InstancesView : UserControl, IView
 
         if (request is null) return;
 
-        _shell.SetStatus($"Creating {request.Name}");
+        _shell.SetStatus(Loc.F("Inst_Creating", request.Name));
 
         try
         {
@@ -104,7 +104,7 @@ public partial class InstancesView : UserControl, IView
             _detailId = null;
             _shell.State.SelectedInstanceId = instance.Id;
             _shell.ReloadAll();
-            _shell.SetStatus($"Created {instance.Name}");
+            _shell.SetStatus(Loc.F("Inst_Created", instance.Name));
         }
         catch (Exception error)
         {

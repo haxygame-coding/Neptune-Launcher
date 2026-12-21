@@ -34,7 +34,10 @@ public partial class HomeView : UserControl, IView
             .Split('+')[0];
 
         ShowNotes();
-        DevWarningText.Text = $"Neptune Launcher {_version} is a work in progress and has not been fully tested. Crashes, broken launches, corrupted instances or data loss can happen. Keep a backup of your instances and data folder before you use it.";
+        DevWarningBanner.IsVisible = LauncherContent.ShowDevelopmentWarning;
+        DevWarningTitle.Text = Loc.T("DevWarning_Title");
+        DevWarningHeadline.Text = Loc.T("DevWarning_Headline");
+        DevWarningText.Text = Loc.F("DevWarning_Text", _version);
 
         var running = _shell.State.Launcher.IsRunning || _shell.State.Launcher.IsLaunching;
 
@@ -102,10 +105,10 @@ public partial class HomeView : UserControl, IView
         var notes = ReleaseNotes.For(_version);
         var seen = string.Equals(_shell.State.Settings.Current.NotesSeenVersion, _version, StringComparison.OrdinalIgnoreCase);
 
-        NotesBanner.IsVisible = notes is not null && !seen;
+        NotesBanner.IsVisible = LauncherContent.ShowReleaseNotes && notes is not null && !seen;
         if (notes is null) return;
 
-        NotesTitle.Text = $"What's new in {notes.Version}";
+        NotesTitle.Text = Loc.F("Home_WhatsNewIn", notes.Version);
         NotesHeadline.Text = notes.Headline;
         NotesList.ItemsSource = notes.Items;
     }
@@ -147,7 +150,7 @@ public partial class HomeView : UserControl, IView
         if (instance is null)
         {
             _shell.ReloadAll();
-            _shell.SetStatus("That instance no longer exists", true);
+            _shell.SetStatus(Loc.T("Home_InstanceGone"), true);
             return;
         }
 
@@ -165,7 +168,7 @@ public partial class HomeView : UserControl, IView
         if (instance is null)
         {
             _shell.ReloadAll();
-            _shell.SetStatus("The instance of that server no longer exists", true);
+            _shell.SetStatus(Loc.T("Home_ServerInstanceGone"), true);
             return;
         }
 

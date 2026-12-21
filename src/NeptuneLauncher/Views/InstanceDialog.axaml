@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Neptune"
         x:Class="Neptune.Views.InstanceDialog"
-        Title="New instance"
+        Title="{loc:Tr Dlg_NewInstance}"
         Width="480" Height="460"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
@@ -11,41 +12,41 @@
 
     <StackPanel Grid.Row="0" Spacing="16">
 
-      <TextBlock Text="New instance" Classes="heading" />
+      <TextBlock Text="{loc:Tr Dlg_NewInstance}" Classes="heading" />
 
       <StackPanel Spacing="6">
-        <TextBlock Text="Name" Classes="label" />
+        <TextBlock Text="{loc:Tr Dlg_Name}" Classes="label" />
         <TextBox x:Name="NameBox" Watermark="Skyblock" />
       </StackPanel>
 
       <StackPanel Spacing="6">
-        <TextBlock Text="Template (optional)" Classes="label" />
+        <TextBlock Text="{loc:Tr Dlg_TemplateOptional}" Classes="label" />
         <ComboBox x:Name="TemplateBox" HorizontalAlignment="Stretch" SelectionChanged="OnTemplateChanged" />
       </StackPanel>
 
       <Grid ColumnDefinitions="*,12,*">
         <StackPanel Spacing="6">
-          <TextBlock Text="Minecraft version" Classes="label" />
+          <TextBlock Text="{loc:Tr Dlg_McVersion}" Classes="label" />
           <ComboBox x:Name="VersionBox" HorizontalAlignment="Stretch" SelectionChanged="OnVersionChanged" />
         </StackPanel>
         <StackPanel Grid.Column="2" Spacing="6">
-          <TextBlock Text="Loader" Classes="label" />
+          <TextBlock Text="{loc:Tr Dlg_Loader}" Classes="label" />
           <ComboBox x:Name="LoaderBox" HorizontalAlignment="Stretch" SelectionChanged="OnVersionChanged" />
         </StackPanel>
       </Grid>
 
       <StackPanel Spacing="6" x:Name="LoaderVersionPanel" IsVisible="False">
-        <TextBlock Text="Loader version" Classes="label" />
+        <TextBlock Text="{loc:Tr Dlg_LoaderVersion}" Classes="label" />
         <ComboBox x:Name="LoaderVersionBox" HorizontalAlignment="Stretch" />
       </StackPanel>
 
-      <TextBlock x:Name="HintText" Classes="label" Text="Loading the version list..." TextWrapping="Wrap" />
+      <TextBlock x:Name="HintText" Classes="label" Text="{loc:Tr Dlg_LoadingVersions}" TextWrapping="Wrap" />
 
     </StackPanel>
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Content="Cancel" Classes="secondary" Click="OnCancelClick" />
-      <Button x:Name="CreateButton" Content="Create" Classes="primary" Click="OnCreateClick" IsEnabled="False" />
+      <Button Content="{loc:Tr Dlg_Cancel}" Classes="secondary" Click="OnCancelClick" />
+      <Button x:Name="CreateButton" Content="{loc:Tr Dlg_Create}" Classes="primary" Click="OnCreateClick" IsEnabled="False" />
     </StackPanel>
 
   </Grid>

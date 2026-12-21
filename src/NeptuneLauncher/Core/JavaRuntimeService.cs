@@ -26,13 +26,13 @@ public sealed class JavaRuntimeInfo
 
     public string Title => $"Java {Major?.ToString() ?? "?"}";
 
-    public string VersionLabel => string.IsNullOrEmpty(FullVersion) ? "Unknown version" : FullVersion;
+    public string VersionLabel => string.IsNullOrEmpty(FullVersion) ? Loc.T("Model_UnknownVersion") : FullVersion;
 
     public string MetaLine => string.Join(" · ", new[] { Vendor, Architecture }.Where(part => part.Length > 0));
 
-    public string OriginLabel => IsPortable ? "Portable Neptune" : "System";
+    public string OriginLabel => IsPortable ? Loc.T("Model_PortableNeptune") : Loc.T("Model_System");
 
-    public string StateLabel => IsValid ? "Valid" : "Corrupt";
+    public string StateLabel => IsValid ? Loc.T("Model_Valid") : Loc.T("Model_Corrupt");
 
     public bool IsCorrupt => !IsValid;
 }
@@ -636,9 +636,10 @@ public sealed class JavaRuntimeService : IJavaRuntimeService
     private static string Describe(Instance instance, int? required, string path, int? major, string origin)
     {
         var mc = string.IsNullOrEmpty(instance.McVersion) ? instance.Name : instance.McVersion;
+        var originText = origin == "System" ? Loc.T("Model_System") : origin;
         return required is { } need
-            ? $"MC {mc} requires Java {need} → {path} ({origin}, detected Java {major?.ToString() ?? "?"})"
-            : $"Minecraft {mc} Java requirement unknown → {path} ({origin}, detected Java {major?.ToString() ?? "?"})";
+            ? $"MC {mc} requires Java {need} → {path} ({originText}, detected Java {major?.ToString() ?? "?"})"
+            : $"Minecraft {mc} Java requirement unknown → {path} ({originText}, detected Java {major?.ToString() ?? "?"})";
     }
 
     private static bool PathsEqual(string left, string right) =>

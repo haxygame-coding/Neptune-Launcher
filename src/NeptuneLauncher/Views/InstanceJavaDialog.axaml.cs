@@ -20,13 +20,13 @@ public partial class InstanceJavaDialog : Window
         var required = LauncherService.RequiredJava(instance.McVersion, null);
         _detected = settings.DetectJava(required);
 
-        TitleText.Text = $"Java for {instance.Name}";
+        TitleText.Text = Loc.F("Dlg_JavaFor", instance.Name);
         PathBox.Text = instance.JavaPath ?? "";
 
         var detectedMajor = SettingsStore.MajorVersion(_detected);
         var label = required is null
-            ? $"Detected for {instance.McVersion}: {_detected}"
-            : $"Detected for {instance.McVersion} (needs Java {required}): {_detected}";
+            ? Loc.F("Dlg_DetectedFor", instance.McVersion, _detected)
+            : Loc.F("Dlg_DetectedForNeeds", instance.McVersion, required, _detected);
         DetectedText.Text = detectedMajor is null ? label : $"{label} (Java {detectedMajor})";
     }
 

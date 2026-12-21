@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Neptune"
              x:Class="Neptune.Views.AccountsView">
 
   <StackPanel Spacing="16">
@@ -7,21 +8,21 @@
     <Grid ColumnDefinitions="*,16,*">
       <Border Classes="panel">
         <StackPanel Spacing="12">
-          <TextBlock Text="Offline account" Classes="subtitle" />
+          <TextBlock Text="{loc:Tr Acc_Offline}" Classes="subtitle" />
           <TextBlock Classes="label" TextWrapping="Wrap"
-                     Text="Works on servers that run in offline mode. The name is usually taken on public servers." />
+                     Text="{loc:Tr Acc_OfflineHint}" />
           <Grid ColumnDefinitions="*,8,Auto">
-            <TextBox x:Name="OfflineNameBox" Watermark="Player name" />
-            <Button Grid.Column="2" Content="Add offline account" Classes="secondary" Click="OnAddOfflineClick" />
+            <TextBox x:Name="OfflineNameBox" Watermark="{loc:Tr Acc_PlayerName}" />
+            <Button Grid.Column="2" Content="{loc:Tr Acc_AddOffline}" Classes="secondary" Click="OnAddOfflineClick" />
           </Grid>
         </StackPanel>
       </Border>
 
       <Border Grid.Column="2" Classes="panel">
         <StackPanel Spacing="12">
-          <TextBlock Text="Microsoft account" Classes="subtitle" />
+          <TextBlock Text="{loc:Tr Acc_Microsoft}" Classes="subtitle" />
           <TextBlock x:Name="MicrosoftHint" Classes="label" TextWrapping="Wrap"
-                     Text="Needed for online play. Signing in opens a Microsoft page and copies the code for you." />
+                     Text="{loc:Tr Acc_MicrosoftHint}" />
           <StackPanel x:Name="DevicePanel" Spacing="8" IsVisible="False">
             <TextBlock x:Name="DeviceText" Classes="label" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -29,15 +30,15 @@
                 <TextBlock x:Name="DeviceCodeText" Classes="mono" FontSize="{DynamicResource FontSizeHeading}"
                            FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
               </Border>
-              <Button Content="Copy code" Classes="secondary" Click="OnCopyCodeClick" VerticalAlignment="Center" />
+              <Button Content="{loc:Tr Acc_CopyCode}" Classes="secondary" Click="OnCopyCodeClick" VerticalAlignment="Center" />
             </StackPanel>
             <TextBlock x:Name="DeviceHint" Classes="label" TextWrapping="Wrap" IsVisible="False" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Content="Open the page again" Classes="secondary" Click="OnOpenDevicePageClick" />
-              <Button Content="Cancel" Classes="ghost" Click="OnCancelLoginClick" />
+              <Button Content="{loc:Tr Acc_OpenPageAgain}" Classes="secondary" Click="OnOpenDevicePageClick" />
+              <Button Content="{loc:Tr Acc_Cancel}" Classes="ghost" Click="OnCancelLoginClick" />
             </StackPanel>
           </StackPanel>
-          <Button x:Name="MicrosoftButton" Content="Sign in with Microsoft" Classes="secondary"
+          <Button x:Name="MicrosoftButton" Content="{loc:Tr Acc_SignIn}" Classes="secondary"
                   HorizontalAlignment="Left" Click="OnMicrosoftClick" />
         </StackPanel>
       </Border>
@@ -45,7 +46,7 @@
 
     <Border Classes="panel">
       <StackPanel Spacing="12">
-        <TextBlock Text="Your accounts" Classes="subtitle" />
+        <TextBlock Text="{loc:Tr Acc_YourAccounts}" Classes="subtitle" />
         <ItemsControl x:Name="List">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
@@ -60,8 +61,8 @@
                     </StackPanel>
                     <TextBlock Text="{Binding Uuid}" Classes="mono" />
                   </StackPanel>
-                  <Button Grid.Column="1" Content="Use" Classes="secondary" Click="OnUseClick" VerticalAlignment="Center" />
-                  <Button Grid.Column="3" Content="Remove" Classes="danger" Click="OnRemoveClick" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="{loc:Tr Acc_Use}" Classes="secondary" Click="OnUseClick" VerticalAlignment="Center" />
+                  <Button Grid.Column="3" Content="{loc:Tr Acc_Remove}" Classes="danger" Click="OnRemoveClick" VerticalAlignment="Center" />
                 </Grid>
               </Border>
             </DataTemplate>

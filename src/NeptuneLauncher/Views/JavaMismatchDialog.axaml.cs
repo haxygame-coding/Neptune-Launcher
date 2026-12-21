@@ -14,17 +14,17 @@ public partial class JavaMismatchDialog : Window
     {
         InitializeComponent();
         TitleText.Text = choice.Major is null
-            ? "Could not read the Java version"
-            : $"Java {choice.Major} is not the Java Minecraft {instance.McVersion} targets";
+            ? Loc.T("Dlg_JavaUnreadable")
+            : Loc.F("Dlg_JavaNotTarget", choice.Major, instance.McVersion);
         DetailText.Text = warning;
 
         if (canDownload && choice.Required is { } required)
         {
-            DownloadButton.Content = $"Download Java {required}";
+            DownloadButton.Content = Loc.F("Dlg_DownloadJavaN", required);
             DownloadButton.IsVisible = true;
             LaunchButton.Classes.Set("primary", false);
             LaunchButton.Classes.Set("secondary", true);
-            ExtraText.Text = $"Minecraft {instance.McVersion} needs Java {required}. Neptune can download the portable Temurin JRE into java/{required} with checksum verification. You can also still start the game and see what happens.";
+            ExtraText.Text = Loc.F("Dlg_JavaNeeded", instance.McVersion, required);
         }
     }
 

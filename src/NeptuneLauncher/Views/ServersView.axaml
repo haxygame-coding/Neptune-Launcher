@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Neptune"
              x:Class="Neptune.Views.ServersView">
 
   <Grid RowDefinitions="Auto,*,Auto">
@@ -10,12 +11,12 @@
           <Path Data="{StaticResource IconPlus}" Width="14" Height="14" Stretch="Uniform"
                 Stroke="{DynamicResource OnAccentBrush}" StrokeThickness="2"
                 StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
-          <TextBlock Text="Add server" Foreground="{DynamicResource OnAccentBrush}"
+          <TextBlock Text="{loc:Tr Srv_Add}" Foreground="{DynamicResource OnAccentBrush}"
                      FontWeight="{DynamicResource FontWeightStrong}" VerticalAlignment="Center" />
         </StackPanel>
       </Button>
       <TextBlock x:Name="HintText" Grid.Column="1" Classes="label" Margin="14,0" VerticalAlignment="Center" />
-      <Button Grid.Column="2" x:Name="SaveButton" Classes="secondary" Content="Save list" Click="OnSaveClick" />
+      <Button Grid.Column="2" x:Name="SaveButton" Classes="secondary" Content="{loc:Tr Srv_SaveList}" Click="OnSaveClick" />
     </Grid>
 
     <ScrollViewer Grid.Row="1">
@@ -24,7 +25,7 @@
           <DataTemplate>
             <Border Classes="row" Padding="12,10">
               <Grid ColumnDefinitions="170,8,*,8,Auto,8,Auto">
-                <TextBox Text="{Binding Name, Mode=TwoWay}" Watermark="Name" />
+                <TextBox Text="{Binding Name, Mode=TwoWay}" Watermark="{loc:Tr Srv_Name}" />
                 <TextBox Grid.Column="2" Text="{Binding Ip, Mode=TwoWay}" Watermark="play.example.net" />
                 <Border Grid.Column="4" Classes="badge" VerticalAlignment="Center">
                   <TextBlock Text="{Binding InstanceName}" />
@@ -34,10 +35,10 @@
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <Path Data="{StaticResource IconPlay}" Width="10" Height="10" Stretch="Uniform"
                             Fill="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                      <TextBlock Text="Play" VerticalAlignment="Center" />
+                      <TextBlock Text="{loc:Tr Srv_Play}" VerticalAlignment="Center" />
                     </StackPanel>
                   </Button>
-                  <Button Content="Remove" Classes="danger" Click="OnRemoveClick" />
+                  <Button Content="{loc:Tr Srv_Remove}" Classes="danger" Click="OnRemoveClick" />
                 </StackPanel>
               </Grid>
             </Border>
@@ -48,7 +49,7 @@
 
     <TextBlock Grid.Row="2" x:Name="FootText" Classes="label" Margin="0,10,0,0"
                TextWrapping="Wrap"
-               Text="Every server belongs to one instance. Play writes its servers.dat and starts the game straight into it." />
+               Text="{loc:Tr Srv_Foot}" />
 
   </Grid>
 </UserControl>

@@ -54,7 +54,7 @@ public sealed class AccountStore
         var trimmed = name.Trim();
         if (trimmed.Length < 3 || trimmed.Length > 16 || !trimmed.All(ch => char.IsLetterOrDigit(ch) || ch == '_'))
         {
-            throw new InvalidOperationException("Account name must be 3-16 characters: letters, numbers or underscore, with no spaces.");
+            throw new InvalidOperationException(Loc.T("Core_AccountNameInvalid"));
         }
 
         var existing = Accounts.FirstOrDefault(account =>

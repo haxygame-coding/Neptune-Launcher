@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Neptune"
         x:Class="Neptune.Views.AddServerDialog"
-        Title="Add server"
+        Title="{loc:Tr Dlg_AddServer}"
         Width="470" Height="370"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
@@ -10,20 +11,20 @@
   <Grid RowDefinitions="*,Auto" Margin="24">
 
     <StackPanel Spacing="16">
-      <TextBlock Text="Add server" Classes="heading" />
+      <TextBlock Text="{loc:Tr Dlg_AddServer}" Classes="heading" />
 
       <StackPanel Spacing="6">
-        <TextBlock Text="Name (optional)" Classes="label" />
-        <TextBox x:Name="NameBox" Watermark="Survival" />
+        <TextBlock Text="{loc:Tr Dlg_AddServerName}" Classes="label" />
+        <TextBox x:Name="NameBox" Watermark="{loc:Tr Dlg_AddServerWatermark}" />
       </StackPanel>
 
       <StackPanel Spacing="6">
-        <TextBlock Text="Address" Classes="label" />
+        <TextBlock Text="{loc:Tr Dlg_Address}" Classes="label" />
         <TextBox x:Name="AddressBox" Watermark="play.example.net or 192.168.1.60:25567" />
       </StackPanel>
 
       <StackPanel Spacing="6">
-        <TextBlock Text="Instance" Classes="label" />
+        <TextBlock Text="{loc:Tr Dlg_Instance}" Classes="label" />
         <ComboBox x:Name="InstanceBox" HorizontalAlignment="Stretch" />
       </StackPanel>
 
@@ -31,8 +32,8 @@
     </StackPanel>
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Content="Cancel" Classes="secondary" Click="OnCancelClick" />
-      <Button Content="Add server" Classes="primary" Click="OnAddClick" />
+      <Button Content="{loc:Tr Dlg_Cancel}" Classes="secondary" Click="OnCancelClick" />
+      <Button Content="{loc:Tr Dlg_AddServer}" Classes="primary" Click="OnAddClick" />
     </StackPanel>
 
   </Grid>

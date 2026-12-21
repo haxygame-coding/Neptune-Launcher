@@ -43,7 +43,7 @@ public partial class ServersView : UserControl, IView
         var instances = _shell.State.InstanceList.Count;
         AddButton.IsEnabled = instances > 0;
         SaveButton.IsEnabled = instances > 0;
-        HintText.Text = instances == 0 ? "Create an instance first." : $"{_rows.Count} server(s)";
+        HintText.Text = instances == 0 ? Loc.T("Srv_CreateFirst") : Loc.F("Srv_Count", _rows.Count);
     }
 
     /// <summary>Writes every instance list; an instance with no row left gets an empty list.</summary>
@@ -78,7 +78,7 @@ public partial class ServersView : UserControl, IView
         var instance = _shell.State.InstanceList.FirstOrDefault(candidate => candidate.Id == request.InstanceId);
         if (instance is null)
         {
-            _shell.SetStatus("That instance no longer exists", true);
+            _shell.SetStatus(Loc.T("Srv_InstanceGone"), true);
             return;
         }
 
@@ -94,7 +94,7 @@ public partial class ServersView : UserControl, IView
         {
             SaveAll();
             UpdateHint();
-            _shell.SetStatus($"Server {(request.Name.Length > 0 ? request.Name : request.Ip)} added to {instance.Name}");
+            _shell.SetStatus(Loc.F("Srv_Added", request.Name.Length > 0 ? request.Name : request.Ip, instance.Name));
         }
         catch (Exception error)
         {
@@ -109,14 +109,14 @@ public partial class ServersView : UserControl, IView
         var address = row.Ip.Trim();
         if (address.Length == 0)
         {
-            _shell.SetStatus("Fill in the server address first", true);
+            _shell.SetStatus(Loc.T("Srv_FillAddress"), true);
             return;
         }
 
         var instance = _shell.State.InstanceList.FirstOrDefault(candidate => candidate.Id == row.InstanceId);
         if (instance is null)
         {
-            _shell.SetStatus("The instance of that server no longer exists", true);
+            _shell.SetStatus(Loc.T("Srv_InstanceGone2"), true);
             return;
         }
 
@@ -143,9 +143,9 @@ public partial class ServersView : UserControl, IView
 
         var name = row.Name.Length > 0 ? row.Name : row.Ip;
         var confirm = new ConfirmDialog(
-            "Remove server",
-            $"Remove {name} from {row.InstanceName}? The list is saved right away.",
-            "Remove");
+            Loc.T("Srv_RemoveTitle"),
+            Loc.F("Srv_RemoveMsg", name, row.InstanceName),
+            Loc.T("Srv_RemoveBtn"));
         if (!await confirm.ShowDialog<bool>(_shell)) return;
 
         _rows.Remove(row);
@@ -153,7 +153,7 @@ public partial class ServersView : UserControl, IView
         {
             SaveAll();
             UpdateHint();
-            _shell.SetStatus($"{name} removed");
+            _shell.SetStatus(Loc.F("Srv_Removed", name));
         }
         catch (Exception error)
         {
@@ -166,7 +166,7 @@ public partial class ServersView : UserControl, IView
         try
         {
             SaveAll();
-            _shell.SetStatus($"{_rows.Count} server(s) saved to servers.dat");
+            _shell.SetStatus(Loc.F("Srv_Saved", _rows.Count));
         }
         catch (Exception error)
         {

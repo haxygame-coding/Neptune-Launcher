@@ -1,19 +1,20 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Neptune"
              x:Class="Neptune.Views.TemplatesView">
 
   <Grid RowDefinitions="Auto,Auto,*">
 
     <Border Grid.Row="0" Classes="panel" Margin="0,0,0,16">
       <StackPanel Spacing="12">
-        <TextBlock Text="New template" Classes="heading" />
+        <TextBlock Text="{loc:Tr Tpl_New}" Classes="heading" />
         <TextBlock Classes="label" TextWrapping="Wrap"
-                   Text="The template keeps the mods, resource packs and shaders already in the instance. Pick it when you create a new instance." />
+                   Text="{loc:Tr Tpl_Hint}" />
         <Grid ColumnDefinitions="200,8,180,8,*,8,Auto">
           <ComboBox x:Name="InstanceBox" HorizontalAlignment="Stretch" />
-          <TextBox Grid.Column="2" x:Name="NameBox" Watermark="Template name" />
-          <TextBox Grid.Column="4" x:Name="DescriptionBox" Watermark="What is it for" />
-          <Button Grid.Column="6" Content="Save template" Classes="primary" Click="OnCreateClick" />
+          <TextBox Grid.Column="2" x:Name="NameBox" Watermark="{loc:Tr Tpl_Name}" />
+          <TextBox Grid.Column="4" x:Name="DescriptionBox" Watermark="{loc:Tr Tpl_Desc}" />
+          <Button Grid.Column="6" Content="{loc:Tr Tpl_Save}" Classes="primary" Click="OnCreateClick" />
         </Grid>
       </StackPanel>
     </Border>
@@ -31,7 +32,7 @@
                   <TextBlock Text="{Binding Summary}" Classes="label" />
                   <TextBlock Text="{Binding Description}" Classes="label" TextWrapping="Wrap" />
                 </StackPanel>
-                <Button Grid.Column="1" Content="Delete" Classes="danger" VerticalAlignment="Center"
+                <Button Grid.Column="1" Content="{loc:Tr Tpl_Delete}" Classes="danger" VerticalAlignment="Center"
                         Click="OnDeleteClick" Margin="12,0,0,0" />
               </Grid>
             </Border>

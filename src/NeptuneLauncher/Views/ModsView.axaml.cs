@@ -53,7 +53,7 @@ public partial class ModsView : UserControl, IView
         var instance = Instance;
         if (instance is null && _kind != ModKind.Modpack)
         {
-            HintText.Text = "Create an instance first, then search.";
+            HintText.Text = Loc.T("Mods_CreateFirst");
             SearchButton.IsEnabled = false;
             return;
         }
@@ -61,35 +61,35 @@ public partial class ModsView : UserControl, IView
         if (BlockedForVanilla(instance))
         {
             SearchButton.IsEnabled = false;
-            HintText.Text = "Vanilla instances cannot take mods. Pick a Fabric, Forge or NeoForge instance, or search resource packs, shaders and modpacks.";
+            HintText.Text = Loc.T("Mods_VanillaBlocked");
             return;
         }
 
         SearchButton.IsEnabled = true;
         if (_kind == ModKind.Modpack)
         {
-            HintText.Text = "Search modpacks. Installing one creates a new instance.";
+            HintText.Text = Loc.T("Mods_ModpackHint");
             return;
         }
 
         var label = KindLabel(_kind);
-        HintText.Text = $"Searching {label} for {instance!.McVersion} ({instance.LoaderLine}). CurseForge needs an API key in Settings.";
+        HintText.Text = Loc.F("Mods_SearchHint", label, instance!.McVersion, instance.LoaderLine);
     }
 
-    private static string KindLabel(ModKind kind) => kind switch
+    private static string KindLabel(ModKind kind) => Loc.T(kind switch
     {
-        ModKind.Modpack => "modpacks",
-        ModKind.Shader => "shaders",
-        ModKind.ResourcePack => "resource packs",
-        _ => "mods"
-    };
+        ModKind.Modpack => "Mods_KindLabel_Modpacks",
+        ModKind.Shader => "Mods_KindLabel_Shaders",
+        ModKind.ResourcePack => "Mods_KindLabel_Packs",
+        _ => "Mods_KindLabel_Mods"
+    });
 
     public void Activate()
     {
         var instance = Instance;
         if (instance is null)
         {
-            InstalledTitle.Text = "INSTALLED";
+            InstalledTitle.Text = Loc.T("Mods_Installed");
             _installed.Clear();
             _lastInstanceId = null;
             if (_detailResult is not null) CloseDetail();
@@ -108,7 +108,7 @@ public partial class ModsView : UserControl, IView
         var sameInstance = _detailInstanceId is null && instance.Id == _lastInstanceId;
         _lastInstanceId = instance.Id;
 
-        InstalledTitle.Text = $"INSTALLED IN {instance.Name.ToUpperInvariant()}";
+        InstalledTitle.Text = Loc.F("Mods_InstalledIn", instance.Name.ToUpperInvariant());
         _installed.Clear();
         var modsDir = _shell.State.Instances.ModsDir(instance.Id);
         foreach (var mod in instance.Mods)
@@ -205,7 +205,7 @@ public partial class ModsView : UserControl, IView
         var generation = ++_searchGeneration;
         _recommendedKey = null;
         SearchButton.IsEnabled = false;
-        _shell.SetStatus("Searching...");
+        _shell.SetStatus(Loc.T("Mods_Searching"));
 
         try
         {
@@ -219,12 +219,12 @@ public partial class ModsView : UserControl, IView
 
             _results.Clear();
             foreach (var result in results) _results.Add(result);
-            _shell.SetStatus($"{results.Count} result(s)");
+            _shell.SetStatus(Loc.F("Mods_Results", results.Count));
             HintText.Text = results.Count == 0
-                ? "No result. Check the name, the version or the loader."
+                ? Loc.T("Mods_NoResult")
                 : instance is not null
-                    ? $"{results.Count} result(s) for {instance.McVersion} ({instance.LoaderLine})."
-                    : $"{results.Count} modpack(s). Installing one creates a new instance.";
+                    ? Loc.F("Mods_ResultsFor", results.Count, instance.McVersion, instance.LoaderLine)
+                    : Loc.F("Mods_ModpacksFound", results.Count);
         }
         catch (Exception error)
         {
@@ -252,10 +252,10 @@ public partial class ModsView : UserControl, IView
         var generation = ++_searchGeneration;
         var label = KindLabel(_kind);
         SearchButton.IsEnabled = false;
-        _shell.SetStatus($"Loading recommended {label}...");
+        _shell.SetStatus(Loc.F("Mods_LoadingRec", label));
         HintText.Text = instance is not null
-            ? $"Recommended {label} for {instance.McVersion} ({instance.LoaderLine})."
-            : $"Recommended {label}. Installing one creates a new instance.";
+            ? Loc.F("Mods_RecFor", label, instance.McVersion, instance.LoaderLine)
+            : Loc.F("Mods_RecModpack", label);
 
         try
         {
@@ -270,19 +270,19 @@ public partial class ModsView : UserControl, IView
 
             _results.Clear();
             foreach (var result in results) _results.Add(result);
-            _shell.SetStatus($"{results.Count} recommended {label}");
+            _shell.SetStatus(Loc.F("Mods_RecCount", results.Count, label));
             HintText.Text = results.Count == 0
-                ? $"No recommended {label}. Type a name to search."
+                ? Loc.F("Mods_NoRec", label)
                 : instance is not null
-                    ? $"Recommended {label} for {instance.McVersion} ({instance.LoaderLine})."
-                    : $"Recommended {label}. Installing one creates a new instance.";
+                    ? Loc.F("Mods_RecFor", label, instance.McVersion, instance.LoaderLine)
+                    : Loc.F("Mods_RecModpack", label);
         }
         catch (Exception error)
         {
             if (generation != _searchGeneration) return;
             _recommendedKey = null;
             _shell.SetStatus(error.Message, true);
-            HintText.Text = $"Could not load recommendations: {error.Message}";
+            HintText.Text = Loc.F("Mods_RecFailed", error.Message);
         }
         finally
         {
@@ -309,8 +309,8 @@ public partial class ModsView : UserControl, IView
         DetailSummary.Text = result.Summary;
         DetailSideText.Text = result.SideLine;
         DetailSideBorder.IsVisible = result.HasSide;
-        DetailDescription.Text = "Loading the description...";
-        DetailFilesHint.Text = "VERSIONS";
+        DetailDescription.Text = Loc.T("Mods_LoadingDesc");
+        DetailFilesHint.Text = Loc.T("Mods_Versions");
         DetailNoFiles.IsVisible = false;
         _detailFiles.Clear();
 
@@ -323,7 +323,7 @@ public partial class ModsView : UserControl, IView
                 ? details.Description
                 : details.Summary.Length > 0
                     ? details.Summary
-                    : "No description.";
+                    : Loc.T("Mods_NoDesc");
 
             if (!result.HasSide && details.HasSide)
             {
@@ -334,7 +334,7 @@ public partial class ModsView : UserControl, IView
             List<ModFile> files;
             if (result.Kind == ModKind.Modpack)
             {
-                DetailFilesHint.Text = "PUBLISHED VERSIONS · INSTALLING ONE CREATES A NEW INSTANCE";
+                DetailFilesHint.Text = Loc.T("Mods_PublishedVersions");
                 files = await _shell.State.Mods.AllFilesAsync(result.Source, result.ProjectId);
                 if (generation != _detailGeneration) return;
             }
@@ -345,11 +345,11 @@ public partial class ModsView : UserControl, IView
 
                 if (files.Count > 0)
                 {
-                    DetailFilesHint.Text = $"VERSIONS FOR {instance.McVersion.ToUpperInvariant()} · {instance.LoaderLine.ToUpperInvariant()}";
+                    DetailFilesHint.Text = Loc.F("Mods_VersionsFor", instance.McVersion.ToUpperInvariant(), instance.LoaderLine.ToUpperInvariant());
                 }
                 else
                 {
-                    DetailFilesHint.Text = "NO VERSION MATCHES THIS INSTANCE · ALL PUBLISHED VERSIONS";
+                    DetailFilesHint.Text = Loc.T("Mods_NoMatch");
                     files = await _shell.State.Mods.AllFilesAsync(result.Source, result.ProjectId);
                     if (generation != _detailGeneration) return;
                 }
@@ -362,7 +362,7 @@ public partial class ModsView : UserControl, IView
         catch (Exception error)
         {
             if (generation != _detailGeneration) return;
-            DetailDescription.Text = $"Could not load the details: {error.Message}";
+            DetailDescription.Text = Loc.F("Mods_DetailsFailed", error.Message);
         }
     }
 
@@ -399,7 +399,7 @@ public partial class ModsView : UserControl, IView
 
         if (instance is null) return;
 
-        _shell.SetStatus($"Looking for a version of {result.Name}...");
+        _shell.SetStatus(Loc.F("Mods_Looking", result.Name));
 
         try
         {
@@ -410,17 +410,16 @@ public partial class ModsView : UserControl, IView
                 var all = await _shell.State.Mods.AllFilesAsync(result.Source, result.ProjectId);
                 if (all.Count == 0)
                 {
-                    _shell.SetStatus($"{result.Name} has no published file", true);
+                    _shell.SetStatus(Loc.F("Mods_NoPublished", result.Name), true);
                     return;
                 }
 
-                var message = $"Neptune cannot find the right version of {result.Name} automatically for {instance.McVersion} ({instance.LoaderLine}). " +
-                              "Abort the install, or choose a version in the list below.";
+                var message = Loc.F("Mods_CannotFind", result.Name, instance.McVersion, instance.LoaderLine);
                 var picker = new VersionPickerDialog(result.Name, message, all);
                 var picked = await picker.ShowDialog<ModFile?>(_shell);
                 if (picked is null)
                 {
-                    _shell.SetStatus("Install aborted");
+                    _shell.SetStatus(Loc.T("Mods_InstallAborted"));
                     return;
                 }
 
@@ -438,14 +437,14 @@ public partial class ModsView : UserControl, IView
 
     private async Task InstallModpackAsync(ModSearchResult result)
     {
-        _shell.SetStatus($"Looking for a version of {result.Name}...");
+        _shell.SetStatus(Loc.F("Mods_Looking", result.Name));
 
         try
         {
             var files = await _shell.State.Mods.AllFilesAsync(result.Source, result.ProjectId);
             if (files.Count == 0)
             {
-                _shell.SetStatus($"{result.Name} has no published file", true);
+                _shell.SetStatus(Loc.F("Mods_NoPublished", result.Name), true);
                 return;
             }
 
@@ -459,7 +458,7 @@ public partial class ModsView : UserControl, IView
 
     private async Task InstallModpackFileAsync(ModSearchResult result, ModFile file)
     {
-        _shell.SetStatus($"Installing modpack {result.Name}...");
+        _shell.SetStatus(Loc.F("Mods_InstallingModpack", result.Name));
 
         try
         {
@@ -470,7 +469,7 @@ public partial class ModsView : UserControl, IView
             _shell.State.SelectedInstanceId = instance.Id;
             CloseDetail();
             _shell.ReloadAll();
-            _shell.SetStatus($"Created {instance.Name} from modpack ({instance.McVersion} · {instance.LoaderLine})");
+            _shell.SetStatus(Loc.F("Mods_CreatedFromPack", instance.Name, instance.McVersion, instance.LoaderLine));
         }
         catch (Exception error)
         {
@@ -481,7 +480,7 @@ public partial class ModsView : UserControl, IView
 
     private async Task InstallFileAsync(Instance instance, ModSearchResult result, ModFile file)
     {
-        _shell.SetStatus($"Installing {result.Name} {file.VersionNumber}...");
+        _shell.SetStatus(Loc.F("Mods_Installing", result.Name, file.VersionNumber));
 
         try
         {
@@ -489,8 +488,8 @@ public partial class ModsView : UserControl, IView
             var mods = await _shell.State.Mods.InstallAsync(instance.Id, result.Kind, result, file);
             _shell.ReloadAll();
             var added = Math.Max(0, mods.Count - before);
-            var dependencyLine = added > 1 ? $" with {added - 1} dependency(ies)" : "";
-            _shell.SetStatus($"{result.Name} {file.VersionNumber} installed{dependencyLine}");
+            var dependencyLine = added > 1 ? Loc.F("Mods_Dependency", added - 1) : "";
+            _shell.SetStatus(Loc.F("Mods_InstalledOk", result.Name, file.VersionNumber, dependencyLine));
         }
         catch (Exception error)
         {
@@ -508,7 +507,7 @@ public partial class ModsView : UserControl, IView
         {
             _shell.State.Mods.Uninstall(instance.Id, mod.FileName);
             _shell.ReloadAll();
-            _shell.SetStatus($"{mod.Name} removed");
+            _shell.SetStatus(Loc.F("Mods_Removed", mod.Name));
         }
         catch (Exception error)
         {

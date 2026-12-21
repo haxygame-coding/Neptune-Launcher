@@ -22,7 +22,7 @@ public partial class AddServerDialog : Window
         InstanceBox.ItemsSource = _instances;
         InstanceBox.SelectedItem = _instances.FirstOrDefault(instance => instance.Id == defaultInstanceId)
                                    ?? _instances.FirstOrDefault();
-        HintText.Text = _instances.Count == 0 ? "Create an instance first: every server belongs to an instance." : "";
+        HintText.Text = _instances.Count == 0 ? Loc.T("Dlg_NoInstance") : "";
     }
 
     private void OnAddClick(object? sender, RoutedEventArgs e)
@@ -30,15 +30,15 @@ public partial class AddServerDialog : Window
         var address = AddressBox.Text?.Trim() ?? "";
         if (address.Length == 0)
         {
-            HintText.Text = "Give the server address.";
+            HintText.Text = Loc.T("Dlg_GiveAddress");
             return;
         }
 
         if (InstanceBox.SelectedItem is not Instance instance)
         {
             HintText.Text = _instances.Count == 0
-                ? "Create an instance first: every server belongs to an instance."
-                : "Pick the instance this server belongs to.";
+                ? Loc.T("Dlg_NoInstance")
+                : Loc.T("Dlg_PickInstance");
             return;
         }
 

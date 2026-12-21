@@ -50,10 +50,10 @@ public sealed class RecentStore
         var played = DateTimeOffset.FromUnixTimeMilliseconds(unixMilliseconds);
         var span = DateTimeOffset.UtcNow - played;
 
-        if (span < TimeSpan.FromMinutes(1)) return "just now";
-        if (span < TimeSpan.FromHours(1)) return $"{(int)span.TotalMinutes} min ago";
-        if (span < TimeSpan.FromDays(1)) return $"{(int)span.TotalHours} h ago";
-        if (span < TimeSpan.FromDays(7)) return $"{(int)span.TotalDays} d ago";
+        if (span < TimeSpan.FromMinutes(1)) return Loc.T("Model_JustNow");
+        if (span < TimeSpan.FromHours(1)) return Loc.F("Model_MinAgo", (int)span.TotalMinutes);
+        if (span < TimeSpan.FromDays(1)) return Loc.F("Model_HAgo", (int)span.TotalHours);
+        if (span < TimeSpan.FromDays(7)) return Loc.F("Model_DAgo", (int)span.TotalDays);
         return played.LocalDateTime.ToString("d MMM yyyy");
     }
 }

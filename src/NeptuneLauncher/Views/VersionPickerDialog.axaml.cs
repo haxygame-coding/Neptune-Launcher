@@ -14,22 +14,22 @@ public partial class VersionPickerDialog : Window
     public VersionPickerDialog(string projectName, string message, List<ModFile> files)
     {
         InitializeComponent();
-        Title = $"Pick a version: {projectName}";
+        Title = Loc.F("Dlg_PickVersionTitle", projectName);
         MessageText.Text = message;
         VersionList.ItemsSource = files;
-        HintText.Text = $"{files.Count} version(s) available.";
+        HintText.Text = Loc.F("Dlg_VersionsAvailable", files.Count);
     }
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (VersionList.SelectedItem is ModFile file) HintText.Text = $"Selected: {file.DisplayLine}";
+        if (VersionList.SelectedItem is ModFile file) HintText.Text = Loc.F("Dlg_Selected", file.DisplayLine);
     }
 
     private void OnInstallClick(object? sender, RoutedEventArgs e)
     {
         if (VersionList.SelectedItem is not ModFile file)
         {
-            HintText.Text = "Pick a version from the list first.";
+            HintText.Text = Loc.T("Dlg_PickFromList");
             return;
         }
 

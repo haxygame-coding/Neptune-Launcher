@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:Neptune.Views"
+             xmlns:loc="clr-namespace:Neptune"
              x:Class="Neptune.Views.HomeView">
 
   <UserControl.Resources>
@@ -24,11 +25,10 @@
                   Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.8"
                   StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Top" Margin="0,2,0,0" />
             <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="6">
-              <TextBlock Text="DEVELOPMENT BUILD" Classes="section" Foreground="{DynamicResource DangerBrush}" />
-              <TextBlock Text="This is a development version. Critical bugs are possible."
+              <TextBlock x:Name="DevWarningTitle" Classes="section" Foreground="{DynamicResource DangerBrush}" />
+              <TextBlock x:Name="DevWarningHeadline"
                          Classes="heading" TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" />
-              <TextBlock x:Name="DevWarningText" Classes="muted" TextWrapping="Wrap"
-                         Text="This build is a work in progress and has not been fully tested. Crashes, broken launches, corrupted instances or data loss can happen. Keep a backup of your instances and data folder before you use it." />
+              <TextBlock x:Name="DevWarningText" Classes="muted" TextWrapping="Wrap" />
             </StackPanel>
           </Grid>
         </Border>
@@ -54,7 +54,7 @@
                   </Grid>
                 </Border>
 
-                <TextBlock Grid.Column="1" Text="RESUME" Classes="section" Margin="20,0,0,0" />
+                <TextBlock Grid.Column="1" Text="{loc:Tr Home_Resume}" Classes="section" Margin="20,0,0,0" />
                 <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Name}" Classes="display"
                            Margin="20,4,16,0" TextTrimming="CharacterEllipsis" />
                 <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8"
@@ -70,15 +70,15 @@
 
                 <StackPanel Grid.Column="2" Grid.RowSpan="3" Spacing="8"
                             VerticalAlignment="Center" HorizontalAlignment="Right">
-                  <Button Content="Play" Classes="primary hero-play" Click="OnPlayInstanceClick"
+                  <Button Content="{loc:Tr Home_Play}" Classes="primary hero-play" Click="OnPlayInstanceClick"
                           IsEnabled="{Binding CanPlay}" MinWidth="150" />
-                  <Button Content="Instance details" Classes="ghost" Click="OnOpenInstanceDetailClick" />
+                  <Button Content="{loc:Tr Home_InstanceDetails}" Classes="ghost" Click="OnOpenInstanceDetailClick" />
                 </StackPanel>
               </Grid>
             </Border>
 
             <StackPanel Spacing="10">
-              <TextBlock Text="OTHER INSTANCES" Classes="section" />
+              <TextBlock Text="{loc:Tr Home_OtherInstances}" Classes="section" />
               <ItemsControl x:Name="InstanceList">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
@@ -96,7 +96,7 @@
                           </Grid>
                         </Border>
                         <Button Classes="link" Grid.Column="1" Margin="12,0,12,0"
-                                Click="OnOpenInstanceDetailClick" ToolTip.Tip="Open the instance details">
+                                Click="OnOpenInstanceDetailClick" ToolTip.Tip="{loc:Tr Home_OpenInstanceDetails}">
                           <StackPanel Spacing="2" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Name}" Classes="subtitle" TextTrimming="CharacterEllipsis" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -111,11 +111,11 @@
                                    VerticalAlignment="Center" Margin="0,0,12,0" />
                         <Button Grid.Column="3" Classes="secondary" Click="OnPlayInstanceClick"
                                 IsEnabled="{Binding CanPlay}" VerticalAlignment="Center"
-                                ToolTip.Tip="Play this instance">
+                                ToolTip.Tip="{loc:Tr Home_PlayInstance}">
                           <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Data="{StaticResource IconPlay}" Width="10" Height="10" Stretch="Uniform"
                                   Fill="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="Play" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Home_Play}" VerticalAlignment="Center" />
                           </StackPanel>
                         </Button>
                       </Grid>
@@ -132,18 +132,18 @@
               <Path Data="{StaticResource IconCube}" Width="32" Height="32" Stretch="Uniform"
                     Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6"
                     StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" />
-              <TextBlock Text="Nothing played yet" Classes="heading" HorizontalAlignment="Center" />
-              <TextBlock Text="Start an instance from the Instances screen and it shows up here."
+              <TextBlock Text="{loc:Tr Home_NothingPlayed}" Classes="heading" HorizontalAlignment="Center" />
+              <TextBlock Text="{loc:Tr Home_NothingPlayedHint}"
                          Classes="label" HorizontalAlignment="Center" />
             </StackPanel>
           </Border>
 
           <StackPanel Spacing="10">
-            <TextBlock Text="RECENT SERVERS" Classes="section" />
+            <TextBlock Text="{loc:Tr Home_RecentServers}" Classes="section" />
             <Border x:Name="NoServers" Classes="empty" IsVisible="False" Padding="20">
               <StackPanel Spacing="4" HorizontalAlignment="Center">
-                <TextBlock Text="No server joined yet" Classes="subtitle" HorizontalAlignment="Center" />
-                <TextBlock Text="Use Play on a server in the Servers screen; the address is kept here."
+                <TextBlock Text="{loc:Tr Home_NoServer}" Classes="subtitle" HorizontalAlignment="Center" />
+                <TextBlock Text="{loc:Tr Home_NoServerHint}"
                            Classes="label" HorizontalAlignment="Center" />
               </StackPanel>
             </Border>
@@ -164,7 +164,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="6">
                           <Path Data="{StaticResource IconPlay}" Width="10" Height="10" Stretch="Uniform"
                                 Fill="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                          <TextBlock Text="Play" VerticalAlignment="Center" />
+                          <TextBlock Text="{loc:Tr Home_Play}" VerticalAlignment="Center" />
                         </StackPanel>
                       </Button>
                     </Grid>
@@ -182,11 +182,11 @@
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="4">
-                <TextBlock Text="WHAT'S NEW" Classes="section" />
+                <TextBlock Text="{loc:Tr Home_WhatsNew}" Classes="section" />
                 <TextBlock x:Name="NotesTitle" Classes="heading" TextWrapping="Wrap" />
               </StackPanel>
               <Button Grid.Column="1" Classes="ghost icon" Click="OnDismissNotes"
-                      VerticalAlignment="Top" ToolTip.Tip="Dismiss the notes">
+                      VerticalAlignment="Top" ToolTip.Tip="{loc:Tr Home_DismissNotes}">
                 <Path Data="{StaticResource IconClose}" Width="16" Height="16" Stretch="Uniform"
                       Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
                       StrokeLineCap="Round" StrokeJoin="Round" />

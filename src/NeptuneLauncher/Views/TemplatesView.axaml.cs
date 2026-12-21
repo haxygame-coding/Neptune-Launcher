@@ -31,15 +31,15 @@ public partial class TemplatesView : UserControl, IView
 
         InstanceBox.SelectedItem = _shell.State.SelectedInstance;
         HintText.Text = instances.Count == 0
-            ? "Create an instance first: a template copies from an existing instance."
-            : $"{_shell.State.TemplateList.Count} template(s)";
+            ? Loc.T("Tpl_NoInstance")
+            : Loc.F("Tpl_Count", _shell.State.TemplateList.Count);
     }
 
     private void OnCreateClick(object? sender, RoutedEventArgs e)
     {
         if (InstanceBox.SelectedItem is not Instance instance)
         {
-            _shell.SetStatus("Pick an instance first", true);
+            _shell.SetStatus(Loc.T("Tpl_PickInstance"), true);
             return;
         }
 
@@ -53,7 +53,7 @@ public partial class TemplatesView : UserControl, IView
             NameBox.Text = "";
             DescriptionBox.Text = "";
             _shell.ReloadAll();
-            _shell.SetStatus($"Template {template.Name} saved");
+            _shell.SetStatus(Loc.F("Tpl_Saved", template.Name));
         }
         catch (Exception error)
         {
@@ -67,6 +67,6 @@ public partial class TemplatesView : UserControl, IView
 
         _shell.State.Templates.Remove(template.Id);
         _shell.ReloadAll();
-        _shell.SetStatus($"Template {template.Name} deleted");
+        _shell.SetStatus(Loc.F("Tpl_Deleted", template.Name));
     }
 }
