@@ -27,44 +27,50 @@ public partial class MainWindow : Window
     private string _viewKey = "home";
     private bool _syncingPicker;
     private string? _avatarUuid;
+    private readonly DiscordRpcService _rpc = new();
     private readonly Dictionary<string, Bitmap?> _skinHeads = new();
     private static readonly HttpClient AvatarHttp = new() { Timeout = TimeSpan.FromSeconds(8) };
 
     public MainWindow()
     {
+        _state.Reload();
+        Loc.Language = string.IsNullOrWhiteSpace(_state.Settings.Current.Language) ? Loc.English : _state.Settings.Current.Language;
         InitializeComponent();
         Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://NeptuneLauncher/Assets/neptune-launcher-icon.png")));
-        BuildLabel.Text = $"DEV · {AppVersion()}";
+        BuildLabel.Text = $"{Loc.T("MW_DevBadge")} · {AppVersion()}";
 
-        _state.Reload();
         _state.Java.LogLine += (line, error) => Dispatcher.UIThread.Post(() => AppendLog(line, error));
         MicrosoftAuth.LogLine += (line, error) => Dispatcher.UIThread.Post(() => AppendLog(line, error));
         BuildNav();
         WireLauncher();
         RefreshShell();
         Show("home");
+
+        _rpc.Configure(_state.Settings.Current);
+        _rpc.SetIdle();
+        Closed += (_, _) => _rpc.Dispose();
     }
 
     public AppState State => _state;
 
-    private static readonly (string Key, string Label)[] Navigation =
+    private static readonly (string Key, string LabelKey)[] Navigation =
     {
-        ("home", "Home"),
-        ("instances", "Instances"),
-        ("mods", "Mods"),
-        ("servers", "Servers"),
-        ("templates", "Templates"),
-        ("settings", "Settings")
+        ("home", "Nav_Home"),
+        ("instances", "Nav_Instances"),
+        ("mods", "Nav_Mods"),
+        ("servers", "Nav_Servers"),
+        ("templates", "Nav_Templates"),
+        ("settings", "Nav_Settings")
     };
 
-    private static readonly Dictionary<string, (string Title, string Hint)> Headers = new()
+    private static readonly Dictionary<string, (string TitleKey, string HintKey)> Headers = new()
     {
-        ["home"] = ("Home", "Pick up where you left off, and see what changed in this version."),
-        ["instances"] = ("Instances", "One folder per instance, with its own mods and worlds."),
-        ["mods"] = ("Mods", "Search Modrinth or CurseForge and install into the selected instance."),
-        ["servers"] = ("Servers", "The list is written to servers.dat before the game starts."),
-        ["templates"] = ("Templates", "Save the mods, packs and shaders of an instance and reuse them."),
-        ["settings"] = ("Settings", "Accounts, Java, portable Java, memory and API keys.")
+        ["home"] = ("Head_Home_Title", "Head_Home_Hint"),
+        ["instances"] = ("Head_Instances_Title", "Head_Instances_Hint"),
+        ["mods"] = ("Head_Mods_Title", "Head_Mods_Hint"),
+        ["servers"] = ("Head_Servers_Title", "Head_Servers_Hint"),
+        ["templates"] = ("Head_Templates_Title", "Head_Templates_Hint"),
+        ["settings"] = ("Head_Settings_Title", "Head_Settings_Hint")
     };
 
     private static readonly Dictionary<string, string> NavIcons = new()
@@ -79,8 +85,9 @@ public partial class MainWindow : Window
 
     private void BuildNav()
     {
-        foreach (var (key, label) in Navigation)
+        foreach (var (key, labelKey) in Navigation)
         {
+            var label = Loc.T(labelKey);
             var content = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 12 };
             if (Application.Current?.TryFindResource(NavIcons[key], out var resource) == true &&
                 resource is Geometry geometry)
@@ -129,15 +136,17 @@ public partial class MainWindow : Window
         _state.Launcher.Started += () => Dispatcher.UIThread.Post(() =>
         {
             var running = _state.SelectedInstance;
-            SetStatus(running is null ? "Running" : $"Running {running.Name}");
+            SetStatus(running is null ? Loc.T("MW_StatusRunning") : Loc.F("MW_StatusRunningX", running.Name));
+            if (running is not null) _rpc.SetPlaying(running.Name, running.VersionLine, _state.Launcher.RunningServerName);
             RefreshShell();
             if (ContentHost.Content is IView view) view.Activate();
         });
         _state.Launcher.Exited += code => Dispatcher.UIThread.Post(() =>
         {
             LaunchProgress.IsVisible = false;
+            _rpc.SetIdle();
             ReloadAll();
-            SetStatus(code is 0 ? "Game closed" : $"Game closed with code {code}. Open Log for details.", code is not 0);
+            SetStatus(code is 0 ? Loc.T("MW_GameClosed") : Loc.F("MW_GameClosedCode", code), code is not 0);
         });
     }
 
@@ -150,9 +159,9 @@ public partial class MainWindow : Window
             button.Classes.Set("active", navKey == key);
         }
 
-        var (title, hint) = Headers[key];
-        ViewTitle.Text = title;
-        ViewHint.Text = hint;
+        var (titleKey, hintKey) = Headers[key];
+        ViewTitle.Text = Loc.T(titleKey);
+        ViewHint.Text = Loc.T(hintKey);
 
         if (!_views.TryGetValue(key, out var view))
         {
@@ -224,8 +233,8 @@ public partial class MainWindow : Window
         }
 
         var account = _state.ActiveAccount;
-        AccountText.Text = account?.Name ?? "no account";
-        AccountKind.Text = account is null ? "add one in Settings" : account.TypeLine;
+        AccountText.Text = account?.Name ?? Loc.T("MW_NoAccount");
+        AccountKind.Text = account is null ? Loc.T("MW_AddAccountHint") : account.TypeLine;
         UpdateAccountAvatar(account);
 
         var running = _state.Launcher.IsRunning;
@@ -303,13 +312,13 @@ public partial class MainWindow : Window
         var instance = _state.SelectedInstance;
         if (instance is null)
         {
-            SetStatus("Create an instance first", true);
+            SetStatus(Loc.T("MW_CreateFirst"), true);
             return;
         }
 
         if (_state.Launcher.IsRunning || _state.Launcher.IsLaunching)
         {
-            SetStatus("An instance is already running", true);
+            SetStatus(Loc.T("MW_AlreadyRunning"), true);
             return;
         }
 
@@ -325,7 +334,7 @@ public partial class MainWindow : Window
                 if (answer == "settings")
                 {
                     Show("settings");
-                    SetStatus("Set a Java for this version, then launch again", true);
+                    SetStatus(Loc.T("MW_SetJavaThenLaunch"), true);
                     return;
                 }
 
@@ -341,7 +350,7 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    SetStatus("Launch cancelled");
+                    SetStatus(Loc.T("MW_LaunchCancelled"));
                     return;
                 }
             }
@@ -352,13 +361,13 @@ public partial class MainWindow : Window
                 if (answer == "settings")
                 {
                     Show("settings");
-                    SetStatus("Set a Java for this version, then launch again", true);
+                    SetStatus(Loc.T("MW_SetJavaThenLaunch"), true);
                     return;
                 }
 
                 if (answer != "launch")
                 {
-                    SetStatus("Launch cancelled");
+                    SetStatus(Loc.T("MW_LaunchCancelled"));
                     return;
                 }
             }
@@ -371,7 +380,7 @@ public partial class MainWindow : Window
         }
 
         PlayButton.IsEnabled = false;
-        SetStatus($"Launching {instance.Name}");
+        SetStatus(Loc.F("MW_Launching", instance.Name));
 
         try
         {
@@ -392,7 +401,7 @@ public partial class MainWindow : Window
         LaunchProgress.IsVisible = true;
         LaunchProgress.IsIndeterminate = true;
         LaunchProgress.Value = 0;
-        SetStatus($"Downloading Java {major} for {instance.Name}...");
+        SetStatus(Loc.F("MW_DownloadingJava", major, instance.Name));
 
         var progress = new Progress<JavaDownloadProgress>(update =>
         {
@@ -408,13 +417,13 @@ public partial class MainWindow : Window
         try
         {
             var path = await _state.Java.DownloadRuntimeAsync(major, progress);
-            AppendLog($"Java {major} ready: {path}", false);
-            SetStatus($"Java {major} installed, launching {instance.Name}");
+            AppendLog(Loc.F("MW_JavaReady", major, path), false);
+            SetStatus(Loc.F("MW_JavaInstalledLaunching", major, instance.Name));
         }
         catch (Exception error)
         {
             Report(error);
-            SetStatus($"Could not download Java {major}: {error.Message}", true);
+            SetStatus(Loc.F("MW_JavaDownloadFailed", major, error.Message), true);
         }
         finally
         {
@@ -425,10 +434,16 @@ public partial class MainWindow : Window
 
     private async void OnPlayClick(object? sender, RoutedEventArgs e) => await LaunchSelectedAsync();
 
+    private async void OnReviewClick(object? sender, RoutedEventArgs e)
+    {
+        var result = await new FeedbackDialog(_state, AppVersion()).ShowDialog<string?>(this);
+        if (result == "sent") SetStatus(Loc.T("Rev_Thanks"));
+    }
+
     private void OnStopClick(object? sender, RoutedEventArgs e)
     {
         _state.Launcher.Stop();
-        SetStatus("Stopping the game");
+        SetStatus(Loc.T("MW_Stopping"));
     }
 
     private void OnOpenFolderClick(object? sender, RoutedEventArgs e)
@@ -469,14 +484,14 @@ public partial class MainWindow : Window
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is null)
         {
-            SetStatus("The clipboard is not available", true);
+            SetStatus(Loc.T("MW_ClipboardUnavailable"), true);
             return;
         }
 
         try
         {
             await clipboard.SetTextAsync(_log.ToString());
-            SetStatus("Launch log copied");
+            SetStatus(Loc.T("MW_LogCopied"));
         }
         catch (Exception error)
         {
@@ -501,5 +516,42 @@ public partial class MainWindow : Window
 
         LogBox.Text = _log.ToString();
         LogBox.CaretIndex = LogBox.Text?.Length ?? 0;
+    }
+
+    /// <summary>Rebuilds the shell and the current view after a language change or a Discord setting change.</summary>
+    public void OnSettingsSaved()
+    {
+        _rpc.Configure(_state.Settings.Current);
+
+        var language = string.IsNullOrWhiteSpace(_state.Settings.Current.Language) ? Loc.English : _state.Settings.Current.Language;
+        if (string.Equals(language, Loc.Language, StringComparison.OrdinalIgnoreCase))
+        {
+            _rpc.SetIdle();
+            return;
+        }
+
+        Loc.Language = language;
+        BuildLabel.Text = $"{Loc.T("MW_DevBadge")} · {AppVersion()}";
+        _navButtons.Clear();
+        NavPanel.Children.Clear();
+        BuildNav();
+
+        ToolTip.SetTip(AccountButton, Loc.T("MW_OpenAccountSettings"));
+        InstancePicker.PlaceholderText = Loc.T("MW_NoInstance");
+        PlayText.Text = Loc.T("MW_Play");
+        StopButton.Content = Loc.T("MW_Stop");
+        ToolTip.SetTip(FolderButton, Loc.T("MW_OpenInstanceFolder"));
+        ReviewText.Text = Loc.T("MW_Review");
+        ToolTip.SetTip(ReviewButton, Loc.T("MW_OpenReview"));
+        LaunchLogTitle.Text = Loc.T("MW_LaunchLog");
+        CopyLogButton.Content = Loc.T("MW_Copy");
+        ClearLogButton.Content = Loc.T("MW_Clear");
+        LogText.Text = Loc.T("MW_Log");
+        StatusText.Text = Loc.T("MW_Ready");
+
+        _views.Clear();
+        _rpc.SetIdle();
+        RefreshShell();
+        Show(_viewKey);
     }
 }

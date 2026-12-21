@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Neptune"
              x:Class="Neptune.Views.SettingsView">
 
   <ScrollViewer>
@@ -7,23 +8,30 @@
 
       <StackPanel Grid.Column="0" Spacing="16">
 
+        <Border Classes="panel">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{loc:Tr Set_Language}" Classes="heading" />
+            <ComboBox x:Name="LanguageBox" Width="220" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Border>
+
         <StackPanel Spacing="4">
-          <TextBlock Text="Accounts" Classes="heading" />
+          <TextBlock Text="{loc:Tr Set_Accounts}" Classes="heading" />
           <TextBlock Classes="label" TextWrapping="Wrap"
-                     Text="Offline accounts for local testing, Microsoft accounts for online play." />
+                     Text="{loc:Tr Set_AccountsHint}" />
         </StackPanel>
         <ContentControl x:Name="AccountsHost" />
 
         <Border Classes="panel">
           <StackPanel Spacing="12">
-            <TextBlock Text="Java" Classes="heading" />
+            <TextBlock Text="{loc:Tr Set_Java}" Classes="heading" />
             <Grid ColumnDefinitions="*,8,Auto">
-              <TextBox x:Name="JavaBox" Watermark="Empty: use the Java found on this computer" />
-              <Button Grid.Column="2" Classes="secondary" Content="Detect" Click="OnDetectClick" />
+              <TextBox x:Name="JavaBox" Watermark="{loc:Tr Set_JavaWatermark}" />
+              <Button Grid.Column="2" Classes="secondary" Content="{loc:Tr Set_Detect}" Click="OnDetectClick" />
             </Grid>
             <TextBlock x:Name="JavaHint" Classes="label" />
             <Grid ColumnDefinitions="Auto,12,120">
-              <TextBlock Text="Memory per instance (MB)" VerticalAlignment="Center" Classes="label" />
+              <TextBlock Text="{loc:Tr Set_MemoryPerInstance}" VerticalAlignment="Center" Classes="label" />
               <TextBox Grid.Column="2" x:Name="MemoryBox" Width="120" />
             </Grid>
           </StackPanel>
@@ -32,11 +40,11 @@
         <Border Classes="panel">
           <StackPanel Spacing="12">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="Java / JDK installed" Classes="heading" />
-              <Button Grid.Column="1" x:Name="RescanButton" Content="Rescan" Classes="secondary" Click="OnRescanJavaClick" />
+              <TextBlock Text="{loc:Tr Set_JavaInstalled}" Classes="heading" />
+              <Button Grid.Column="1" x:Name="RescanButton" Content="{loc:Tr Set_Rescan}" Classes="secondary" Click="OnRescanJavaClick" />
             </Grid>
             <TextBlock Classes="label" TextWrapping="Wrap"
-                       Text="Neptune picks the Java release the version JSON asks for and starts with the portable runtime in java/&lt;major&gt; before a system Java. A Java chosen for an instance wins over everything else." />
+                       Text="{loc:Tr Set_JavaInstalledHint}" />
             <ProgressBar x:Name="JavaProgress" Minimum="0" Maximum="100" Value="0" IsVisible="False" />
             <TextBlock x:Name="JavaListHint" Classes="label" TextWrapping="Wrap" />
             <ItemsControl x:Name="RuntimeList">
@@ -52,10 +60,10 @@
                             <TextBlock Text="{Binding OriginLabel}" />
                           </Border>
                           <Border Classes="badge success" VerticalAlignment="Center" IsVisible="{Binding IsValid}">
-                            <TextBlock Text="Valid" />
+                            <TextBlock Text="{Binding StateLabel}" />
                           </Border>
                           <Border Classes="badge danger" VerticalAlignment="Center" IsVisible="{Binding IsCorrupt}">
-                            <TextBlock Text="Corrupt" />
+                            <TextBlock Text="{Binding StateLabel}" />
                           </Border>
                         </StackPanel>
                         <TextBlock Text="{Binding MetaLine}" Classes="label" />
@@ -64,8 +72,8 @@
                                    TextWrapping="Wrap" IsVisible="{Binding IsCorrupt}" />
                       </StackPanel>
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
-                        <Button Content="Open folder" Classes="secondary" Click="OnOpenRuntimeFolderClick" />
-                        <Button Content="Delete" Classes="danger" IsVisible="{Binding IsPortable}" Click="OnDeleteRuntimeClick" />
+                        <Button Content="{loc:Tr Set_OpenFolder}" Classes="secondary" Click="OnOpenRuntimeFolderClick" />
+                        <Button Content="{loc:Tr Set_Delete}" Classes="danger" IsVisible="{Binding IsPortable}" Click="OnDeleteRuntimeClick" />
                       </StackPanel>
                     </Grid>
                   </Border>
@@ -73,11 +81,11 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
             <Border x:Name="NoRuntimeBox" Classes="empty" Padding="16" IsVisible="False">
-              <TextBlock Text="No Java runtime found. Download one below or set a Java path above." Classes="label"
+              <TextBlock Text="{loc:Tr Set_NoRuntime}" Classes="label"
                          HorizontalAlignment="Center" TextWrapping="Wrap" />
             </Border>
             <StackPanel Spacing="8">
-              <TextBlock Text="DOWNLOAD MISSING" Classes="section" />
+              <TextBlock Text="{loc:Tr Set_DownloadMissing}" Classes="section" />
               <WrapPanel x:Name="MissingPanel" />
               <TextBlock x:Name="PortableHint" Classes="label" TextWrapping="Wrap" />
             </StackPanel>
@@ -86,26 +94,34 @@
 
         <Border Classes="panel">
           <StackPanel Spacing="12">
-            <TextBlock Text="APIs" Classes="heading" />
+            <TextBlock Text="{loc:Tr Set_Apis}" Classes="heading" />
             <StackPanel Spacing="4">
-              <TextBlock Text="CurseForge API key" Classes="label" />
-              <TextBox x:Name="CurseForgeBox" Watermark="Get one at console.curseforge.com" />
+              <TextBlock Text="{loc:Tr Set_CurseForgeKey}" Classes="label" />
+              <TextBox x:Name="CurseForgeBox" PasswordChar="●" Watermark="{loc:Tr Set_CurseForgeWatermark}" />
             </StackPanel>
             <StackPanel Spacing="4">
-              <TextBlock Text="Microsoft client ID" Classes="label" />
-              <TextBox x:Name="ClientIdBox" Watermark="Azure app client ID for Minecraft sign-in" />
+              <TextBlock Text="{loc:Tr Set_MicrosoftClient}" Classes="label" />
+              <TextBox x:Name="ClientIdBox" Watermark="{loc:Tr Set_MicrosoftClientWatermark}" />
               <TextBlock Classes="label" TextWrapping="Wrap"
-                         Text="Leave empty to use the client ID built into the launcher. The README explains the Azure app and the Mojang approval." />
+                         Text="{loc:Tr Set_MicrosoftClientHint}" />
             </StackPanel>
           </StackPanel>
         </Border>
 
         <Border Classes="panel">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{loc:Tr Set_Discord}" Classes="heading" />
+            <CheckBox x:Name="DiscordEnabledBox" Content="{loc:Tr Set_DiscordEnable}" />
+            <TextBlock Classes="label" TextWrapping="Wrap" Text="{loc:Tr Set_DiscordHint}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="panel">
           <StackPanel Spacing="14">
-            <CheckBox x:Name="CloseOnLaunchBox" Content="Close the launcher when the game stops" />
+            <CheckBox x:Name="CloseOnLaunchBox" Content="{loc:Tr Set_CloseOnLaunch}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Content="Save settings" Classes="primary" Click="OnSaveClick" />
-              <Button Content="Open data folder" Classes="secondary" Click="OnOpenDataClick" />
+              <Button Content="{loc:Tr Set_SaveSettings}" Classes="primary" Click="OnSaveClick" />
+              <Button Content="{loc:Tr Set_OpenData}" Classes="secondary" Click="OnOpenDataClick" />
             </StackPanel>
           </StackPanel>
         </Border>
@@ -114,11 +130,11 @@
 
       <Border Grid.Column="2" Classes="panel" VerticalAlignment="Top">
         <StackPanel Spacing="8">
-          <TextBlock Text="About" Classes="heading" />
+          <TextBlock Text="{loc:Tr Set_About}" Classes="heading" />
           <TextBlock x:Name="VersionText" Classes="label" />
           <Border Classes="divider" Margin="0,4" />
           <TextBlock Classes="label" TextWrapping="Wrap"
-                     Text="Unofficial launcher for Minecraft: Java Edition. Not affiliated with, endorsed by or sponsored by Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB. The launcher ships no game files: it downloads them from Mojang with the account you sign in with." />
+                     Text="{loc:Tr Set_AboutText}" />
         </StackPanel>
       </Border>
 

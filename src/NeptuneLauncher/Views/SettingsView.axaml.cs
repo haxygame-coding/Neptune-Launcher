@@ -11,6 +11,12 @@ public partial class SettingsView : UserControl, IView
     private readonly MainWindow _shell;
     private readonly AccountsView _accounts;
     private readonly ObservableCollection<JavaRuntimeInfo> _runtimes = new();
+    private readonly List<LanguageItem> _languages = new();
+
+    private sealed record LanguageItem(string Code, string Label)
+    {
+        public override string ToString() => Label;
+    }
     private bool _javaBusy;
 
     public SettingsView(MainWindow shell)
@@ -20,6 +26,8 @@ public partial class SettingsView : UserControl, IView
         _accounts = new AccountsView(shell);
         AccountsHost.Content = _accounts;
         RuntimeList.ItemsSource = _runtimes;
+        _languages.AddRange(Loc.Languages.Select(item => new LanguageItem(item.Code, item.Name)));
+        LanguageBox.ItemsSource = _languages;
     }
 
     public void Activate()
@@ -32,12 +40,14 @@ public partial class SettingsView : UserControl, IView
         CurseForgeBox.Text = settings.CurseForgeApiKey;
         ClientIdBox.Text = settings.MicrosoftClientId;
         CloseOnLaunchBox.IsChecked = settings.CloseOnLaunch;
-        JavaHint.Text = $"Detected: {_shell.State.Settings.DetectJava()}";
+        LanguageBox.SelectedIndex = Math.Max(0, _languages.FindIndex(item => item.Code == settings.Language));
+        DiscordEnabledBox.IsChecked = settings.DiscordRpc;
+        JavaHint.Text = Loc.F("Set_Detected", _shell.State.Settings.DetectJava());
         _ = RefreshRuntimesAsync(force: false);
 
         var version = typeof(SettingsView).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
-        VersionText.Text = $"Neptune Launcher {version.Split('+')[0]}";
+        VersionText.Text = Loc.F("Set_AboutVersion", version.Split('+')[0]);
     }
 
     private async Task RefreshRuntimesAsync(bool force)
@@ -49,7 +59,7 @@ public partial class SettingsView : UserControl, IView
             foreach (var runtime in list) _runtimes.Add(runtime);
 
             NoRuntimeBox.IsVisible = _runtimes.Count == 0;
-            JavaListHint.Text = $"{_runtimes.Count} runtime(s) found. Portable folder: {_shell.State.Paths.JavaDir}";
+            JavaListHint.Text = Loc.F("Set_RuntimeCount", _runtimes.Count, _shell.State.Paths.JavaDir);
             BuildMissingButtons(list);
         }
         catch (Exception error)
@@ -77,7 +87,7 @@ public partial class SettingsView : UserControl, IView
             var folderExists = Directory.Exists(JavaStore.RuntimeDir(_shell.State.Paths, major));
             var button = new Button
             {
-                Content = folderExists ? $"Repair Java {major}" : $"Download Java {major}",
+                Content = Loc.F(folderExists ? "Set_RepairJava" : "Set_DownloadJava", major),
                 Tag = major
             };
             button.Classes.Add("secondary");
@@ -91,7 +101,7 @@ public partial class SettingsView : UserControl, IView
         {
             MissingPanel.Children.Add(new TextBlock
             {
-                Text = "All portable runtimes are installed.",
+                Text = Loc.T("Set_AllRuntimes"),
                 Classes = { "label" }
             });
         }
@@ -100,12 +110,12 @@ public partial class SettingsView : UserControl, IView
     private async void OnRescanJavaClick(object? sender, RoutedEventArgs e)
     {
         RescanButton.IsEnabled = false;
-        PortableHint.Text = "Scanning Java runtimes...";
+        PortableHint.Text = Loc.T("Set_Scanning");
         try
         {
             await RefreshRuntimesAsync(force: true);
-            PortableHint.Text = $"Scan complete: {_runtimes.Count} runtime(s).";
-            _shell.SetStatus("Java runtimes rescanned");
+            PortableHint.Text = Loc.F("Set_ScanDone", _runtimes.Count);
+            _shell.SetStatus(Loc.T("Set_JavaRescanned"));
         }
         catch (Exception error)
         {
@@ -133,8 +143,8 @@ public partial class SettingsView : UserControl, IView
         JavaProgress.IsVisible = true;
         JavaProgress.IsIndeterminate = true;
         JavaProgress.Value = 0;
-        PortableHint.Text = $"Resolving Java {major}...";
-        _shell.SetStatus($"Downloading Java {major}...");
+        PortableHint.Text = Loc.F("Set_ResolvingJava", major);
+        _shell.SetStatus(Loc.F("Set_DownloadingJava", major));
 
         var progress = new Progress<JavaDownloadProgress>(update =>
         {
@@ -147,13 +157,13 @@ public partial class SettingsView : UserControl, IView
         try
         {
             var path = await _shell.State.Java.DownloadRuntimeAsync(major, progress);
-            PortableHint.Text = $"Java {major} installed: {path}";
-            _shell.SetStatus($"Portable Java {major} installed");
+            PortableHint.Text = Loc.F("Set_JavaInstalledAt", major, path);
+            _shell.SetStatus(Loc.F("Set_JavaPortableInstalled", major));
         }
         catch (Exception error)
         {
             _shell.Report(error);
-            PortableHint.Text = $"Java {major} could not be installed: {error.Message}";
+            PortableHint.Text = Loc.F("Set_JavaFailed", major, error.Message);
         }
         finally
         {
@@ -169,7 +179,7 @@ public partial class SettingsView : UserControl, IView
     {
         if ((sender as Control)?.DataContext is not JavaRuntimeInfo runtime) return;
         if (Directory.Exists(runtime.FolderPath)) MainWindow.OpenFolder(runtime.FolderPath);
-        else _shell.SetStatus($"Folder not found: {runtime.FolderPath}", true);
+        else _shell.SetStatus(Loc.F("Set_FolderNotFound", runtime.FolderPath), true);
     }
 
     private async void OnDeleteRuntimeClick(object? sender, RoutedEventArgs e)
@@ -177,15 +187,15 @@ public partial class SettingsView : UserControl, IView
         if ((sender as Control)?.DataContext is not JavaRuntimeInfo runtime) return;
 
         var confirm = new ConfirmDialog(
-            "Delete portable Java",
-            $"Delete the portable Java {runtime.Major?.ToString() ?? "?"} runtime in {runtime.FolderPath}? Instances that need it will look for a system Java or offer to download it again.",
-            "Delete runtime");
+            Loc.T("Set_DeleteJavaTitle"),
+            Loc.F("Set_DeleteJavaMsg", runtime.Major?.ToString() ?? "?", runtime.FolderPath),
+            Loc.T("Set_DeleteRuntime"));
         if (!await confirm.ShowDialog<bool>(_shell)) return;
 
         try
         {
             await _shell.State.Java.DeleteRuntimeAsync(runtime);
-            _shell.SetStatus($"Portable Java {runtime.Major?.ToString() ?? "?"} deleted");
+            _shell.SetStatus(Loc.F("Set_JavaDeleted", runtime.Major?.ToString() ?? "?"));
             await RefreshRuntimesAsync(force: true);
         }
         catch (Exception error)
@@ -201,7 +211,7 @@ public partial class SettingsView : UserControl, IView
             var java = _shell.State.Settings.DetectJava();
             JavaBox.Text = java;
             var major = SettingsStore.MajorVersion(java);
-            JavaHint.Text = major is null ? $"Detected: {java}" : $"Detected: {java} (Java {major})";
+            JavaHint.Text = major is null ? Loc.F("Set_Detected", java) : Loc.F("Set_DetectedMajor", java, major);
         }
         catch (Exception error)
         {
@@ -212,6 +222,8 @@ public partial class SettingsView : UserControl, IView
     private void OnSaveClick(object? sender, RoutedEventArgs e)
     {
         var memory = int.TryParse(MemoryBox.Text, out var parsed) ? Math.Max(512, parsed) : 4096;
+        var language = LanguageBox.SelectedItem is LanguageItem selected ? selected.Code : Loc.Language;
+        var previousLanguage = Loc.Language;
 
         try
         {
@@ -222,10 +234,14 @@ public partial class SettingsView : UserControl, IView
                 settings.CurseForgeApiKey = CurseForgeBox.Text?.Trim() ?? "";
                 settings.MicrosoftClientId = ClientIdBox.Text?.Trim() ?? "";
                 settings.CloseOnLaunch = CloseOnLaunchBox.IsChecked == true;
+                settings.Language = language;
+                settings.DiscordRpc = DiscordEnabledBox.IsChecked == true;
             });
 
             MemoryBox.Text = memory.ToString();
-            _shell.SetStatus("Settings saved");
+            _shell.SetStatus(Loc.T("MW_SettingsSaved"));
+            _shell.OnSettingsSaved();
+            if (!string.Equals(language, previousLanguage, StringComparison.OrdinalIgnoreCase)) return;
             _ = RefreshRuntimesAsync(force: true);
         }
         catch (Exception error)

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Neptune"
         x:Class="Neptune.MainWindow"
         Title="Neptune Launcher"
         Width="1360" Height="860"
@@ -24,7 +25,7 @@
 
         <StackPanel Grid.Row="1" x:Name="NavPanel" Margin="0,28,0,0" Spacing="2" />
 
-        <Button Grid.Row="2" Classes="account" Click="OnAccountClick" ToolTip.Tip="Open the account settings">
+        <Button Grid.Row="2" x:Name="AccountButton" Classes="account" Click="OnAccountClick" ToolTip.Tip="{loc:Tr MW_OpenAccountSettings}">
           <Grid ColumnDefinitions="Auto,*">
             <Border Width="40" Height="40" CornerRadius="{DynamicResource RadiusFull}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
@@ -39,10 +40,10 @@
               </Grid>
             </Border>
             <StackPanel Grid.Column="1" Margin="10,0,0,0" Spacing="2" VerticalAlignment="Center">
-              <TextBlock x:Name="AccountText" Text="no account" FontSize="{DynamicResource FontSizeBody}"
+              <TextBlock x:Name="AccountText" Text="{loc:Tr MW_NoAccount}" FontSize="{DynamicResource FontSizeBody}"
                          FontWeight="{DynamicResource FontWeightStrong}"
                          Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-              <TextBlock x:Name="AccountKind" Text="add one in Settings"
+              <TextBlock x:Name="AccountKind" Text="{loc:Tr MW_AddAccountHint}"
                          FontSize="{DynamicResource FontSizeCaption}"
                          Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
@@ -64,20 +65,28 @@
       <Border Grid.Row="0" Classes="toolbar">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="2" VerticalAlignment="Center">
-            <TextBlock x:Name="ViewTitle" Text="Instances" Classes="title" />
+            <TextBlock x:Name="ViewTitle" Text="{loc:Tr Nav_Instances}" Classes="title" />
             <TextBlock x:Name="ViewHint" Text="" Classes="label" />
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <ComboBox x:Name="InstancePicker" Width="260" PlaceholderText="No instance" SelectionChanged="OnInstancePicked" />
+            <ComboBox x:Name="InstancePicker" Width="260" PlaceholderText="{loc:Tr MW_NoInstance}" SelectionChanged="OnInstancePicked" />
             <Button x:Name="PlayButton" Classes="secondary play" Click="OnPlayClick">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <Path Data="{StaticResource IconPlay}" Width="12" Height="12" Stretch="Uniform"
                       Fill="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                <TextBlock Text="Play" VerticalAlignment="Center" />
+                <TextBlock x:Name="PlayText" Text="{loc:Tr MW_Play}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button x:Name="StopButton" Content="Stop" Classes="danger" Click="OnStopClick" />
-            <Button Classes="ghost" Click="OnOpenFolderClick" ToolTip.Tip="Open the instance folder">
+            <Button x:Name="StopButton" Content="{loc:Tr MW_Stop}" Classes="danger" Click="OnStopClick" />
+            <Button x:Name="ReviewButton" Classes="secondary" Click="OnReviewClick" ToolTip.Tip="{loc:Tr MW_OpenReview}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Path Data="{StaticResource IconStar}" Width="15" Height="15" Stretch="Uniform"
+                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8"
+                      StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                <TextBlock x:Name="ReviewText" Text="{loc:Tr MW_Review}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="FolderButton" Classes="ghost" Click="OnOpenFolderClick" ToolTip.Tip="{loc:Tr MW_OpenInstanceFolder}">
               <Path Data="{StaticResource IconFolder}" Width="18" Height="18" Stretch="Uniform"
                     Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
                     StrokeLineCap="Round" StrokeJoin="Round" />
@@ -96,10 +105,10 @@
               BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0">
         <DockPanel Margin="16,10">
           <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
-            <TextBlock Text="LAUNCH LOG" Classes="section" VerticalAlignment="Center" />
+            <TextBlock x:Name="LaunchLogTitle" Text="{loc:Tr MW_LaunchLog}" Classes="section" VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-              <Button Content="Copy" Classes="ghost" Click="OnCopyLogClick" Padding="10,5" />
-              <Button Content="Clear" Classes="ghost" Click="OnClearLogClick" Padding="10,5" />
+              <Button x:Name="CopyLogButton" Content="{loc:Tr MW_Copy}" Classes="ghost" Click="OnCopyLogClick" Padding="10,5" />
+              <Button x:Name="ClearLogButton" Content="{loc:Tr MW_Clear}" Classes="ghost" Click="OnClearLogClick" Padding="10,5" />
             </StackPanel>
           </Grid>
           <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
@@ -114,7 +123,7 @@
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="6" VerticalAlignment="Center">
             <ProgressBar x:Name="LaunchProgress" Minimum="0" Maximum="1" Value="0" IsVisible="False" />
-            <TextBlock x:Name="StatusText" Text="Ready" FontSize="{DynamicResource FontSizeCaption}"
+            <TextBlock x:Name="StatusText" Text="{loc:Tr MW_Ready}" FontSize="{DynamicResource FontSizeCaption}"
                        Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
           </StackPanel>
           <Button Grid.Column="1" Classes="ghost" Click="OnToggleLogClick" Margin="12,0,0,0">
@@ -122,7 +131,7 @@
               <Path Data="{StaticResource IconSliders}" Width="16" Height="16" Stretch="Uniform"
                     Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.8"
                     StrokeLineCap="Round" StrokeJoin="Round" />
-              <TextBlock Text="Log" VerticalAlignment="Center" />
+              <TextBlock x:Name="LogText" Text="{loc:Tr MW_Log}" VerticalAlignment="Center" />
             </StackPanel>
           </Button>
         </Grid>

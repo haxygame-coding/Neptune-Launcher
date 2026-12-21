@@ -45,7 +45,7 @@ public sealed class Account
     public long ExpiresAt { get; set; }
     public string? Xuid { get; set; }
 
-    [JsonIgnore] public string TypeLine => Type == AccountType.Microsoft ? "Microsoft account" : "Offline account";
+    [JsonIgnore] public string TypeLine => Type == AccountType.Microsoft ? Loc.T("Model_MicrosoftAccount") : Loc.T("Model_OfflineAccount");
 }
 
 public sealed class Settings
@@ -55,6 +55,12 @@ public sealed class Settings
     public string CurseForgeApiKey { get; set; } = "";
     public string MicrosoftClientId { get; set; } = "";
     public bool CloseOnLaunch { get; set; }
+
+    /// <summary>Interface language: "en" or "fr".</summary>
+    public string Language { get; set; } = "en";
+
+    /// <summary>Shows what you play on Discord; the application ID is fixed in LauncherContent.cs.</summary>
+    public bool DiscordRpc { get; set; } = true;
 
     /// <summary>The version whose release notes were dismissed on the Home screen.</summary>
     public string NotesSeenVersion { get; set; } = "";
@@ -75,7 +81,7 @@ public sealed class InstalledMod
     public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
 
     [JsonIgnore] public string Detail =>
-        (string.IsNullOrEmpty(VersionNumber) ? FileName : $"{VersionNumber} · {FileName}") + (Disabled ? " · disabled" : "");
+        (string.IsNullOrEmpty(VersionNumber) ? FileName : $"{VersionNumber} · {FileName}") + (Disabled ? Loc.T("Model_Disabled") : "");
 
     /// <summary>True when the file on disk has the .disabled suffix.</summary>
     [JsonIgnore] public bool Disabled { get; set; }
@@ -87,9 +93,9 @@ public sealed class InstalledMod
 
     [JsonIgnore] public string UpdateLine => UpdateFile is null
         ? ""
-        : $"Update available: {(UpdateFile.VersionNumber.Length > 0 ? UpdateFile.VersionNumber : UpdateFile.FileName)}";
+        : Loc.F("Model_UpdateAvailable", UpdateFile.VersionNumber.Length > 0 ? UpdateFile.VersionNumber : UpdateFile.FileName);
 
-    [JsonIgnore] public string ToggleLabel => Disabled ? "Enable" : "Disable";
+    [JsonIgnore] public string ToggleLabel => Loc.T(Disabled ? "Model_Enable" : "Model_Disable");
 }
 
 /// <summary>One installed mod and the newer compatible file found for it.</summary>
@@ -156,7 +162,7 @@ public sealed class Instance
         _ => $"{McVersion} · vanilla"
     };
 
-    public string ModsLine => $"{Mods.Count} mod(s)";
+    public string ModsLine => Loc.F("Model_ModsLine", Mods.Count);
 
     public string LoaderLine => Loader switch
     {
@@ -243,9 +249,9 @@ public sealed class ModSearchResult
     public string? ClientSide { get; set; }
     public string? ServerSide { get; set; }
 
-    public string MetaLine => $"{Author} · {Downloads:N0} downloads";
+    public string MetaLine => Loc.F("Model_MetaLine", Author, Downloads);
 
-    public string DownloadsLine => $"{Downloads:N0} downloads";
+    public string DownloadsLine => Loc.F("Model_DownloadsLine", Downloads);
 
     [JsonIgnore] public string SideLine => SideLabel(ClientSide, ServerSide);
 
@@ -256,9 +262,9 @@ public sealed class ModSearchResult
         var c = (client ?? "").Trim().ToLowerInvariant();
         var s = (server ?? "").Trim().ToLowerInvariant();
         if ((c.Length == 0 || c == "unknown") && (s.Length == 0 || s == "unknown")) return "";
-        if (c == "unsupported") return "Server only";
-        if (s == "unsupported") return "Client only";
-        return "Client & server";
+        if (c == "unsupported") return Loc.T("Model_ServerOnly");
+        if (s == "unsupported") return Loc.T("Model_ClientOnly");
+        return Loc.T("Model_BothSides");
     }
 
     public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";

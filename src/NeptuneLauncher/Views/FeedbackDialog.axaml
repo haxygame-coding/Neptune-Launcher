@@ -1,0 +1,99 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Neptune"
+        x:Class="Neptune.Views.FeedbackDialog"
+        Title="{loc:Tr Rev_Title}"
+        Width="660" Height="760"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource CanvasBrush}">
+
+  <Grid RowDefinitions="*,Auto" Margin="24">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="16">
+
+        <StackPanel Spacing="4">
+          <TextBlock Text="{loc:Tr Rev_Title}" Classes="heading" />
+          <TextBlock Text="{loc:Tr Rev_Intro}" Classes="label" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border Classes="panel">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{loc:Tr Rev_Ratings}" Classes="section" />
+
+            <Grid ColumnDefinitions="*,220" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+              <TextBlock Grid.Row="0" Text="{loc:Tr Rev_Overall}" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="0" Grid.Column="1" x:Name="OverallBox" HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="1" Text="{loc:Tr Rev_Interface}" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="1" x:Name="InterfaceBox" HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="2" Text="{loc:Tr Rev_Ease}" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="2" Grid.Column="1" x:Name="EaseBox" HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="3" Text="{loc:Tr Rev_Stability}" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="3" Grid.Column="1" x:Name="StabilityBox" HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Row="4" Text="{loc:Tr Rev_Features}" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="4" Grid.Column="1" x:Name="FeaturesBox" HorizontalAlignment="Stretch" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="panel">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{loc:Tr Rev_Used}" Classes="section" />
+            <WrapPanel>
+              <CheckBox x:Name="VanillaBox" Content="{loc:Tr Rev_UsedVanilla}" Margin="0,0,18,6" />
+              <CheckBox x:Name="FabricBox" Content="{loc:Tr Rev_UsedFabric}" Margin="0,0,18,6" />
+              <CheckBox x:Name="ForgeBox" Content="{loc:Tr Rev_UsedForge}" Margin="0,0,18,6" />
+              <CheckBox x:Name="NeoForgeBox" Content="{loc:Tr Rev_UsedNeoForge}" Margin="0,0,18,6" />
+              <CheckBox x:Name="ModsBox" Content="{loc:Tr Rev_UsedMods}" Margin="0,0,18,6" />
+              <CheckBox x:Name="ServersBox" Content="{loc:Tr Rev_UsedServers}" Margin="0,0,18,6" />
+              <CheckBox x:Name="TemplatesBox" Content="{loc:Tr Rev_UsedTemplates}" Margin="0,0,18,6" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="{loc:Tr Rev_Liked}" Classes="label" />
+          <TextBox x:Name="LikedBox" AcceptsReturn="True" TextWrapping="Wrap" Height="64"
+                   Watermark="{loc:Tr Rev_LikedHint}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="{loc:Tr Rev_Issues}" Classes="label" />
+          <TextBox x:Name="IssuesBox" AcceptsReturn="True" TextWrapping="Wrap" Height="64"
+                   Watermark="{loc:Tr Rev_IssuesHint}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="{loc:Tr Rev_Ideas}" Classes="label" />
+          <TextBox x:Name="IdeasBox" AcceptsReturn="True" TextWrapping="Wrap" Height="64"
+                   Watermark="{loc:Tr Rev_IdeasHint}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="{loc:Tr Rev_Other}" Classes="label" />
+          <TextBox x:Name="OtherBox" AcceptsReturn="True" TextWrapping="Wrap" Height="56"
+                   Watermark="{loc:Tr Rev_OtherHint}" />
+        </StackPanel>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="{loc:Tr Rev_Contact}" Classes="label" />
+          <TextBox x:Name="ContactBox" Watermark="{loc:Tr Rev_ContactHint}" />
+        </StackPanel>
+
+        <TextBlock Text="{loc:Tr Rev_Privacy}" Classes="caption" TextWrapping="Wrap" />
+
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="1" Spacing="10" Margin="0,16,0,0">
+      <TextBlock x:Name="HintText" Classes="caption" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button x:Name="CopyButton" Content="{loc:Tr Rev_Copy}" Classes="secondary" Click="OnCopyClick" />
+        <Button Content="{loc:Tr Dlg_Cancel}" Classes="secondary" Click="OnCancelClick" />
+        <Button x:Name="SendButton" Content="{loc:Tr Rev_Send}" Classes="primary" Click="OnSendClick" />
+      </StackPanel>
+    </StackPanel>
+
+  </Grid>
+</Window>
