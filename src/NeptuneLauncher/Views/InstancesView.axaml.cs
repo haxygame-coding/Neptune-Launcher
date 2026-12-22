@@ -100,7 +100,8 @@ public partial class InstancesView : UserControl, IView
                 request.McVersion,
                 request.Loader,
                 request.LoaderVersion,
-                request.TemplateId);
+                request.TemplateId,
+                request.MemoryMb);
             _detailId = null;
             _shell.State.SelectedInstanceId = instance.Id;
             _shell.ReloadAll();
@@ -128,4 +129,5 @@ public sealed record CreateInstanceRequest(
     string McVersion,
     Loader Loader,
     string? LoaderVersion,
-    string? TemplateId);
+    string? TemplateId,
+    int? MemoryMb = null);

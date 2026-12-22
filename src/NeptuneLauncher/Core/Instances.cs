@@ -58,6 +58,7 @@ public sealed class InstanceStore
         Loader loader,
         string? loaderVersion,
         string? templateId,
+        int? memoryMb = null,
         CancellationToken ct = default)
     {
         var trimmed = name.Trim();
@@ -101,7 +102,7 @@ public sealed class InstanceStore
             FabricLoader = effectiveLoader == Loader.Fabric ? resolvedLoader : null,
             LoaderVersion = effectiveLoader == Loader.Fabric ? null : resolvedLoader,
             Created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            MemoryMb = template?.MemoryMb,
+            MemoryMb = memoryMb ?? template?.MemoryMb,
             JvmArgs = template?.JvmArgs,
             TemplateId = template?.Id
         };

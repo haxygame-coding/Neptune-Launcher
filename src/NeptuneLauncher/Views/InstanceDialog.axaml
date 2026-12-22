@@ -3,7 +3,7 @@
         xmlns:loc="clr-namespace:Neptune"
         x:Class="Neptune.Views.InstanceDialog"
         Title="{loc:Tr Dlg_NewInstance}"
-        Width="480" Height="460"
+        Width="480" Height="530"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource CanvasBrush}">
@@ -38,6 +38,11 @@
       <StackPanel Spacing="6" x:Name="LoaderVersionPanel" IsVisible="False">
         <TextBlock Text="{loc:Tr Dlg_LoaderVersion}" Classes="label" />
         <ComboBox x:Name="LoaderVersionBox" HorizontalAlignment="Stretch" />
+      </StackPanel>
+
+      <StackPanel Spacing="6">
+        <TextBlock Text="{loc:Tr Detail_Memory}" Classes="label" />
+        <TextBox x:Name="MemoryBox" />
       </StackPanel>
 
       <TextBlock x:Name="HintText" Classes="label" Text="{loc:Tr Dlg_LoadingVersions}" TextWrapping="Wrap" />

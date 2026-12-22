@@ -33,6 +33,7 @@ public partial class InstanceDialog : Window
 
         LoaderBox.ItemsSource = Loaders.Select(loader => loader.ToString().ToLowerInvariant()).ToList();
         LoaderBox.SelectedIndex = 0;
+        MemoryBox.Watermark = Loc.F("Detail_MemoryDefault", state.Settings.Current.MemoryMb);
 
         Opened += async (_, _) => await LoadVersionsAsync();
     }
@@ -157,6 +158,19 @@ public partial class InstanceDialog : Window
             return;
         }
 
+        int? memory = null;
+        var memoryText = MemoryBox.Text?.Trim() ?? "";
+        if (memoryText.Length > 0)
+        {
+            if (!int.TryParse(memoryText, out var parsed) || parsed < 512)
+            {
+                HintText.Text = Loc.T("Detail_MemoryInvalid");
+                return;
+            }
+
+            memory = parsed;
+        }
+
         var templateId = (TemplateBox.SelectedItem as Template)?.Id;
 
         Dispatcher.UIThread.Post(() => Close(new CreateInstanceRequest(
@@ -164,7 +178,8 @@ public partial class InstanceDialog : Window
             version,
             loader,
             loaderVersion,
-            string.IsNullOrEmpty(templateId) ? null : templateId)));
+            string.IsNullOrEmpty(templateId) ? null : templateId,
+            memory)));
     }
 
     private void OnCancelClick(object? sender, RoutedEventArgs e) => Close(null);

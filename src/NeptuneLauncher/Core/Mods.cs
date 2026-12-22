@@ -685,7 +685,7 @@ public sealed class ModsClient
             }
         }
 
-        var instance = await _instances.CreateAsync(packName, mcVersion, loader, loaderVersion, null, ct);
+        var instance = await _instances.CreateAsync(packName, mcVersion, loader, loaderVersion, null, ct: ct);
         var dir = _instances.InstanceDir(instance.Id);
 
         try
@@ -785,7 +785,7 @@ public sealed class ModsClient
 
         var resolved = await ResolveCurseForgePackFilesAsync(requested, key, progress, ct);
 
-        var instance = await _instances.CreateAsync(packName, mcVersion, loader, loaderVersion, null, ct);
+        var instance = await _instances.CreateAsync(packName, mcVersion, loader, loaderVersion, null, ct: ct);
         var dir = _instances.InstanceDir(instance.Id);
 
         try

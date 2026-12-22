@@ -77,7 +77,7 @@
           <TextBlock Text="{loc:Tr Detail_Manage}" Classes="heading" />
           <Grid ColumnDefinitions="Auto,16,180,16,*" RowDefinitions="Auto,12,Auto,12,Auto">
             <TextBlock Text="{loc:Tr Detail_Memory}" Classes="label" VerticalAlignment="Center" />
-            <TextBox Grid.Column="2" x:Name="MemoryBox" Watermark="{loc:Tr Detail_SettingsValue}" />
+            <TextBox Grid.Column="2" x:Name="MemoryBox" Watermark="{loc:Tr Detail_Memory}" />
 
             <TextBlock Grid.Row="2" Text="{loc:Tr Detail_JavaPath}" Classes="label" VerticalAlignment="Center" />
             <TextBox Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" x:Name="JavaBox"

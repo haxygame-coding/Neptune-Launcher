@@ -80,6 +80,7 @@ public partial class InstanceDetailView : UserControl
     private void FillManage(Instance instance)
     {
         MemoryBox.Text = instance.MemoryMb?.ToString() ?? "";
+        MemoryBox.Watermark = Loc.F("Detail_MemoryDefault", _shell.State.Settings.Current.MemoryMb);
         JavaBox.Text = instance.JavaPath ?? "";
         FolderText.Text = _shell.State.Paths.InstanceDir(instance.Id);
 
