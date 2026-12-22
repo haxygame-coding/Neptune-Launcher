@@ -22,12 +22,14 @@ dotnet publish $project -c $Configuration -r $Runtime --self-contained true -o $
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
 $isccCandidates = @(
-    (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue),
-    "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
-    "${env:ProgramFiles}\Inno Setup 7\ISCC.exe",
-    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
-    "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
-) | Where-Object { $_ -and (Test-Path $_) }
+    @(
+        (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue),
+        "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
+        "${env:ProgramFiles}\Inno Setup 7\ISCC.exe",
+        "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+        "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+    ) | Where-Object { $_ -and (Test-Path $_) }
+)
 
 if ($isccCandidates.Count -eq 0) {
     throw "ISCC.exe not found. Install Inno Setup 6 from https://jrsoftware.org/isdl.php"
