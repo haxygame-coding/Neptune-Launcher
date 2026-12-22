@@ -469,6 +469,38 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>Opens an http(s) link in the default browser. Returns false when no browser could be started.</summary>
+    public static bool OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            return true;
+        }
+        catch (Exception)
+        {
+            // ShellExecute can fail with no default browser association; cmd start uses the same binding as a fallback.
+            if (OperatingSystem.IsWindows())
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo("cmd.exe", $"/c start \"\" \"{url}\"")
+                    {
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    });
+                    return true;
+                }
+                catch (Exception)
+                {
+                    // Caller reports the failure.
+                }
+            }
+
+            return false;
+        }
+    }
+
     private void OnToggleLogClick(object? sender, RoutedEventArgs e)
     {
         var open = !LogPanel.IsVisible;

@@ -97,7 +97,10 @@
             <TextBlock Text="{loc:Tr Set_Apis}" Classes="heading" />
             <StackPanel Spacing="4">
               <TextBlock Text="{loc:Tr Set_CurseForgeKey}" Classes="label" />
-              <TextBox x:Name="CurseForgeBox" PasswordChar="●" Watermark="{loc:Tr Set_CurseForgeWatermark}" />
+              <Grid ColumnDefinitions="*,8,Auto">
+                <TextBox x:Name="CurseForgeBox" PasswordChar="●" Watermark="{loc:Tr Set_CurseForgeWatermark}" />
+                <Button Grid.Column="2" Classes="secondary" Content="{loc:Tr Set_CurseForgeOpen}" Click="OnOpenCurseForgeClick" />
+              </Grid>
             </StackPanel>
             <StackPanel Spacing="4">
               <TextBlock Text="{loc:Tr Set_MicrosoftClient}" Classes="label" />

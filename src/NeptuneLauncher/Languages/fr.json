@@ -389,6 +389,7 @@
     "Set_CloseOnLaunch": "Fermer le lanceur quand le jeu s'arrête",
     "Set_Corrupt": "Corrompu",
     "Set_CurseForgeKey": "Clé d'API CurseForge",
+    "Set_CurseForgeOpen": "Obtenir une clé",
     "Set_CurseForgeWatermark": "Obtenez-en une sur console.curseforge.com",
     "Set_Delete": "Supprimer",
     "Set_DeleteJavaMsg": "Supprimer l'environnement Java portable {0} dans {1} ? Les instances qui en ont besoin chercheront un Java système ou proposeront de le télécharger à nouveau.",

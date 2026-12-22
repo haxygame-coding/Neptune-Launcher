@@ -389,6 +389,7 @@
     "Set_CloseOnLaunch": "Close the launcher when the game stops",
     "Set_Corrupt": "Corrupt",
     "Set_CurseForgeKey": "CurseForge API key",
+    "Set_CurseForgeOpen": "Get a key",
     "Set_CurseForgeWatermark": "Get one at console.curseforge.com",
     "Set_Delete": "Delete",
     "Set_DeleteJavaMsg": "Delete the portable Java {0} runtime in {1}? Instances that need it will look for a system Java or offer to download it again.",

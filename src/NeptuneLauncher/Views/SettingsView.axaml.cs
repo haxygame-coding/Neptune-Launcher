@@ -8,6 +8,8 @@ namespace Neptune.Views;
 
 public partial class SettingsView : UserControl, IView
 {
+    private const string CurseForgeConsoleUrl = "https://console.curseforge.com";
+
     private readonly MainWindow _shell;
     private readonly AccountsView _accounts;
     private readonly ObservableCollection<JavaRuntimeInfo> _runtimes = new();
@@ -253,5 +255,13 @@ public partial class SettingsView : UserControl, IView
     private void OnOpenDataClick(object? sender, RoutedEventArgs e)
     {
         MainWindow.OpenFolder(_shell.State.Paths.Root);
+    }
+
+    private void OnOpenCurseForgeClick(object? sender, RoutedEventArgs e)
+    {
+        if (!MainWindow.OpenUrl(CurseForgeConsoleUrl))
+        {
+            _shell.SetStatus(Loc.F("Acc_OpenPageByHand", CurseForgeConsoleUrl), true);
+        }
     }
 }
