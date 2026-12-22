@@ -426,8 +426,29 @@ public sealed class MojangClient
     private static bool IsNativeOnly(Library library)
     {
         if (library.Natives is not null) return false;
-        var parts = library.Name.Split(':');
-        return parts.Length >= 4 && parts[3].StartsWith("natives-", StringComparison.Ordinal);
+        var parts = library.Name.Split('@')[0].Split(':');
+        if (parts.Length < 4 || !parts[3].StartsWith("natives-", StringComparison.Ordinal)) return false;
+        return NativeClassifierMatchesArch(parts[3]);
+    }
+
+    /// <summary>
+    /// The OS rules in version JSONs allow every Windows/Linux/macOS native jar, including the
+    /// arm64 and x86 builds. LWJGL appends the architecture to the classifier only for non-x64
+    /// builds, so the bare classifier is the x64 one and the suffixed ones target other CPUs.
+    /// </summary>
+    private static bool NativeClassifierMatchesArch(string classifier)
+    {
+        if (classifier.Contains("arm64", StringComparison.OrdinalIgnoreCase))
+            return System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
+                   System.Runtime.InteropServices.Architecture.Arm64;
+        if (classifier.Contains("x86", StringComparison.OrdinalIgnoreCase))
+            return System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
+                   System.Runtime.InteropServices.Architecture.X86;
+        if (classifier.Contains("arm32", StringComparison.OrdinalIgnoreCase))
+            return System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
+                   System.Runtime.InteropServices.Architecture.Arm;
+        return System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
+               System.Runtime.InteropServices.Architecture.X64;
     }
 
     private static LibraryDownload? ArtifactOf(Library library)
