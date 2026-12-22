@@ -50,6 +50,10 @@ public partial class SettingsView : UserControl, IView
         var version = typeof(SettingsView).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
         VersionText.Text = Loc.F("Set_AboutVersion", version.Split('+')[0]);
+        if (_shell.AvailableUpdate is { } available)
+        {
+            UpdateText.Text = Loc.F("Set_UpdateAvailable", available.Latest, available.Current);
+        }
     }
 
     private async Task RefreshRuntimesAsync(bool force)
@@ -262,6 +266,33 @@ public partial class SettingsView : UserControl, IView
         if (!MainWindow.OpenUrl(CurseForgeConsoleUrl))
         {
             _shell.SetStatus(Loc.F("Acc_OpenPageByHand", CurseForgeConsoleUrl), true);
+        }
+    }
+
+    private async void OnCheckUpdatesClick(object? sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        UpdateText.Text = Loc.T("Set_CheckingUpdates");
+        try
+        {
+            var update = await UpdateService.CheckAsync();
+            if (update is null)
+            {
+                UpdateText.Text = Loc.F("Set_UpToDate", UpdateService.CurrentVersion);
+            }
+            else
+            {
+                UpdateText.Text = Loc.F("Set_UpdateAvailable", update.Latest, update.Current);
+                _shell.PresentUpdate(update, prompt: true);
+            }
+        }
+        catch (Exception error)
+        {
+            UpdateText.Text = Loc.F("Set_UpdateFailed", error.Message);
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
         }
     }
 }

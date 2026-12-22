@@ -35,6 +35,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 - **Templates** — save the mods, packs and shaders of an instance; a new instance from that template gets them all.
 - **Loaders** — vanilla, Fabric, Forge and NeoForge.
 - **Settings** — accounts, Java, memory, API keys and the list of installed Java runtimes.
+- **Launcher updates** — checks GitHub releases at startup, shows the release notes and installs a newer version in one click.
 
 ## Java management
 
@@ -200,6 +201,7 @@ src/NeptuneLauncher/
     Accounts.cs             account store and offline UUIDs
     SettingsStore.cs        settings.json and system Java detection
     Downloader.cs           HTTP download with resume
+    Updates.cs              launcher update check, installer download and version compare
   Views/                    one UserControl per screen and the dialogs
   UI/                       front-end kit: tokens, theme, icons, localization and its README
     README.md               how to build or rework screens with the UI kit

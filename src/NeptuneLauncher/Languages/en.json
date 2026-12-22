@@ -386,6 +386,8 @@
     "Set_AccountsHint": "Offline accounts for local testing, Microsoft accounts for online play.",
     "Set_AllRuntimes": "All portable runtimes are installed.",
     "Set_Apis": "APIs",
+    "Set_CheckUpdates": "Check for updates",
+    "Set_CheckingUpdates": "Checking for an update...",
     "Set_CloseOnLaunch": "Close the launcher when the game stops",
     "Set_Corrupt": "Corrupt",
     "Set_CurseForgeKey": "CurseForge API key",
@@ -429,6 +431,9 @@
     "Set_SaveSettings": "Save settings",
     "Set_ScanDone": "Scan complete: {0} runtime(s).",
     "Set_Scanning": "Scanning Java runtimes...",
+    "Set_UpToDate": "You have the latest version ({0}).",
+    "Set_UpdateAvailable": "Version {0} is available (you have {1}).",
+    "Set_UpdateFailed": "Could not check for updates: {0}",
     "Set_Valid": "Valid",
     "Srv_Add": "Add server",
     "Srv_Added": "Server {0} added to {1}",
@@ -457,6 +462,18 @@
     "Tpl_NoInstance": "Create an instance first: a template copies from an existing instance.",
     "Tpl_PickInstance": "Pick an instance first",
     "Tpl_Save": "Save template",
-    "Tpl_Saved": "Template {0} saved"
+    "Tpl_Saved": "Template {0} saved",
+    "Update_DownloadFailed": "Could not download the update: {0}",
+    "Update_Downloading": "Downloading the update…",
+    "Update_DownloadingPercent": "Downloading the update… {0}%",
+    "Update_Install": "Download and install",
+    "Update_Installing": "Installing, the launcher will restart.",
+    "Update_Later": "Keep current version",
+    "Update_Message": "Version {0} is available. You are using version {1}.",
+    "Update_NoNotes": "No release notes were published for this version.",
+    "Update_NotesTitle": "What's new in {0}",
+    "Update_OpenPage": "Open download page",
+    "Update_SideTip": "Update {0} available — click to install",
+    "Update_Title": "Update available"
   }
 }

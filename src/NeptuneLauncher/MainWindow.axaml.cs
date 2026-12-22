@@ -26,6 +26,8 @@ public partial class MainWindow : Window
     private readonly StringBuilder _log = new();
     private string _viewKey = "home";
     private bool _syncingPicker;
+    private UpdateInfo? _update;
+    private bool _updateDialogOpen;
     private string? _avatarUuid;
     private readonly DiscordRpcService _rpc = new();
     private readonly Dictionary<string, Bitmap?> _skinHeads = new();
@@ -48,10 +50,65 @@ public partial class MainWindow : Window
 
         _rpc.Configure(_state.Settings.Current);
         _rpc.SetIdle();
+        Opened += (_, _) => _ = CheckStartupUpdateAsync();
         Closed += (_, _) => _rpc.Dispose();
     }
 
     public AppState State => _state;
+
+    public UpdateInfo? AvailableUpdate => _update;
+
+    private async Task CheckStartupUpdateAsync()
+    {
+        var update = await UpdateService.CheckOnceAsync();
+        if (update is null) return;
+        Dispatcher.UIThread.Post(() => PresentUpdate(update, prompt: true));
+    }
+
+    /// <summary>Keeps the available update in the sidebar and, when asked, opens the update window.</summary>
+    public void PresentUpdate(UpdateInfo update, bool prompt)
+    {
+        _update = update;
+        UpdateSideButton.IsVisible = true;
+        ToolTip.SetTip(UpdateSideButton, Loc.F("Update_SideTip", update.Latest));
+        if (prompt) _ = ShowUpdateDialogAsync();
+    }
+
+    private void OnUpdateIconClick(object? sender, RoutedEventArgs e) => _ = ShowUpdateDialogAsync();
+
+    private async Task ShowUpdateDialogAsync()
+    {
+        if (_update is null || _updateDialogOpen) return;
+        _updateDialogOpen = true;
+        try
+        {
+            await new UpdateDialog(_update, this).ShowDialog(this);
+        }
+        finally
+        {
+            _updateDialogOpen = false;
+        }
+    }
+
+    /// <summary>Starts the downloaded installer silently and closes the launcher so its files can be replaced.</summary>
+    public bool LaunchInstallerAndExit(string installerPath)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(installerPath, "/SILENT /SUPPRESSMSGBOXES /NORESTART")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch (Exception error)
+        {
+            Report(error);
+            return false;
+        }
+
+        Close();
+        return true;
+    }
 
     private static readonly (string Key, string LabelKey)[] Navigation =
     {
@@ -569,6 +626,7 @@ public partial class MainWindow : Window
         BuildNav();
 
         ToolTip.SetTip(AccountButton, Loc.T("MW_OpenAccountSettings"));
+        if (_update is not null) ToolTip.SetTip(UpdateSideButton, Loc.F("Update_SideTip", _update.Latest));
         InstancePicker.PlaceholderText = Loc.T("MW_NoInstance");
         PlayText.Text = Loc.T("MW_Play");
         StopButton.Content = Loc.T("MW_Stop");

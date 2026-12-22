@@ -386,6 +386,8 @@
     "Set_AccountsHint": "Comptes hors ligne pour les tests locaux, comptes Microsoft pour le jeu en ligne.",
     "Set_AllRuntimes": "Tous les environnements portables sont installés.",
     "Set_Apis": "API",
+    "Set_CheckUpdates": "Vérifier les mises à jour",
+    "Set_CheckingUpdates": "Recherche d'une mise à jour...",
     "Set_CloseOnLaunch": "Fermer le lanceur quand le jeu s'arrête",
     "Set_Corrupt": "Corrompu",
     "Set_CurseForgeKey": "Clé d'API CurseForge",
@@ -429,6 +431,9 @@
     "Set_SaveSettings": "Enregistrer les paramètres",
     "Set_ScanDone": "Analyse terminée : {0} runtime(s).",
     "Set_Scanning": "Analyse des environnements Java...",
+    "Set_UpToDate": "Vous utilisez la dernière version ({0}).",
+    "Set_UpdateAvailable": "La version {0} est disponible (vous avez la {1}).",
+    "Set_UpdateFailed": "Impossible de vérifier les mises à jour : {0}",
     "Set_Valid": "Valide",
     "Srv_Add": "Ajouter un serveur",
     "Srv_Added": "Serveur {0} ajouté à {1}",
@@ -457,6 +462,18 @@
     "Tpl_NoInstance": "Créez d'abord une instance : un modèle copie une instance existante.",
     "Tpl_PickInstance": "Choisissez d'abord une instance",
     "Tpl_Save": "Enregistrer le modèle",
-    "Tpl_Saved": "Modèle {0} enregistré"
+    "Tpl_Saved": "Modèle {0} enregistré",
+    "Update_DownloadFailed": "Impossible de télécharger la mise à jour : {0}",
+    "Update_Downloading": "Téléchargement de la mise à jour…",
+    "Update_DownloadingPercent": "Téléchargement de la mise à jour… {0} %",
+    "Update_Install": "Télécharger et installer",
+    "Update_Installing": "Installation en cours, le lanceur va redémarrer.",
+    "Update_Later": "Garder la version actuelle",
+    "Update_Message": "La version {0} est disponible. Vous utilisez la version {1}.",
+    "Update_NoNotes": "Aucune note de version n'a été publiée pour cette version.",
+    "Update_NotesTitle": "Nouveautés de la version {0}",
+    "Update_OpenPage": "Ouvrir la page de téléchargement",
+    "Update_SideTip": "Mise à jour {0} disponible — cliquer pour installer",
+    "Update_Title": "Mise à jour disponible"
   }
 }

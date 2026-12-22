@@ -130,6 +130,9 @@ public static class SmokeTest
         Check("version has three numeric parts",
             parts.Length == 3 && parts.All(part => int.TryParse(part, out _)), version);
         Check("release notes for this version", ReleaseNotes.For(version.Split('+')[0]) is { Items.Length: > 0 }, version);
+        Check("newer launcher version is detected", UpdateService.IsNewer("0.6.12", "0.6.11"));
+        Check("same launcher version is not newer", !UpdateService.IsNewer("0.6.11", "0.6.11"));
+        Check("new major launcher version is newer", UpdateService.IsNewer("v1.0.0", "0.9.9"));
         Check("microsoft client id from settings wins",
             MicrosoftAuth.ClientIdOf(new Settings { MicrosoftClientId = " test-id " }) == "test-id");
         var noClientId = "";

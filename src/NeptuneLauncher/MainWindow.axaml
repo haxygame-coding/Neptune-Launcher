@@ -25,7 +25,8 @@
 
         <StackPanel Grid.Row="1" x:Name="NavPanel" Margin="0,28,0,0" Spacing="2" />
 
-        <Button Grid.Row="2" x:Name="AccountButton" Classes="account" Click="OnAccountClick" ToolTip.Tip="{loc:Tr MW_OpenAccountSettings}">
+        <StackPanel Grid.Row="2" Spacing="6">
+        <Button x:Name="AccountButton" Classes="account" Click="OnAccountClick" ToolTip.Tip="{loc:Tr MW_OpenAccountSettings}">
           <Grid ColumnDefinitions="Auto,*">
             <Border Width="40" Height="40" CornerRadius="{DynamicResource RadiusFull}"
                     Background="{DynamicResource SurfaceRaisedBrush}"
@@ -49,6 +50,14 @@
             </StackPanel>
           </Grid>
         </Button>
+
+        <Button x:Name="UpdateSideButton" Classes="ghost icon" HorizontalAlignment="Left" Margin="4,0,0,0"
+                IsVisible="False" Click="OnUpdateIconClick">
+          <Path Data="{StaticResource IconDownload}" Width="18" Height="18" Stretch="Uniform"
+                Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8"
+                StrokeLineCap="Round" StrokeJoin="Round" />
+        </Button>
+        </StackPanel>
 
       </Grid>
     </Border>

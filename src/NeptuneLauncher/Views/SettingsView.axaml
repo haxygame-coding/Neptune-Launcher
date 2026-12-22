@@ -138,6 +138,10 @@
           <Border Classes="divider" Margin="0,4" />
           <TextBlock Classes="label" TextWrapping="Wrap"
                      Text="{loc:Tr Set_AboutText}" />
+          <Border Classes="divider" Margin="0,4" />
+          <TextBlock x:Name="UpdateText" Classes="label" TextWrapping="Wrap" />
+          <Button x:Name="CheckUpdatesButton" Content="{loc:Tr Set_CheckUpdates}" Classes="secondary"
+                  Click="OnCheckUpdatesClick" />
         </StackPanel>
       </Border>
 
