@@ -1,10 +1,10 @@
 ; Inno Setup 6 script for the Neptune Launcher Windows installer.
 ; Build from the repository root after publishing:
 ;   dotnet publish src/NeptuneLauncher -c Release -r win-x64 --self-contained true -o dist/windows/publish
-;   ISCC.exe /DMyAppVersion=0.6.11 installer\windows\neptune-launcher.iss
+;   ISCC.exe /DMyAppVersion=0.6.12 installer\windows\neptune-launcher.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.6.11"
+  #define MyAppVersion "0.6.12"
 #endif
 
 #define MyAppName "Neptune Launcher"

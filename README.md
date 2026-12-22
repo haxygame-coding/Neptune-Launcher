@@ -5,7 +5,7 @@
 <h1 align="center">Neptune Launcher</h1>
 
 <p align="center">
-  <a href="src/NeptuneLauncher/NeptuneLauncher.csproj"><img src="https://img.shields.io/badge/version-0.6.11-blue" alt="Version 0.6.11" /></a>
+  <a href="src/NeptuneLauncher/NeptuneLauncher.csproj"><img src="https://img.shields.io/badge/version-0.6.12-blue" alt="Version 0.6.12" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey" alt="Platform Windows and Linux" />
   <img src="https://img.shields.io/badge/.NET-9.0-512BD4" alt=".NET 9.0" />
@@ -260,7 +260,7 @@ Releases follow SemVer: `MAJOR.MINOR.PATCH`, tagged `vX.Y.Z`, with no build coun
 
 The single source is `<Version>` in `src/NeptuneLauncher/NeptuneLauncher.csproj`. Settings → About reads it, so no code
 hardcodes a number, and a tag has to match it exactly. The project stays below `1.0.0` until Mojang approves the built-in
-client ID and a real launch has been tested; the current version is `0.6.11`.
+client ID and a real launch has been tested; the current version is `0.6.12`.
 
 ## License
 

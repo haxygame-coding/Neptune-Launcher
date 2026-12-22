@@ -2,7 +2,18 @@
   "name": "English",
   "releaseNotes": [
     {
-      "version": "0.6.11",
+      "version": "0.6.12",
+      "headline": "Automatic updates, per-instance memory and native fixes",
+      "items": [
+        "The launcher checks GitHub releases at startup, shows what's new and can download and install the update in one click.",
+        "Choosing to keep the current version leaves a download icon at the bottom of the sidebar to install later.",
+        "A new instance can use its own memory amount from the creation dialog; the default memory stays in Settings.",
+        "Settings -> API has a button that opens the CurseForge console to create an API key.",
+        "Windows launches no longer mix 32-bit natives into 64-bit Minecraft, fixing the lwjgl.dll crash."
+      ]
+    },
+    {
+      "version": "0.6.12",
       "headline": "French interface, Discord presence and a Review button",
       "items": [
         "The whole interface is translated: English and French, picked in Settings. Texts live in Languages/*.json.",

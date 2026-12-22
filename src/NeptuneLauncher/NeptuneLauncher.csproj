@@ -12,7 +12,7 @@
     <ApplicationIcon>Assets/neptune-launcher.ico</ApplicationIcon>
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- One source for the version: the About panel reads it. Releases follow SemVer, tags are vX.Y.Z. -->
-    <Version>0.6.11</Version>
+    <Version>0.6.12</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Neptune Launcher</Product>
     <Description>Unofficial launcher for Minecraft: Java Edition.</Description>

@@ -2,7 +2,18 @@
   "name": "Français",
   "releaseNotes": [
     {
-      "version": "0.6.11",
+      "version": "0.6.12",
+      "headline": "Mises à jour automatiques, mémoire par instance et correctif des natives",
+      "items": [
+        "Le lanceur vérifie les releases GitHub au démarrage, affiche les nouveautés et peut télécharger et installer la mise à jour en un clic.",
+        "Choisir de garder la version actuelle laisse une icône de téléchargement en bas de la barre latérale pour installer plus tard.",
+        "Une nouvelle instance peut recevoir sa propre quantité de mémoire depuis le dialogue de création ; la mémoire par défaut reste dans Paramètres.",
+        "Paramètres → API propose un bouton qui ouvre la console CurseForge pour créer une clé d'API.",
+        "Les lancements Windows ne mélangent plus les natives 32 bits dans Minecraft 64 bits, corrigeant le crash lwjgl.dll."
+      ]
+    },
+    {
+      "version": "0.6.12",
       "headline": "Interface française, présence Discord et bouton Avis",
       "items": [
         "Toute l'interface est traduite : anglais et français, choisis dans Paramètres. Les textes sont dans Languages/*.json.",
